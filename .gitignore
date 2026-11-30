@@ -4,6 +4,8 @@
 *.log
 *.pyc
 *.swp
+.secrets/
+gemini.secrets.json
 .buildlog/
 .history
 

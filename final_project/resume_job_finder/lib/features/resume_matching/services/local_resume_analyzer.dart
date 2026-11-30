@@ -11,7 +11,7 @@ class LocalResumeAnalyzer {
     'BLoC / Cubit': ['bloc', 'cubit', 'flutter_bloc'],
     'Provider / Riverpod': ['provider', 'riverpod'],
     'GetX': ['getx'],
-    'Firebase': ['firebase', 'firestore', 'firebase auth', 'fcm'],
+    'Firebase': ['firebase', 'firestore', 'firebase auth'],
     'REST APIs': ['rest', 'restful', 'dio', 'http', 'retrofit', 'api'],
     'GraphQL': ['graphql'],
     'Git & GitHub': ['git', 'github', 'gitlab', 'bitbucket'],

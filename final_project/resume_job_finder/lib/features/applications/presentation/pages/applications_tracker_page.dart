@@ -7,7 +7,6 @@ import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/gradient_primary_button.dart';
 import '../../cubit/applications_cubit.dart';
-import '../../models/job_application_model.dart';
 
 /// 17 — Applications Tracker screen.
 class ApplicationsTrackerPage extends StatelessWidget {
@@ -55,93 +54,14 @@ class ApplicationsTrackerPage extends StatelessWidget {
               );
             }
 
-            final all = state.applications;
-            final interviewOrAccepted = all
-                .where(
-                  (a) =>
-                      a.status == ApplicationStatus.interview ||
-                      a.status == ApplicationStatus.accepted,
-                )
-                .length;
-            final underReview = all
-                .where((a) => a.status == ApplicationStatus.underReview)
-                .length;
-            final filtered = state.filteredApplications;
+            final applications = state.applications;
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: _TrackerStatCard(
-                          value: '${all.length}',
-                          label: strings.tr('إجمالي الطلبات', 'Total'),
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _TrackerStatCard(
-                          value: '$interviewOrAccepted',
-                          label: strings.tr('مقابلة / مقبول', 'Interview'),
-                          color: AppColors.success,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _TrackerStatCard(
-                          value: '$underReview',
-                          label: strings.tr('قيد المراجعة', 'In Review'),
-                          color: AppColors.warning,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsetsDirectional.only(
-                    start: 20,
-                    end: 20,
-                    bottom: 10,
-                  ),
-                  child: Row(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(end: 8),
-                        child: ChoiceChip(
-                          label: Text(strings.tr('الكل', 'All')),
-                          selected: state.selectedFilter == null,
-                          onSelected: (_) =>
-                              context.read<ApplicationsCubit>().setFilter(null),
-                        ),
-                      ),
-                      ...[
-                        ApplicationStatus.applied,
-                        ApplicationStatus.underReview,
-                        ApplicationStatus.interview,
-                      ].map(
-                        (status) => Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 8),
-                          child: ChoiceChip(
-                            label: Text(
-                              status.localizedLabel(isArabic: strings.isArabic),
-                            ),
-                            selected: state.selectedFilter == status,
-                            onSelected: (_) => context
-                                .read<ApplicationsCubit>()
-                                .setFilter(status),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                const SizedBox(height: 12),
                 Expanded(
-                  child: filtered.isEmpty
+                  child: applications.isEmpty
                       ? Center(
                           child: Padding(
                             padding: const EdgeInsets.all(28),
@@ -178,9 +98,9 @@ class ApplicationsTrackerPage extends StatelessWidget {
                         )
                       : ListView.builder(
                           padding: const EdgeInsets.fromLTRB(20, 4, 20, 112),
-                          itemCount: filtered.length,
+                          itemCount: applications.length,
                           itemBuilder: (context, index) {
-                            final app = filtered[index];
+                            final app = applications[index];
                             final localDate = app.appliedAt.toLocal();
                             final dateLabel =
                                 '${localDate.year}-${localDate.month.toString().padLeft(2, '0')}-${localDate.day.toString().padLeft(2, '0')}';
@@ -264,29 +184,6 @@ class ApplicationsTrackerPage extends StatelessWidget {
                                           ],
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 4,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.softBlue(context),
-                                          borderRadius:
-                                              BorderRadius.circular(20),
-                                        ),
-                                        child: Text(
-                                          app.status.localizedLabel(
-                                            isArabic: strings.isArabic,
-                                          ),
-                                          style: TextStyle(
-                                            color:
-                                                AppColors.softBlueFg(context),
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ),
                                     ],
                                   ),
                                 ),
@@ -298,49 +195,6 @@ class ApplicationsTrackerPage extends StatelessWidget {
               ],
             );
           },
-        ),
-      ),
-    );
-  }
-}
-
-class _TrackerStatCard extends StatelessWidget {
-  const _TrackerStatCard({
-    required this.value,
-    required this.label,
-    required this.color,
-  });
-
-  final String value;
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-        child: Column(
-          children: [
-            Text(
-              value,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w900,
-                color: color,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
         ),
       ),
     );

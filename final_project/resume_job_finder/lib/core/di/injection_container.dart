@@ -12,7 +12,6 @@ import '../../features/career_preferences/cubit/career_preferences_cubit.dart';
 import '../../features/jobs/cubit/saved_jobs_cubit.dart';
 import '../../features/jobs/data/jsearch_jobs_repository.dart';
 import '../../features/jobs/data/jobs_repository.dart';
-import '../../features/notifications/cubit/notifications_cubit.dart';
 import '../../features/onboarding/cubit/onboarding_cubit.dart';
 import '../../features/profile/cubit/profile_cubit.dart';
 import '../../features/resume_matching/cubit/resume_matching_cubit.dart';
@@ -131,12 +130,6 @@ Future<void> initDependencies() async {
   );
   sl.registerFactory<ProfileCubit>(
     () => ProfileCubit(
-      firebaseAuth: sl<FirebaseAuth>(),
-      firestore: sl<FirebaseFirestore>(),
-    ),
-  );
-  sl.registerFactory<NotificationsCubit>(
-    () => NotificationsCubit(
       firebaseAuth: sl<FirebaseAuth>(),
       firestore: sl<FirebaseFirestore>(),
     ),

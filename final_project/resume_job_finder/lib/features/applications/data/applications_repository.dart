@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -58,21 +56,6 @@ class ApplicationsRepository {
       'status': ApplicationStatus.applied.name,
       'appliedAt': FieldValue.serverTimestamp(),
     }).timeout(const Duration(seconds: 12));
-
-    // A notification failure must not hide a successfully stored application.
-    final notificationWrite = _firestore
-        .collection('users')
-        .doc(uid)
-        .collection('notifications')
-        .add({
-      'title': 'تم إرسال طلب التوظيف',
-      'body': 'تم تسجيل طلبك لوظيفة ${job.title} بنجاح.',
-      'type': 'application',
-      'targetRoute': '/applications',
-      'isRead': false,
-      'createdAt': FieldValue.serverTimestamp(),
-    }).then<void>((_) {}, onError: (Object _) {});
-    unawaited(notificationWrite);
 
     return JobApplicationModel(
       id: docRef.id,

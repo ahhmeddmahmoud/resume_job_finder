@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -80,20 +78,6 @@ class ResumeMatchingRepository {
       // Keep local analysis usable if the cloud write is unavailable or slow.
     }
 
-    final notificationWrite = _firestore
-        .collection('users')
-        .doc(uid)
-        .collection('notifications')
-        .add({
-      'title': 'اكتمل تحليل سيرتك الذاتية',
-      'body':
-          'تم تحليل ${analysis.fileName} بنسبة توافق ${analysis.matchPercentage}% وترشيح ${analysis.recommendedJobs.length} وظائف.',
-      'type': 'analysis',
-      'targetRoute': '/cv-analysis-results',
-      'isRead': false,
-      'createdAt': FieldValue.serverTimestamp(),
-    }).then<void>((_) {}, onError: (Object _) {});
-    unawaited(notificationWrite);
   }
 
   Future<ResumeAnalysisModel?> getLatestAnalysisResult() async {

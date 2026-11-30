@@ -11,7 +11,7 @@ import '../../../../core/widgets/app_header_bar.dart';
 import '../../../../core/widgets/section_tile_card.dart';
 import '../../../auth/cubit/auth_cubit.dart';
 
-/// 21 — Settings screen (Theme, Language, Notifications, Privacy, Password, Sign Out).
+/// 21 — Settings screen (Theme, Language, Privacy, Password, Sign Out).
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
