@@ -77,7 +77,6 @@ class ResumeMatchingRepository {
     } catch (_) {
       // Keep local analysis usable if the cloud write is unavailable or slow.
     }
-
   }
 
   Future<ResumeAnalysisModel?> getLatestAnalysisResult() async {

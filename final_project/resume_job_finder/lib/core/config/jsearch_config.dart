@@ -1,7 +1,7 @@
-import 'jsearch_secrets.dart';
+/// JSearch v5 (RapidAPI) configuration read via `--dart-define`.
 const String jsearchApiKey = String.fromEnvironment(
   'JSEARCH_API_KEY',
-  defaultValue: kJsearchApiKey,
+  defaultValue: '',
 );
 
 const String jsearchHost = String.fromEnvironment(

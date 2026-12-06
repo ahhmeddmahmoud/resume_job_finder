@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../career_preferences/models/career_preferences_model.dart';
 import '../../jobs/data/jsearch_jobs_repository.dart';
 import '../data/resume_matching_repository.dart';
 import '../models/resume_analysis_model.dart';
@@ -38,6 +39,9 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
   PickedPdfResult? _lastPickedPdf;
   String? get selectedFileName => _lastPickedPdf?.fileName;
 
+  bool _isStaleSession(String? uid) =>
+      isClosed || _firebaseAuth.currentUser?.uid != uid;
+
   void _onAuthChanged(User? user) {
     final uid = user?.uid;
     if (uid == _activeUid) return;
@@ -55,9 +59,7 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
     }
     try {
       final latest = await _repository.getLatestAnalysisResult();
-      if (isClosed || _firebaseAuth.currentUser?.uid != uid || latest == null) {
-        return;
-      }
+      if (_isStaleSession(uid) || latest == null) return;
       emit(
         ResumeMatchingState(
           status: ResumeMatchingStatus.loaded,
@@ -74,66 +76,27 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
   /// Picks a PDF, extracts text locally, and returns true if a valid file was picked.
   Future<bool> pickPdfFile() async {
     final uid = _firebaseAuth.currentUser?.uid;
-    emit(
-      state.copyWith(
-        status: ResumeMatchingStatus.loading,
-        loadingMessage: 'جارٍ قراءة ملف PDF محليًا...',
-        progressPercent: 18,
-        currentStepIndex: 0,
-        errorMessage: null,
-      ),
-    );
+    _emitStep('جارٍ قراءة ملف PDF محليًا...', 18, 0);
 
     try {
       final picked = await _pdfExtractor.pickAndExtractPdfText();
-      if (isClosed || _firebaseAuth.currentUser?.uid != uid) return false;
+      if (_isStaleSession(uid)) return false;
 
       if (picked == null) {
-        emit(
-          state.copyWith(
-            status: state.analysis != null
-                ? ResumeMatchingStatus.loaded
-                : ResumeMatchingStatus.initial,
-            loadingMessage: null,
-            progressPercent: 0,
-            currentStepIndex: 0,
-          ),
-        );
+        _restoreIdleState();
         return false;
       }
 
       _lastPickedPdf = picked;
-      emit(
-        state.copyWith(
-          status: state.analysis != null
-              ? ResumeMatchingStatus.loaded
-              : ResumeMatchingStatus.initial,
-          loadingMessage: null,
-          progressPercent: 0,
-          currentStepIndex: 0,
-          errorMessage: null,
-        ),
-      );
+      _restoreIdleState();
       return true;
     } on FormatException catch (e) {
-      if (isClosed || _firebaseAuth.currentUser?.uid != uid) return false;
-      emit(
-        state.copyWith(
-          status: ResumeMatchingStatus.error,
-          loadingMessage: null,
-          errorMessage: e.message,
-        ),
-      );
+      if (_isStaleSession(uid)) return false;
+      _emitError(e.message);
       return false;
     } catch (e) {
-      if (isClosed || _firebaseAuth.currentUser?.uid != uid) return false;
-      emit(
-        state.copyWith(
-          status: ResumeMatchingStatus.error,
-          loadingMessage: null,
-          errorMessage: e.toString().replaceFirst('Exception: ', ''),
-        ),
-      );
+      if (_isStaleSession(uid)) return false;
+      _emitError(e.toString().replaceFirst('Exception: ', ''));
       return false;
     }
   }
@@ -141,31 +104,20 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
   /// Re-fetches live jobs for the current analysis (pull-to-refresh).
   Future<void> refreshJobs() async {
     final current = state.analysis;
+    final uid = _firebaseAuth.currentUser?.uid;
     if (current == null) return;
     try {
       final preferences = await _repository.getUserCareerPreferences();
-      if (isClosed) return;
+      if (_isStaleSession(uid)) return;
+
       final jobs = await _jobsRepository.fetchJobs(
         analysis: current,
         preferences: preferences,
         fallbackJobs: current.recommendedJobs,
       );
-      if (isClosed) return;
-      final updated = ResumeAnalysisModel(
-        fileName: current.fileName,
-        bestJobTitle: current.bestJobTitle,
-        experienceYears: current.experienceYears,
-        matchPercentage: current.matchPercentage,
-        summary: current.summary,
-        skills: current.skills,
-        matchedSkills: current.matchedSkills,
-        strengths: current.strengths,
-        missingSkills: current.missingSkills,
-        recommendedJobs: jobs,
-        isLocalFallback: current.isLocalFallback,
-        usedModel: current.usedModel,
-        analyzedAt: current.analyzedAt,
-      );
+      if (_isStaleSession(uid)) return;
+
+      final updated = current.copyWith(recommendedJobs: jobs);
       emit(state.copyWith(analysis: updated));
       await _repository.saveAnalysisResult(updated);
     } catch (_) {
@@ -175,109 +127,105 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
 
   /// Runs the CV analysis, live job search, and persistence pipeline.
   Future<void> runAnalysisPipeline() async {
-    final picked = _lastPickedPdf;
-    if (picked == null) {
-      final ok = await pickPdfFile();
-      if (!ok || _lastPickedPdf == null) return;
-    }
+    final activePdf = await _ensurePickedPdf();
+    if (activePdf == null) return;
 
-    final activePdf = _lastPickedPdf!;
     final uid = _firebaseAuth.currentUser?.uid;
     try {
-      emit(
-        state.copyWith(
-          status: ResumeMatchingStatus.loading,
-          loadingMessage: 'تجهيز نص السيرة الذاتية...',
-          progressPercent: 24,
-          currentStepIndex: 0,
-          errorMessage: null,
-        ),
-      );
-
+      _emitStep('تجهيز نص السيرة الذاتية...', 24, 0);
       final preferences = await _repository.getUserCareerPreferences();
-      if (isClosed || _firebaseAuth.currentUser?.uid != uid) return;
+      if (_isStaleSession(uid)) return;
 
-      emit(
-        state.copyWith(
-          status: ResumeMatchingStatus.loading,
-          loadingMessage:
-              'تحليل المهارات والتخصص باستخدام Gemini أو المحلل المحلي...',
-          progressPercent: 48,
-          currentStepIndex: 1,
-          errorMessage: null,
-        ),
-      );
+      final enriched = await _analyzeAndEnrich(activePdf, preferences, uid);
+      if (enriched == null || _isStaleSession(uid)) return;
 
-      final analysis = await _geminiService.analyzeResume(
-        fileName: activePdf.fileName,
-        resumeText: activePdf.extractedText,
-        preferences: preferences,
-      );
-      if (isClosed || _firebaseAuth.currentUser?.uid != uid) return;
-
-      emit(
-        state.copyWith(
-          status: ResumeMatchingStatus.loading,
-          loadingMessage: 'البحث عن وظائف مناسبة عبر JSearch...',
-          progressPercent: 70,
-          currentStepIndex: 2,
-          errorMessage: null,
-        ),
-      );
-      final jobs = await _jobsRepository.fetchJobs(
-        analysis: analysis,
-        preferences: preferences,
-        fallbackJobs: analysis.recommendedJobs,
-      );
-      if (isClosed || _firebaseAuth.currentUser?.uid != uid) return;
-      final enrichedAnalysis = ResumeAnalysisModel(
-        fileName: analysis.fileName,
-        bestJobTitle: analysis.bestJobTitle,
-        experienceYears: analysis.experienceYears,
-        matchPercentage: analysis.matchPercentage,
-        summary: analysis.summary,
-        skills: analysis.skills,
-        matchedSkills: analysis.matchedSkills,
-        strengths: analysis.strengths,
-        missingSkills: analysis.missingSkills,
-        recommendedJobs: jobs,
-        isLocalFallback: analysis.isLocalFallback,
-        usedModel: analysis.usedModel,
-        analyzedAt: analysis.analyzedAt,
-      );
-      if (isClosed) return;
-
-      emit(
-        state.copyWith(
-          status: ResumeMatchingStatus.loading,
-          loadingMessage: 'حفظ النتائج في Cloud Firestore...',
-          progressPercent: 92,
-          currentStepIndex: 3,
-          errorMessage: null,
-        ),
-      );
-
-      await _repository.saveAnalysisResult(enrichedAnalysis);
-      if (isClosed || _firebaseAuth.currentUser?.uid != uid) return;
+      _emitStep('حفظ النتائج في Cloud Firestore...', 92, 3);
+      await _repository.saveAnalysisResult(enriched);
+      if (_isStaleSession(uid)) return;
 
       emit(
         ResumeMatchingState(
           status: ResumeMatchingStatus.loaded,
-          analysis: enrichedAnalysis,
+          analysis: enriched,
           progressPercent: 100,
           currentStepIndex: 3,
         ),
       );
     } catch (e) {
-      if (isClosed || _firebaseAuth.currentUser?.uid != uid) return;
-      emit(
-        state.copyWith(
-          status: ResumeMatchingStatus.error,
-          loadingMessage: null,
-          errorMessage: e.toString().replaceFirst('Exception: ', ''),
-        ),
-      );
+      if (_isStaleSession(uid)) return;
+      _emitError(e.toString().replaceFirst('Exception: ', ''));
     }
+  }
+
+  Future<PickedPdfResult?> _ensurePickedPdf() async {
+    if (_lastPickedPdf != null) return _lastPickedPdf;
+    final ok = await pickPdfFile();
+    if (!ok) return null;
+    return _lastPickedPdf;
+  }
+
+  Future<ResumeAnalysisModel?> _analyzeAndEnrich(
+    PickedPdfResult activePdf,
+    CareerPreferencesModel? preferences,
+    String? uid,
+  ) async {
+    _emitStep(
+      'تحليل المهارات والتخصص باستخدام Gemini أو المحلل المحلي...',
+      48,
+      1,
+    );
+    final analysis = await _geminiService.analyzeResume(
+      fileName: activePdf.fileName,
+      resumeText: activePdf.extractedText,
+      preferences: preferences,
+    );
+    if (_isStaleSession(uid)) return null;
+
+    _emitStep('البحث عن وظائف مناسبة عبر JSearch...', 70, 2);
+    final jobs = await _jobsRepository.fetchJobs(
+      analysis: analysis,
+      preferences: preferences,
+      fallbackJobs: analysis.recommendedJobs,
+    );
+    if (_isStaleSession(uid)) return null;
+
+    return analysis.copyWith(recommendedJobs: jobs);
+  }
+
+  void _emitStep(String message, int progressPercent, int stepIndex) {
+    emit(
+      state.copyWith(
+        status: ResumeMatchingStatus.loading,
+        loadingMessage: message,
+        progressPercent: progressPercent,
+        currentStepIndex: stepIndex,
+        errorMessage: null,
+      ),
+    );
+  }
+
+  void _restoreIdleState() {
+    emit(
+      state.copyWith(
+        status: state.analysis != null
+            ? ResumeMatchingStatus.loaded
+            : ResumeMatchingStatus.initial,
+        loadingMessage: null,
+        progressPercent: 0,
+        currentStepIndex: 0,
+        errorMessage: null,
+      ),
+    );
+  }
+
+  void _emitError(String message) {
+    emit(
+      state.copyWith(
+        status: ResumeMatchingStatus.error,
+        loadingMessage: null,
+        errorMessage: message,
+      ),
+    );
   }
 
   Future<void> pickAndAnalyzeResume() async {
@@ -290,7 +238,7 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
     final uid = _firebaseAuth.currentUser?.uid;
     _lastPickedPdf = null;
     await _repository.clearAnalysisResult();
-    if (isClosed || _firebaseAuth.currentUser?.uid != uid) return;
+    if (_isStaleSession(uid)) return;
     emit(
       const ResumeMatchingState(
         status: ResumeMatchingStatus.initial,

@@ -129,6 +129,26 @@ class ResumeAnalysisModel extends Equatable {
   List<String> get skillGaps => missingSkills;
   List<JobMatchModel> get matchedJobs => recommendedJobs;
 
+  ResumeAnalysisModel copyWith({
+    List<JobMatchModel>? recommendedJobs,
+  }) {
+    return ResumeAnalysisModel(
+      fileName: fileName,
+      bestJobTitle: bestJobTitle,
+      experienceYears: experienceYears,
+      matchPercentage: matchPercentage,
+      summary: summary,
+      skills: skills,
+      matchedSkills: matchedSkills,
+      strengths: strengths,
+      missingSkills: missingSkills,
+      recommendedJobs: recommendedJobs ?? this.recommendedJobs,
+      isLocalFallback: isLocalFallback,
+      usedModel: usedModel,
+      analyzedAt: analyzedAt,
+    );
+  }
+
   factory ResumeAnalysisModel.fromJson(
     Map<String, dynamic> json, {
     String? fileName,

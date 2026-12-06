@@ -18,6 +18,9 @@ class PickedPdfResult {
 
 /// Picks a PDF CV file and extracts its text locally using Syncfusion PDF.
 class PdfTextExtractorService {
+  static const int _maxFileBytes = 10 * 1024 * 1024;
+  static const int _minTextLength = 20;
+
   Future<PickedPdfResult?> pickAndExtractPdfText() async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
@@ -30,9 +33,26 @@ class PdfTextExtractorService {
     }
 
     final file = result.files.first;
+    final bytes = await _readValidatedBytes(file);
+    final text = _extractTextFromBytes(bytes);
+
+    return PickedPdfResult(
+      fileName: file.name,
+      extractedText: text,
+      fileSizeBytes: bytes.length,
+    );
+  }
+
+  Future<Uint8List> _readValidatedBytes(PlatformFile file) async {
     Uint8List? bytes = file.bytes;
     if (bytes == null && file.path != null) {
-      bytes = await File(file.path!).readAsBytes();
+      try {
+        bytes = await File(file.path!).readAsBytes();
+      } catch (_) {
+        throw const FormatException(
+          'تعذر الوصول إلى ملف الـ PDF المختار. حاول اختياره مرة أخرى.',
+        );
+      }
     }
 
     if (bytes == null || bytes.isEmpty) {
@@ -40,29 +60,27 @@ class PdfTextExtractorService {
         'تعذر قراءة ملف الـ PDF المختار. تأكد من أن الملف غير تالف.',
       );
     }
-    if (bytes.length > 10 * 1024 * 1024) {
+    if (bytes.length > _maxFileBytes) {
       throw const FormatException(
         'حجم الملف أكبر من 10 ميجابايت. اختر ملفًا أصغر.',
       );
     }
+    return bytes;
+  }
 
+  String _extractTextFromBytes(Uint8List bytes) {
     PdfDocument? document;
     try {
       document = PdfDocument(inputBytes: bytes);
       final extractor = PdfTextExtractor(document);
       final text = extractor.extractText().trim();
 
-      if (text.isEmpty || text.length < 20) {
+      if (text.isEmpty || text.length < _minTextLength) {
         throw const FormatException(
           'الملف لا يحتوي على نص قابل للاستخراج (قد يكون صورة ممسوحة ضوئيًا أو فارغًا). يرجى اختيار سيرة ذاتية بصيغة PDF نصية.',
         );
       }
-
-      return PickedPdfResult(
-        fileName: file.name,
-        extractedText: text,
-        fileSizeBytes: bytes.length,
-      );
+      return text;
     } on FormatException {
       rethrow;
     } catch (_) {

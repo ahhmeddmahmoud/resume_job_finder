@@ -46,4 +46,15 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Secrets & environment files (never commit to GitHub)
+.env
+.env.*
+*.secrets.json
+gemini.secrets.json
 lib/core/config/jsearch_secrets.dart
+
+# Android signing keys
+*.jks
+*.keystore
+**/android/key.properties

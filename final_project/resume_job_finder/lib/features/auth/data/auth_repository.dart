@@ -165,7 +165,7 @@ class AuthRepository {
     String? fallbackEmail,
   }) async {
     final docRef = _usersRef.doc(user.uid);
-    final doc = await docRef.get();
+    final doc = await docRef.get().timeout(const Duration(seconds: 8));
     final existingData = doc.data();
 
     if (doc.exists && existingData != null) {

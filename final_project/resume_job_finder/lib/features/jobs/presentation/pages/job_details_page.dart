@@ -37,6 +37,100 @@ class JobDetailsPage extends StatelessWidget {
     );
   }
 
+  Future<void> _handleApplyPressed(
+    BuildContext context,
+    AppStrings strings,
+  ) async {
+    await _launchApplyLinkIfAvailable(context, strings);
+    if (!context.mounted) return;
+
+    final didApply = await _showAppliedConfirmationDialog(context, strings);
+    if (!context.mounted || didApply != true) return;
+
+    final created = await context.read<ApplicationsCubit>().applyToJob(job);
+    if (!context.mounted) return;
+    if (created == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(strings.tr(
+            'تعذر تسجيل طلبك. حاول مرة أخرى.',
+            'Could not record your application. Please try again.',
+          )),
+        ),
+      );
+      return;
+    }
+    context.push(AppRoutes.applyConfirmation, extra: job);
+  }
+
+  Future<void> _launchApplyLinkIfAvailable(
+    BuildContext context,
+    AppStrings strings,
+  ) async {
+    final applyUrl = job.applyUrl?.trim() ?? '';
+    if (applyUrl.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(strings.tr(
+            'لا يوجد رابط تقديم مباشر لهذه الوظيفة. يمكنك التقديم يدويًا من موقع الشركة.',
+            'No direct application link is available. You can apply manually on the company website.',
+          )),
+        ),
+      );
+      return;
+    }
+
+    final uri = Uri.tryParse(applyUrl);
+    final isWebUrl =
+        uri != null && (uri.scheme == 'https' || uri.scheme == 'http');
+    var launched = false;
+    if (isWebUrl) {
+      try {
+        launched = await launchUrl(
+          uri,
+          mode: LaunchMode.externalApplication,
+        );
+      } catch (_) {
+        launched = false;
+      }
+    }
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(strings.tr(
+            'تعذر فتح رابط التقديم.',
+            'Could not open the application link.',
+          )),
+        ),
+      );
+    }
+  }
+
+  Future<bool?> _showAppliedConfirmationDialog(
+    BuildContext context,
+    AppStrings strings,
+  ) {
+    return showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.tr(
+          'هل قدمت على هذه الوظيفة؟',
+          'Did you apply for this job?',
+        )),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(strings.tr('لا', 'No')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(strings.tr('نعم، قدمت', 'Yes, Applied')),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -49,7 +143,6 @@ class JobDetailsPage extends StatelessWidget {
             (job.location.isEmpty || job.location.toLowerCase() == 'remote')
         ? strings.tr('عن بُعد', 'Remote')
         : job.location;
-    final initial = job.title.isNotEmpty ? job.title[0].toUpperCase() : 'J';
 
     return Scaffold(
       appBar: AppHeaderBar(
@@ -78,44 +171,9 @@ class JobDetailsPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Center(
-                      child: Container(
-                        width: 64,
-                        height: 64,
-                        decoration: BoxDecoration(
-                          color: AppColors.softBlue(context),
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        child: Center(
-                          child: Text(
-                            initial,
-                            style: const TextStyle(
-                              color: AppColors.primary,
-                              fontSize: 28,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      job.title,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      [job.companyType, locationLabel, job.workType]
-                          .where((e) => e.isNotEmpty)
-                          .join(' • '),
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color:
-                            theme.colorScheme.onSurface.withValues(alpha: 0.68),
-                      ),
+                    _JobHeaderSection(
+                      job: job,
+                      locationLabel: locationLabel,
                     ),
                     if (job.description?.trim().isNotEmpty == true) ...[
                       const SizedBox(height: 18),
@@ -134,48 +192,9 @@ class JobDetailsPage extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 18),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Row(
-                          children: [
-                            CircularMatchIndicator(
-                              percentage: job.matchPercentage,
-                              size: 78,
-                              subtitle: strings.tr('توافق', 'Match'),
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    _matchTitle(strings, job.matchPercentage),
-                                    style: theme.textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.matchColor(
-                                        job.matchPercentage,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    job.matchReason.isNotEmpty
-                                        ? job.matchReason
-                                        : strings.tr(
-                                            'مطابقة بناءً على مهارات سيرتك الذاتية.',
-                                            'Matched based on your resume skills.',
-                                          ),
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      height: 1.45,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                    _MatchSummaryCard(
+                      job: job,
+                      matchTitle: _matchTitle(strings, job.matchPercentage),
                     ),
                     const SizedBox(height: 18),
                     Text(
@@ -256,85 +275,126 @@ class JobDetailsPage extends StatelessWidget {
                     trailingIcon: Icons.arrow_forward_rounded,
                     isLoading:
                         appState.status == ApplicationsStateStatus.submitting,
-                    onPressed: () async {
-                      final applyUrl = job.applyUrl?.trim() ?? '';
-                      if (applyUrl.isEmpty) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(strings.tr(
-                              'لا يوجد رابط تقديم مباشر لهذه الوظيفة. يمكنك التقديم يدويًا من موقع الشركة.',
-                              'No direct application link is available. You can apply manually on the company website.',
-                            )),
-                          ),
-                        );
-                      } else {
-                        final uri = Uri.tryParse(applyUrl);
-                        var launched = false;
-                        if (uri != null) {
-                          try {
-                            launched = await launchUrl(
-                              uri,
-                              mode: LaunchMode.externalApplication,
-                            );
-                          } catch (_) {
-                            launched = false;
-                          }
-                        }
-                        if (!launched) {
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(strings.tr(
-                                'تعذر فتح رابط التقديم.',
-                                'Could not open the application link.',
-                              )),
-                            ),
-                          );
-                        }
-                      }
-                      if (!context.mounted) return;
-                      final didApply = await showDialog<bool>(
-                        context: context,
-                        builder: (dialogContext) => AlertDialog(
-                          title: Text(strings.tr(
-                            'هل قدمت على هذه الوظيفة؟',
-                            'Did you apply for this job?',
-                          )),
-                          actions: [
-                            TextButton(
-                              onPressed: () =>
-                                  Navigator.pop(dialogContext, false),
-                              child: Text(strings.tr('لا', 'No')),
-                            ),
-                            FilledButton(
-                              onPressed: () =>
-                                  Navigator.pop(dialogContext, true),
-                              child:
-                                  Text(strings.tr('نعم، قدمت', 'Yes, Applied')),
-                            ),
-                          ],
-                        ),
-                      );
-                      if (!context.mounted || didApply != true) return;
-                      final created = await context
-                          .read<ApplicationsCubit>()
-                          .applyToJob(job);
-                      if (!context.mounted || created == null) {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                                content: Text(strings.tr(
-                              'تعذر تسجيل طلبك. حاول مرة أخرى.',
-                              'Could not record your application. Please try again.',
-                            ))),
-                          );
-                        }
-                        return;
-                      }
-                      context.push(AppRoutes.applyConfirmation, extra: job);
-                    },
+                    onPressed: () => _handleApplyPressed(context, strings),
                   );
                 },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _JobHeaderSection extends StatelessWidget {
+  const _JobHeaderSection({
+    required this.job,
+    required this.locationLabel,
+  });
+
+  final JobMatchModel job;
+  final String locationLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final initial = job.title.isNotEmpty ? job.title[0].toUpperCase() : 'J';
+
+    return Column(
+      children: [
+        Center(
+          child: Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: AppColors.softBlue(context),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Center(
+              child: Text(
+                initial,
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          job.title,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          [job.companyType, locationLabel, job.workType]
+              .where((e) => e.isNotEmpty)
+              .join(' • '),
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.68),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MatchSummaryCard extends StatelessWidget {
+  const _MatchSummaryCard({
+    required this.job,
+    required this.matchTitle,
+  });
+
+  final JobMatchModel job;
+  final String matchTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final strings = AppStrings.of(context);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            CircularMatchIndicator(
+              percentage: job.matchPercentage,
+              size: 78,
+              subtitle: strings.tr('توافق', 'Match'),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    matchTitle,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.matchColor(job.matchPercentage),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    job.matchReason.isNotEmpty
+                        ? job.matchReason
+                        : strings.tr(
+                            'مطابقة بناءً على مهارات سيرتك الذاتية.',
+                            'Matched based on your resume skills.',
+                          ),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      height: 1.45,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

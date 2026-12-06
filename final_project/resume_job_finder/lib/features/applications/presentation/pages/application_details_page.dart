@@ -69,9 +69,7 @@ class ApplicationDetailsPage extends StatelessWidget {
                                 application.companyType,
                                 application.location,
                                 application.workType,
-                              ]
-                                  .where((value) => value.isNotEmpty)
-                                  .join(' • '),
+                              ].where((value) => value.isNotEmpty).join(' • '),
                               style: theme.textTheme.bodySmall,
                             ),
                             const SizedBox(height: 8),
