@@ -1,17 +1,51 @@
-# todo_app
+# Todo App
 
-A new Flutter project.
+A small Flutter learning project built from the standard counter template. The current app shows a counter and an **Add** button that increases its value.
 
-## Getting Started
+> Package: `todo_app` · Version: `1.0.0+1`
 
-This project is a starting point for a Flutter application.
+## What the app does
 
-A few resources to get you started if this is your first Flutter project:
+- Displays the current counter value.
+- Increases the value when the floating action button is pressed.
+- Updates the screen with Flutter's `setState`.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+The counter is kept in memory and resets when the app is restarted. This project does not currently include task lists or task management.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Built with
+
+- Flutter
+- Dart
+- Material UI widgets
+
+## Run the app
+
+Make sure Flutter is installed, then run these commands from this directory:
+
+```bash
+flutter pub get
+flutter run
+```
+
+## Run tests
+
+```bash
+flutter test
+```
+
+## Project structure
+
+```text
+lib/
+└── main.dart       App entry point and counter screen
+test/
+└── widget_test.dart
+android/            Android runner
+ios/                iOS runner
+web/                Web runner
+windows/            Windows runner
+macos/              macOS runner
+linux/              Linux runner
+```
+
+The platform folders provide Flutter runner projects. Build and run on any platform supported by the installed Flutter SDK.
