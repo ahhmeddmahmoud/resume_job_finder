@@ -42,11 +42,11 @@ The screenshots below show the app's current interface. Add more screenshots to 
   </tr>
   <tr>
     <td align="center"><img src="screenshots/Job.jpeg" alt="Matching jobs screen" width="230"><br>Matching jobs</td>
-    <td></td>
+    <td align="center"><img src="screenshots/Profile.jpeg" alt="User profile screen" width="230"><br>Profile</td>
   </tr>
 </table>
 
-**Before publishing:** The home and resume-analysis screenshots display the user's name and resume filename. Replace them with redacted versions before making the repository public.
+**Before publishing:** The home, profile, and resume-analysis screenshots display the user's name and/or resume filename. Replace them with redacted versions before making the repository public.
 
 ## Features
 
