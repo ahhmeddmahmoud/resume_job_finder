@@ -1,26 +1,32 @@
 # Todo App
 
-A small Flutter learning project built from the standard counter template. The current app shows a counter and an **Add** button that increases its value.
+A simple task manager built with Flutter. Add tasks, mark them complete, and keep your list between app launches.
 
 > Package: `todo_app` · Version: `1.0.0+1`
 
-## What the app does
+## Features
 
-- Displays the current counter value.
-- Increases the value when the floating action button is pressed.
-- Updates the screen with Flutter's `setState`.
-
-The counter is kept in memory and resets when the app is restarted. This project does not currently include task lists or task management.
+- Add tasks with a title and optional notes.
+- Edit or delete a task; undo a deletion from the confirmation message.
+- Mark tasks complete and review active or completed tasks with filters.
+- See task counts and completion progress.
+- Clear completed tasks.
+- Search task titles and notes alongside the selected task filter.
+- Switch between Arabic and English, with the layout direction adapting to the language.
+- Switch between light and dark appearance.
+- Save the task list on the device with SharedPreferences.
+- Save language and appearance preferences on the device.
+- Manage UI state with Cubit from `flutter_bloc`.
 
 ## Built with
 
-- Flutter
-- Dart
-- Material UI widgets
+- Flutter and Dart
+- `flutter_bloc` for state management
+- `shared_preferences` for local persistence
 
 ## Run the app
 
-Make sure Flutter is installed, then run these commands from this directory:
+From this directory, install dependencies and start the app:
 
 ```bash
 flutter pub get
@@ -37,15 +43,15 @@ flutter test
 
 ```text
 lib/
-└── main.dart       App entry point and counter screen
+├── main.dart                   App setup and dependency wiring
+└── todo/
+    ├── data/                   Local task repository
+    ├── logic/                  Cubit and UI state
+    ├── models/                 Task model and JSON mapping
+    ├── presentation/           Task list and editor UI
+    └── settings/               Saved language and appearance preferences
 test/
 └── widget_test.dart
-android/            Android runner
-ios/                iOS runner
-web/                Web runner
-windows/            Windows runner
-macos/              macOS runner
-linux/              Linux runner
 ```
 
-The platform folders provide Flutter runner projects. Build and run on any platform supported by the installed Flutter SDK.
+Tasks are stored locally on the current device. They are not synced to an account or across devices.

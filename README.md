@@ -1,15 +1,13 @@
 # Flutter Mini and Final Projects
 
-This repository contains two Flutter projects: a small starter app and JobMatch, a resume and job-matching app.
+This repository contains two Flutter projects: a local task manager and JobMatch, a resume and job-matching app.
 
 ## Projects
 
 | Project | Folder | Description | Guide |
 | --- | --- | --- | --- |
-| Mini Project — Todo App | `mini_project/todo_app` | A simple counter app based on Flutter's starter template. | [Open the Mini Project README](mini_project/todo_app/README.md) |
+| Mini Project — Todo App | `mini_project/todo_app` | Create, edit, complete, and filter tasks, with local persistence. | [Open the Mini Project README](mini_project/todo_app/README.md) |
 | Final Project — JobMatch | `final_project/resume_job_finder` | Analyze a PDF resume, find matching jobs, save opportunities, and track applications. | [Open the JobMatch README](final_project/resume_job_finder/README.md) |
-
-> The Mini Project currently contains Flutter's counter sample. It does not yet include task-list features.
 
 ## Getting Started
 
