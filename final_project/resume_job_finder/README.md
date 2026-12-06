@@ -1,6 +1,6 @@
 # JobMatch — Resume and Job Matching App
 
-JobMatch is a Flutter app that helps job seekers analyze their resumes, identify skills and skill gaps, find relevant opportunities, and track job applications.
+JobMatch helps job seekers prepare for applications. Upload a PDF resume to review its skills, find relevant jobs, save opportunities, and keep track of applications.
 
 > DEPI graduation project · Package: `resume_job_finder` · Version: `1.0.0+1`
 
@@ -23,13 +23,11 @@ JobMatch is a Flutter app that helps job seekers analyze their resumes, identify
 
 ## Overview
 
-JobMatch combines a resume with a user's career preferences to produce a readable analysis and a ranked list of matching jobs. Users can save jobs, record applications, and revisit their latest resume analysis and account settings.
-
-The interface supports Arabic and English, adapts its text direction to the selected language, and offers light and dark themes.
+The app supports Arabic and English, with light and dark themes. Job suggestions are based on the resume and the user's career preferences.
 
 ## App Screenshots
 
-The screenshots below show the app's current interface. Add more screenshots to the `screenshots/` directory and link them here as needed.
+Screenshots from the app:
 
 <table>
   <tr>
@@ -46,7 +44,7 @@ The screenshots below show the app's current interface. Add more screenshots to 
   </tr>
 </table>
 
-**Before publishing:** The home, profile, and resume-analysis screenshots display the user's name and/or resume filename. Replace them with redacted versions before making the repository public.
+**Note:** The Home, Profile, and Resume Analysis screenshots show personal details. Replace them with anonymized screenshots before publishing the repository.
 
 ## Features
 
@@ -104,7 +102,7 @@ The screenshots below show the app's current interface. Add more screenshots to 
 | User and application data | Cloud Firestore |
 | Local preferences | SharedPreferences |
 | PDF processing | Syncfusion Flutter PDF and File Picker |
-| AI analysis | Google Gemini API with a local fallback analyzer |
+| Resume analysis | Google Gemini API with a local fallback analyzer |
 | Job search | JSearch API through RapidAPI |
 | External links | url_launcher |
 | Localization and UI | Flutter gen-l10n, Google Fonts, and Shimmer |
@@ -144,7 +142,7 @@ ios/                        iOS configuration
 test/                       Project tests
 ```
 
-Most features follow a layered structure with `presentation` for UI, `cubit` for state management, `data` for repositories, and `models` or `services` where needed.
+Feature code is grouped by purpose: `presentation` contains the screens, `cubit` manages state, and `data` handles repositories. Models and services sit alongside them where needed.
 
 ## Requirements
 
@@ -152,11 +150,11 @@ Most features follow a layered structure with `presentation` for UI, `cubit` for
 - Android Studio or Visual Studio Code with the Flutter and Dart extensions.
 - An Android device or emulator.
 - A Firebase project configured for Android.
-- Gemini and JSearch API keys to enable the live services. Local resume analysis and sample job recommendations can run without these keys.
+- Gemini and JSearch API keys for Gemini analysis and live job listings. The local analyzer and sample job recommendations work without them.
 
 ## Setup and Run
 
-From the repository root:
+From the repository root, install dependencies and start the app:
 
 ```powershell
 cd final_project/resume_job_finder
@@ -164,7 +162,7 @@ flutter pub get
 flutter run
 ```
 
-To enable Gemini analysis and live job search, pass the API keys at run time:
+To use Gemini and fetch live jobs, pass the API keys when starting the app:
 
 ```powershell
 flutter run --dart-define=GEMINI_API_KEY=YOUR_GEMINI_API_KEY --dart-define=JSEARCH_API_KEY=YOUR_RAPIDAPI_KEY
@@ -176,11 +174,11 @@ You can optionally set the JSearch host:
 flutter run --dart-define=JSEARCH_API_KEY=YOUR_RAPIDAPI_KEY --dart-define=JSEARCH_HOST=jsearch.p.rapidapi.com
 ```
 
-These values are read in `lib/core/config/gemini_config.dart` and `lib/core/config/jsearch_config.dart`. Do not commit real API keys, signing files, or secret files to Git.
+The keys are read from `lib/core/config/gemini_config.dart` and `lib/core/config/jsearch_config.dart`. Keep real keys and signing files out of Git.
 
 ## Firebase Setup
 
-The app initializes Firebase on startup. The checked-in `lib/firebase_options.dart` is currently configured for **Android only**. To configure your Firebase project:
+Firebase initializes when the app starts. The checked-in `lib/firebase_options.dart` is configured for **Android only**. Set up Firebase as follows:
 
 1. Create a Firebase project and add an Android app with the package ID `com.example.resume_job_finder`, or update the app ID to match your project.
 2. Enable Email/Password in Firebase Authentication. Configure Google Sign-In if you want to use it.
@@ -194,7 +192,7 @@ The app initializes Firebase on startup. The checked-in `lib/firebase_options.da
 
 5. Fetch packages and run the app on Android.
 
-For a new Firebase project, make sure the Android configuration and Google services file match the application ID and Firebase project. Generate the required platform configuration before running on iOS, web, or desktop.
+For a new Firebase project, make sure the Android configuration and Google services file match the application ID. Generate platform settings before running on iOS, web, or desktop.
 
 ## Service API Keys
 
@@ -214,19 +212,18 @@ For a new Firebase project, make sure the Android configuration and Google servi
 
 ## Resume Processing and Privacy
 
-- The selected PDF is processed locally to extract text. The file must contain extractable text; scanned image PDFs are not OCR-processed.
-- When Gemini is configured, the **extracted text** is sent to the Gemini API for analysis. With the local analyzer, analysis runs on the device.
-- The current save flow does not upload the PDF itself to Firestore. It stores the analysis result, filename, and preferences under the user's account, along with saved jobs and application records.
+- The app extracts text from the selected PDF on the device. Scanned PDFs are not supported because the app does not run OCR.
+- If Gemini is configured, the **extracted text** is sent to the Gemini API. Otherwise, the local analyzer processes it on the device.
+- The PDF itself is not uploaded to Firestore. The app stores the analysis, filename, preferences, saved jobs, and application records under the user's account.
 - Profile photos are stored locally on the device.
-- Review the privacy policies of external services before processing real resumes, and only use resumes you are authorized to process.
 
 ## Data Sources and Limitations
 
-- Live jobs depend on JSearch availability, a valid API key, and an internet connection.
-- Without JSearch, the app shows sample job templates generated by the analyzer; these are not verified active vacancies.
-- Gemini analysis depends on the model response. The local analyzer uses keyword matching and fixed scoring rules. Match scores are guidance, not a guarantee of employment.
-- Applications open an external link when one is available. The tracker records applications in the app; statuses are not synchronized with employers.
-- The app includes an account deletion screen. Review the deletion behavior and your Firestore rules to ensure user data is deleted according to your project's requirements.
+- Live job listings require an internet connection, a valid JSearch API key, and an available JSearch service.
+- Without JSearch, the app displays sample job suggestions. They are not confirmed vacancies.
+- Gemini results depend on the model response. The local analyzer uses keyword matching and fixed scoring rules, so match scores are estimates.
+- The app opens an external application link when one is available. Application statuses are recorded in the app and are not synced with employers.
+- Account deletion is available in Settings. Check the Firestore rules and deletion behavior when configuring your own Firebase project.
 
 ## Tests
 
@@ -238,4 +235,4 @@ flutter test
 
 ## Supported Platforms
 
-The project includes the standard Flutter directories for Android, iOS, web, Windows, macOS, and Linux. However, the generated Firebase configuration currently supports Android only. Configure Firebase for each additional platform and review the platform requirements of the app's dependencies before running or publishing there.
+The repository contains Flutter project folders for Android, iOS, web, Windows, macOS, and Linux. Firebase is configured for Android only; configure it separately before running the app on another platform.
