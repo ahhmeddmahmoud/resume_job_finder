@@ -330,6 +330,35 @@ class AuthCubit extends Cubit<AuthState> {
     emit(const AuthState(status: AuthStatus.loggedOut));
   }
 
+  Future<bool> deleteAccount({
+    String? password,
+    required String genericErrorMessage,
+  }) async {
+    emit(state.copyWith(status: AuthStatus.loading, errorMessage: null));
+    try {
+      await _authRepository.deleteAccount(password: password);
+      _sessionSyncVersion++;
+      await _storage.clearUserSession();
+      if (isClosed) return false;
+      emit(const AuthState(status: AuthStatus.loggedOut));
+      return true;
+    } on FirebaseAuthException catch (e) {
+      if (isClosed) return false;
+      emit(state.copyWith(
+        status: AuthStatus.error,
+        errorMessage: AuthRepository.mapFirebaseAuthError(e),
+      ));
+      return false;
+    } catch (_) {
+      if (isClosed) return false;
+      emit(state.copyWith(
+        status: AuthStatus.error,
+        errorMessage: genericErrorMessage,
+      ));
+      return false;
+    }
+  }
+
   Future<void> logout() => signOut();
 
   @override

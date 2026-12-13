@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -74,35 +73,67 @@ class PrivacySecurityPage extends StatelessWidget {
 
     if (confirmed != true || !context.mounted) return;
 
+    final user = FirebaseAuth.instance.currentUser;
+    final needsPassword = user?.providerData
+            .any((info) => info.providerId == EmailAuthProvider.PROVIDER_ID) ??
+        false;
+    final password =
+        needsPassword ? await _requestCurrentPassword(context) : null;
+    if (!context.mounted || (needsPassword && password == null)) return;
+
+    final authCubit = context.read<AuthCubit>();
+    final deleted = await authCubit.deleteAccount(
+      password: password,
+      genericErrorMessage: strings.tr(
+        'تعذر حذف الحساب. حاول مرة أخرى.',
+        'Could not delete the account. Please try again.',
+      ),
+    );
+    if (!context.mounted) return;
+    if (deleted) {
+      context.go(AppRoutes.login);
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(authCubit.state.errorMessage ??
+            strings.tr('تعذر حذف الحساب.', 'Could not delete the account.')),
+      ),
+    );
+  }
+
+  Future<String?> _requestCurrentPassword(BuildContext context) async {
+    final strings = AppStrings.of(context);
+    final controller = TextEditingController();
     try {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user != null) {
-        await FirebaseFirestore.instance
-            .collection('users')
-            .doc(user.uid)
-            .delete();
-        await user.delete();
-      }
-      if (context.mounted) {
-        await context.read<AuthCubit>().signOut();
-        if (context.mounted) {
-          context.go(AppRoutes.login);
-        }
-      }
-    } on FirebaseAuthException catch (e) {
-      if (!context.mounted) return;
-      final message = e.code == 'requires-recent-login'
-          ? strings.tr(
-              'يرجى تسجيل الخروج وإعادة تسجيل الدخول قبل حذف الحساب لأسباب أمنية.',
-              'Please sign out and sign in again before deleting your account.',
-            )
-          : strings.tr(
-              'تعذر حذف الحساب: ${e.message ?? e.code}',
-              'Failed to delete account: ${e.message ?? e.code}',
-            );
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
+      return await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(strings.tr('تأكيد كلمة المرور', 'Confirm Password')),
+          content: TextField(
+            controller: controller,
+            obscureText: true,
+            autofocus: true,
+            decoration: InputDecoration(
+              labelText: strings.passwordLabel,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(strings.tr('إلغاء', 'Cancel')),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.of(dialogContext).pop(controller.text.trim()),
+              child: Text(strings.tr('متابعة', 'Continue')),
+            ),
+          ],
+        ),
       );
+    } finally {
+      controller.dispose();
     }
   }
 

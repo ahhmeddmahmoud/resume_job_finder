@@ -2,7 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../../../core/storage/local_storage_service.dart';
 import '../../career_preferences/models/career_preferences_model.dart';
+import '../../profile_photo/data/profile_photo_local_data_source.dart';
 import '../models/user_model.dart';
 
 /// Repository encapsulating Firebase Auth, Google Sign-In, and Cloud Firestore
@@ -12,13 +14,19 @@ class AuthRepository {
     required FirebaseAuth firebaseAuth,
     required FirebaseFirestore firestore,
     required GoogleSignIn googleSignIn,
+    required LocalStorageService storage,
+    required ProfilePhotoLocalDataSource profilePhotoDataSource,
   })  : _firebaseAuth = firebaseAuth,
         _firestore = firestore,
-        _googleSignIn = googleSignIn;
+        _googleSignIn = googleSignIn,
+        _storage = storage,
+        _profilePhotoDataSource = profilePhotoDataSource;
 
   final FirebaseAuth _firebaseAuth;
   final FirebaseFirestore _firestore;
   final GoogleSignIn _googleSignIn;
+  final LocalStorageService _storage;
+  final ProfilePhotoLocalDataSource _profilePhotoDataSource;
 
   CollectionReference<Map<String, dynamic>> get _usersRef =>
       _firestore.collection('users');
@@ -159,6 +167,65 @@ class AuthRepository {
     await _firebaseAuth.signOut();
   }
 
+  Future<void> deleteAccount({String? password}) async {
+    final user = _firebaseAuth.currentUser;
+    if (user == null) return;
+
+    final providers = user.providerData.map((info) => info.providerId).toSet();
+    if (providers.contains(EmailAuthProvider.PROVIDER_ID)) {
+      final email = user.email;
+      if (email == null || password == null || password.isEmpty) {
+        throw FirebaseAuthException(code: 'reauthentication-required');
+      }
+      await user.reauthenticateWithCredential(
+        EmailAuthProvider.credential(email: email, password: password),
+      );
+    } else if (providers.contains('google.com')) {
+      final googleUser = await _googleSignIn.signIn();
+      if (googleUser == null) {
+        throw FirebaseAuthException(code: 'reauthentication-cancelled');
+      }
+      final googleAuth = await googleUser.authentication;
+      await user.reauthenticateWithCredential(
+        GoogleAuthProvider.credential(
+          accessToken: googleAuth.accessToken,
+          idToken: googleAuth.idToken,
+        ),
+      );
+    } else {
+      throw FirebaseAuthException(code: 'reauthentication-required');
+    }
+
+    final userRef = _usersRef.doc(user.uid);
+    await _deleteSubcollectionInBatches(userRef.collection('saved_jobs'));
+    await _deleteSubcollectionInBatches(userRef.collection('applications'));
+    await userRef.delete();
+    await user.delete();
+
+    try {
+      await _profilePhotoDataSource.removePhoto(user.uid);
+    } catch (_) {
+      // Account removal must still finish if local file cleanup fails.
+    }
+    await _storage.clearUserSession();
+  }
+
+  Future<void> _deleteSubcollectionInBatches(
+    CollectionReference<Map<String, dynamic>> collection,
+  ) async {
+    const batchSize = 400;
+    while (true) {
+      final snapshot = await collection.limit(batchSize).get();
+      if (snapshot.docs.isEmpty) return;
+      final batch = _firestore.batch();
+      for (final document in snapshot.docs) {
+        batch.delete(document.reference);
+      }
+      await batch.commit();
+      if (snapshot.docs.length < batchSize) return;
+    }
+  }
+
   Future<UserModel> _ensureUserDocument(
     User user, {
     String? fallbackName,
@@ -221,6 +288,10 @@ class AuthRepository {
         return 'طريقة تسجيل الدخول هذه غير مفعلة حاليًا.';
       case 'requires-recent-login':
         return 'يرجى إعادة تسجيل الدخول لإتمام هذا الإجراء.';
+      case 'reauthentication-required':
+        return 'أعد تسجيل الدخول لإثبات هويتك قبل حذف الحساب.';
+      case 'reauthentication-cancelled':
+        return 'تم إلغاء التحقق عبر Google.';
       case 'account-exists-with-different-credential':
         return 'يوجد حساب مرتبط بهذا البريد بطريقة تسجيل دخول أخرى.';
       default:
