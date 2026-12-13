@@ -6,6 +6,7 @@ import '../../../../core/localization/app_strings.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_header_bar.dart';
+import '../../../../core/widgets/app_status_banner.dart';
 import '../../../../core/widgets/circular_match_indicator.dart';
 import '../../../../core/widgets/gradient_primary_button.dart';
 import '../../../../core/widgets/skill_chip_badge.dart';
@@ -69,6 +70,16 @@ class CvAnalysisResultsPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (state.saveWarning) ...[
+                    AppStatusBanner(
+                      message: strings.tr(
+                        'تعذر حفظ التحليل في السحابة. ما زالت النتيجة ظاهرة على هذا الجهاز.',
+                        'The analysis could not be saved to the cloud. It is still available on this device.',
+                      ),
+                      type: BannerType.info,
+                    ),
+                    const SizedBox(height: 14),
+                  ],
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(18),
@@ -209,7 +220,8 @@ class CvAnalysisResultsPage extends StatelessWidget {
                           ],
                           const SizedBox(height: 12),
                           _EvalInfoRow(
-                            label: strings.tr('المهارات المتطابقة', 'Matched Skills'),
+                            label: strings.tr(
+                                'المهارات المتطابقة', 'Matched Skills'),
                             value: strings.tr(
                               '${analysis.matchedSkills.length} مهارات',
                               '${analysis.matchedSkills.length} skills',

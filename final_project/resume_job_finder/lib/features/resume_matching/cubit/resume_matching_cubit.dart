@@ -120,7 +120,10 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
 
       final updated = current.copyWith(recommendedJobs: jobs);
       emit(state.copyWith(analysis: updated));
-      await _repository.saveAnalysisResult(updated);
+      final saved = await _repository.saveAnalysisResult(updated);
+      if (!isClosed) {
+        emit(state.copyWith(saveWarning: !saved));
+      }
     } catch (_) {
       // Keep the old jobs if the refresh fails.
     }
@@ -141,7 +144,7 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
       if (enriched == null || _isStaleSession(uid)) return;
 
       _emitStep('حفظ النتائج في Cloud Firestore...', 92, 3);
-      await _repository.saveAnalysisResult(enriched);
+      final saved = await _repository.saveAnalysisResult(enriched);
       if (_isStaleSession(uid)) return;
 
       emit(
@@ -150,6 +153,7 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
           analysis: enriched,
           progressPercent: 100,
           currentStepIndex: 3,
+          saveWarning: !saved,
         ),
       );
     } catch (e) {

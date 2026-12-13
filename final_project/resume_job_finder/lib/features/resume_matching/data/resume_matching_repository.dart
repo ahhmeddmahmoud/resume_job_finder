@@ -55,9 +55,9 @@ class ResumeMatchingRepository {
     return {...json, 'preferredCity': 'Egypt'};
   }
 
-  Future<void> saveAnalysisResult(ResumeAnalysisModel analysis) async {
+  Future<bool> saveAnalysisResult(ResumeAnalysisModel analysis) async {
     final uid = currentUid;
-    if (uid == null) return;
+    if (uid == null) return false;
 
     final payload = analysis.toJson();
     try {
@@ -74,8 +74,9 @@ class ResumeMatchingRepository {
         },
         SetOptions(merge: true),
       ).timeout(const Duration(seconds: 8));
+      return true;
     } catch (_) {
-      // Keep local analysis usable if the cloud write is unavailable or slow.
+      return false;
     }
   }
 
