@@ -60,14 +60,9 @@ class CvAnalysisResultsPage extends StatelessWidget {
             }
 
             final pct = analysis.matchPercentage;
-            final skillsScore = ((analysis.matchedSkills.length / 6) * 100)
-                .round()
-                .clamp(45, 98);
-            final expScore = (55 + analysis.experienceYears * 10).clamp(55, 96);
-            final formatScore = analysis.skills.length >= 4 ? 88 : 74;
-            final jobsScore = analysis.recommendedJobs.isNotEmpty
+            final topJobMatch = analysis.recommendedJobs.isNotEmpty
                 ? analysis.recommendedJobs.first.matchPercentage
-                : pct;
+                : null;
 
             return SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
@@ -198,24 +193,27 @@ class CvAnalysisResultsPage extends StatelessWidget {
                       padding: const EdgeInsets.all(16),
                       child: Column(
                         children: [
-                          _EvalBarRow(
-                            label: strings.tr('المهارات', 'Skills'),
-                            percent: skillsScore,
+                          _EvalInfoRow(
+                            label: strings.tr('التوافق العام', 'Overall Match'),
+                            value: '$pct%',
                           ),
+                          if (topJobMatch != null) ...[
+                            const SizedBox(height: 12),
+                            _EvalInfoRow(
+                              label: strings.tr(
+                                'أفضل توافق وظيفي',
+                                'Top Job Match',
+                              ),
+                              value: '$topJobMatch%',
+                            ),
+                          ],
                           const SizedBox(height: 12),
-                          _EvalBarRow(
-                            label: strings.tr('الخبرات', 'Experience'),
-                            percent: expScore,
-                          ),
-                          const SizedBox(height: 12),
-                          _EvalBarRow(
-                            label: strings.tr('التنسيق', 'Formatting'),
-                            percent: formatScore,
-                          ),
-                          const SizedBox(height: 12),
-                          _EvalBarRow(
-                            label: strings.tr('توافق الوظائف', 'Job Match'),
-                            percent: jobsScore,
+                          _EvalInfoRow(
+                            label: strings.tr('المهارات المتطابقة', 'Matched Skills'),
+                            value: strings.tr(
+                              '${analysis.matchedSkills.length} مهارات',
+                              '${analysis.matchedSkills.length} skills',
+                            ),
                           ),
                         ],
                       ),
@@ -240,17 +238,15 @@ class CvAnalysisResultsPage extends StatelessWidget {
   }
 }
 
-class _EvalBarRow extends StatelessWidget {
-  const _EvalBarRow({required this.label, required this.percent});
+class _EvalInfoRow extends StatelessWidget {
+  const _EvalInfoRow({required this.label, required this.value});
 
   final String label;
-  final int percent;
+  final String value;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = AppColors.matchColor(percent);
-
     return Row(
       children: [
         SizedBox(
@@ -265,23 +261,11 @@ class _EvalBarRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: percent / 100,
-              minHeight: 8,
-              color: color,
-              backgroundColor: color.withValues(alpha: 0.14),
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
         Text(
-          '$percent%',
+          value,
           style: theme.textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w800,
-            color: color,
+            color: AppColors.primary,
           ),
         ),
       ],
