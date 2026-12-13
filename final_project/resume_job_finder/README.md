@@ -106,7 +106,7 @@ Screenshots from the app:
 | Resume analysis | Google Gemini API with a local fallback analyzer |
 | Job search | JSearch API through RapidAPI |
 | External links | url_launcher |
-| Localization and UI | Flutter gen-l10n, Google Fonts, and Shimmer |
+| Localization and UI | Shared Arabic/English AppStrings, Google Fonts, and Shimmer |
 
 ## Project Structure
 
@@ -147,7 +147,7 @@ Feature code is grouped by purpose: `presentation` contains the screens, `cubit`
 
 ## Requirements
 
-- Flutter SDK with Dart `>=3.4.0 <4.0.0`.
+- Flutter SDK `>=3.47.0` with Dart `>=3.4.0 <4.0.0`.
 - Android Studio or Visual Studio Code with the Flutter and Dart extensions.
 - An Android device or emulator.
 - A Firebase project configured for Android.

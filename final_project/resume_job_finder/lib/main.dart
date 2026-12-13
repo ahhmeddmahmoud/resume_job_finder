@@ -19,7 +19,6 @@ import 'features/profile_photo/cubit/profile_photo_cubit.dart';
 import 'features/profile_photo/data/profile_photo_local_data_source.dart';
 import 'features/resume_matching/cubit/resume_matching_cubit.dart';
 import 'firebase_options.dart';
-import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -134,9 +133,8 @@ class ResumeJobFinderApp extends StatelessWidget {
             themeAnimationDuration: const Duration(milliseconds: 260),
             themeAnimationCurve: Curves.easeInOutCubic,
             locale: settings.locale,
-            supportedLocales: AppLocalizations.supportedLocales,
+            supportedLocales: const [Locale('ar'), Locale('en')],
             localizationsDelegates: const [
-              AppLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,

@@ -4,7 +4,7 @@ import 'package:crystal_navigation_bar/crystal_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../l10n/app_localizations.dart';
+import '../localization/app_strings.dart';
 import '../theme/app_colors.dart';
 
 /// Main 5-tab bottom-navigation shell using [CrystalNavigationBar] inside a
@@ -20,7 +20,7 @@ class MainShellScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final strings = AppStrings.of(context);
     final isDark = AppColors.isDark(context);
     final selectedIndex = navigationShell.currentIndex;
 
@@ -90,27 +90,27 @@ class MainShellScaffold extends StatelessWidget {
                   CrystalNavigationBarItem(
                     icon: Icons.home_rounded,
                     unselectedIcon: Icons.home_outlined,
-                    label: l10n.tabHome,
+                    label: strings.tabHome,
                   ),
                   CrystalNavigationBarItem(
                     icon: Icons.work_rounded,
                     unselectedIcon: Icons.work_outline_rounded,
-                    label: l10n.tabJobs,
+                    label: strings.tabJobs,
                   ),
                   CrystalNavigationBarItem(
                     icon: Icons.bookmark_rounded,
                     unselectedIcon: Icons.bookmark_border_rounded,
-                    label: l10n.tabSaved,
+                    label: strings.tabSaved,
                   ),
                   CrystalNavigationBarItem(
                     icon: Icons.assignment_rounded,
                     unselectedIcon: Icons.assignment_outlined,
-                    label: l10n.tabApplications,
+                    label: strings.tabApplications,
                   ),
                   CrystalNavigationBarItem(
                     icon: Icons.person_rounded,
                     unselectedIcon: Icons.person_outline_rounded,
-                    label: l10n.tabProfile,
+                    label: strings.tabProfile,
                   ),
                 ],
               ),

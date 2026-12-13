@@ -31,6 +31,11 @@ class AppStrings {
   String get loading => tr('جاري التحميل...', 'Loading...');
   String get backToLogin => tr('العودة لتسجيل الدخول', 'Back to Login');
   String get switchLanguage => tr('English', 'العربية');
+  String get tabHome => tr('الرئيسية', 'Home');
+  String get tabJobs => tr('الوظائف', 'Jobs');
+  String get tabSaved => tr('المحفوظة', 'Saved');
+  String get tabApplications => tr('طلباتي', 'Applications');
+  String get tabProfile => tr('حسابي', 'Profile');
 
   // Onboarding
   String get onboardingTitle1 => tr(
