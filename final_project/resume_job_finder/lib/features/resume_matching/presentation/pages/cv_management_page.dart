@@ -6,6 +6,7 @@ import '../../../../core/localization/app_strings.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_header_bar.dart';
+import '../../../../core/widgets/app_status_banner.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/section_tile_card.dart';
 import '../../cubit/resume_matching_cubit.dart';
@@ -88,6 +89,14 @@ class CvManagementPage extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      if (state.status == ResumeMatchingStatus.error &&
+                          state.errorMessage != null) ...[
+                        AppStatusBanner(
+                          message: state.errorMessage!,
+                          type: BannerType.error,
+                        ),
+                        const SizedBox(height: 16),
+                      ],
                       const Icon(
                         Icons.description_outlined,
                         size: 56,
@@ -126,6 +135,14 @@ class CvManagementPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (state.status == ResumeMatchingStatus.error &&
+                      state.errorMessage != null) ...[
+                    AppStatusBanner(
+                      message: state.errorMessage!,
+                      type: BannerType.error,
+                    ),
+                    const SizedBox(height: 14),
+                  ],
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
@@ -221,8 +238,8 @@ class CvManagementPage extends StatelessWidget {
                     title:
                         strings.tr('إعادة تحليل السيرة', 'Re-analyze Resume'),
                     subtitle: strings.tr(
-                      'تحديث المطابقة حسب التفضيلات الحالية',
-                      'Refresh job matching with current preferences',
+                      'يتطلب اختيار ملف PDF مجددًا بعد إعادة تشغيل التطبيق',
+                      'Select the PDF again after restarting the app; its text is not stored',
                     ),
                     onTap: () => context.push(AppRoutes.cvAnalysisLoading),
                   ),
