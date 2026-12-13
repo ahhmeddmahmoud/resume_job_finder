@@ -114,6 +114,7 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
         analysis: current,
         preferences: preferences,
         fallbackJobs: current.recommendedJobs,
+        forceRefresh: true,
       );
       if (_isStaleSession(uid)) return;
 

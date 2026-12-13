@@ -10,18 +10,21 @@ import '../../resume_matching/services/local_resume_analyzer.dart';
 
 /// Loads real jobs from JSearch v5 and keeps results in memory for this session.
 class JSearchJobsRepository {
-  JSearchJobsRepository({http.Client? client})
-      : _client = client ?? http.Client();
+  JSearchJobsRepository({http.Client? client, String? apiKey})
+      : _client = client ?? http.Client(),
+        _apiKey = apiKey;
 
   final http.Client _client;
+  final String? _apiKey;
   final Map<String, List<JobMatchModel>> _cache = {};
 
   Future<List<JobMatchModel>> fetchJobs({
     required ResumeAnalysisModel analysis,
     required CareerPreferencesModel? preferences,
     required List<JobMatchModel> fallbackJobs,
+    bool forceRefresh = false,
   }) async {
-    final apiKey = jsearchApiKey.trim();
+    final apiKey = (_apiKey ?? jsearchApiKey).trim();
     if (apiKey.isEmpty) {
       debugPrint(
         '[JSearchJobsRepository] JSEARCH_API_KEY is empty; using local jobs.',
@@ -31,13 +34,15 @@ class JSearchJobsRepository {
 
     final query = _buildQuery(analysis, preferences);
     final cacheKey = _buildCacheKey(query, analysis, preferences);
-    final cached = _cache[cacheKey];
-    if (cached != null) return cached;
+    if (!forceRefresh) {
+      final cached = _cache[cacheKey];
+      if (cached != null) return cached;
+    }
 
     try {
       final rawJobs = await _requestRawJobs(query: query, apiKey: apiKey);
       if (rawJobs.isEmpty) {
-        return _cacheFallback(cacheKey, fallbackJobs);
+        return fallbackJobs;
       }
 
       final jobs = rawJobs
@@ -50,12 +55,12 @@ class JSearchJobsRepository {
           .toList()
         ..sort((a, b) => b.matchPercentage.compareTo(a.matchPercentage));
 
-      if (jobs.isEmpty) return _cacheFallback(cacheKey, fallbackJobs);
+      if (jobs.isEmpty) return fallbackJobs;
       _cache[cacheKey] = jobs;
       return jobs;
     } catch (error) {
       debugPrint('[JSearchJobsRepository] Falling back to local jobs: $error');
-      return _cacheFallback(cacheKey, fallbackJobs);
+      return fallbackJobs;
     }
   }
 
@@ -145,14 +150,6 @@ class JSearchJobsRepository {
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
         .toList();
-  }
-
-  List<JobMatchModel> _cacheFallback(
-    String cacheKey,
-    List<JobMatchModel> fallbackJobs,
-  ) {
-    _cache[cacheKey] = fallbackJobs;
-    return fallbackJobs;
   }
 
   JobMatchModel? _mapJob(
