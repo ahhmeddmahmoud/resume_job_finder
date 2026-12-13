@@ -23,11 +23,84 @@ import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  try {
+    await _initializeApp();
+    runApp(const ResumeJobFinderApp());
+  } catch (error) {
+    runApp(_StartupErrorApp(error: error));
+  }
+}
+
+Future<void> _initializeApp() async {
+  if (Firebase.apps.isEmpty) {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  }
   await initDependencies();
-  runApp(const ResumeJobFinderApp());
+}
+
+class _StartupErrorApp extends StatefulWidget {
+  const _StartupErrorApp({required this.error});
+
+  final Object error;
+
+  @override
+  State<_StartupErrorApp> createState() => _StartupErrorAppState();
+}
+
+class _StartupErrorAppState extends State<_StartupErrorApp> {
+  bool _retrying = false;
+  String? _error;
+
+  Future<void> _retry() async {
+    setState(() {
+      _retrying = true;
+      _error = null;
+    });
+    try {
+      await _initializeApp();
+      runApp(const ResumeJobFinderApp());
+    } catch (error) {
+      setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _retrying = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.cloud_off_outlined, size: 48),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'تعذر تشغيل التطبيق. تحقق من اتصال الإنترنت وإعدادات Firebase ثم أعد المحاولة.',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _error ?? widget.error.toString(),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: _retrying ? null : _retry,
+                    child: Text(
+                        _retrying ? 'جارٍ إعادة المحاولة…' : 'إعادة المحاولة'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 class ResumeJobFinderApp extends StatelessWidget {
