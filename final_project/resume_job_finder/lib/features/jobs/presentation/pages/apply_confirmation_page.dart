@@ -29,7 +29,7 @@ class ApplyConfirmationPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppHeaderBar(
-        title: strings.tr('تم إرسال الطلب', 'Application Sent'),
+        title: strings.tr('تم تسجيل الطلب', 'Application Recorded'),
       ),
       body: SafeArea(
         child: Padding(
@@ -64,8 +64,8 @@ class ApplyConfirmationPage extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 strings.tr(
-                  'تم تسجيل طلبك لوظيفة ${job.title} بنجاح.',
-                  'Your application for ${job.title} has been submitted.',
+                  'تم تسجيل الوظيفة ${job.title} ضمن طلباتك. لم نرسل طلبًا إلى الشركة؛ إذا لم تكن قد قدمت بعد، استخدم رابط التقديم أولًا.',
+                  '${job.title} was added to your application tracker. We did not send an application to the company; use the application link first if you have not applied yet.',
                 ),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
