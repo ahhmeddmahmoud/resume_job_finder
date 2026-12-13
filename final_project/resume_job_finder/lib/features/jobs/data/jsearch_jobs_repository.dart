@@ -10,6 +10,7 @@ import '../../resume_matching/services/local_resume_analyzer.dart';
 
 /// Loads real jobs from JSearch v5 and keeps results in memory for this session.
 class JSearchJobsRepository {
+  static const int _maxCacheEntries = 40;
   JSearchJobsRepository({http.Client? client, String? apiKey})
       : _client = client ?? http.Client(),
         _apiKey = apiKey;
@@ -61,6 +62,9 @@ class JSearchJobsRepository {
         ..sort((a, b) => b.matchPercentage.compareTo(a.matchPercentage));
 
       if (jobs.isEmpty) return fallbackJobs;
+      if (_cache.length >= _maxCacheEntries && !_cache.containsKey(cacheKey)) {
+        _cache.remove(_cache.keys.first);
+      }
       _cache[cacheKey] = jobs;
       return jobs;
     } catch (error) {
