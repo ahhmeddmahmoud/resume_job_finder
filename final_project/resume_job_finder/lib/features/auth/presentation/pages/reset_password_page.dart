@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -20,11 +21,13 @@ class ResetPasswordPage extends StatefulWidget {
 
 class _ResetPasswordPageState extends State<ResetPasswordPage> {
   final _formKey = GlobalKey<FormState>();
+  final _currentPasswordController = TextEditingController();
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
   @override
   void dispose() {
+    _currentPasswordController.dispose();
     _newPasswordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -33,7 +36,8 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final strings = AppStrings.of(context);
-    context.read<AuthCubit>().resetPassword(
+    context.read<AuthCubit>().changePassword(
+          currentPassword: _currentPasswordController.text,
           newPassword: _newPasswordController.text,
           genericErrorMessage: strings.tr(
             'كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل.',
@@ -46,6 +50,10 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     final theme = Theme.of(context);
+    final requiresCurrentPassword = FirebaseAuth
+            .instance.currentUser?.providerData
+            .any((info) => info.providerId == EmailAuthProvider.PROVIDER_ID) ??
+        false;
 
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, state) {
@@ -81,6 +89,27 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                       AppStatusBanner(
                         message: strings.resetPasswordSuccess,
                         type: BannerType.success,
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    if (requiresCurrentPassword) ...[
+                      CustomTextField(
+                        controller: _currentPasswordController,
+                        label: strings.currentPasswordLabel,
+                        hint: strings.passwordHint,
+                        prefixIcon: Icons.lock_outline_rounded,
+                        isPassword: true,
+                        textInputAction: TextInputAction.next,
+                        enabled: !state.isLoading && !isSuccess,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return strings.tr(
+                              'أدخل كلمة المرور الحالية.',
+                              'Enter your current password.',
+                            );
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 16),
                     ],

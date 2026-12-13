@@ -65,6 +65,8 @@ class AppStrings {
   String get emailLabel => tr('البريد الإلكتروني', 'Email Address');
   String get emailHint => tr('example@domain.com', 'example@domain.com');
   String get passwordLabel => tr('كلمة المرور', 'Password');
+  String get currentPasswordLabel =>
+      tr('كلمة المرور الحالية', 'Current Password');
   String get passwordHint => tr('••••••••', '••••••••');
   String get forgotPassword => tr('نسيت كلمة المرور؟', 'Forgot Password?');
   String get loginButton => tr('تسجيل الدخول', 'Sign In');

@@ -128,6 +128,27 @@ class AuthRepository {
     await _firebaseAuth.sendPasswordResetEmail(email: email.trim());
   }
 
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final user = _firebaseAuth.currentUser;
+    if (user == null || user.email == null) {
+      throw FirebaseAuthException(code: 'user-not-found');
+    }
+    if (!user.providerData
+        .any((info) => info.providerId == EmailAuthProvider.PROVIDER_ID)) {
+      throw FirebaseAuthException(code: 'password-change-not-supported');
+    }
+    await user.reauthenticateWithCredential(
+      EmailAuthProvider.credential(
+        email: user.email!,
+        password: currentPassword,
+      ),
+    );
+    await user.updatePassword(newPassword);
+  }
+
   Future<UserModel?> getUserProfile(String uid) async {
     final doc =
         await _usersRef.doc(uid).get().timeout(const Duration(seconds: 8));
@@ -292,6 +313,8 @@ class AuthRepository {
         return 'أعد تسجيل الدخول لإثبات هويتك قبل حذف الحساب.';
       case 'reauthentication-cancelled':
         return 'تم إلغاء التحقق عبر Google.';
+      case 'password-change-not-supported':
+        return 'هذا الحساب لا يستخدم كلمة مرور للبريد الإلكتروني.';
       case 'account-exists-with-different-credential':
         return 'يوجد حساب مرتبط بهذا البريد بطريقة تسجيل دخول أخرى.';
       default:

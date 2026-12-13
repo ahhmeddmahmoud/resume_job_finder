@@ -46,7 +46,7 @@ class AppRouter {
       if (_publicRoutes.contains(location)) return null;
 
       final currentUser = FirebaseAuth.instance.currentUser;
-      if (currentUser == null && location != AppRoutes.resetPassword) {
+      if (currentUser == null) {
         return AppRoutes.login;
       }
       return null;

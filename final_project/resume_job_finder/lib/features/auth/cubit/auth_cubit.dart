@@ -278,24 +278,17 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<void> resetPassword({
+  Future<void> changePassword({
+    required String currentPassword,
     required String newPassword,
     required String genericErrorMessage,
   }) async {
     emit(state.copyWith(status: AuthStatus.loading, errorMessage: null));
     try {
-      final currentUser = _authRepository.currentUser;
-      if (currentUser == null) {
-        emit(
-          state.copyWith(
-            status: AuthStatus.error,
-            errorMessage:
-                'يرجى فتح رابط إعادة التعيين المرسل إلى بريدك الإلكتروني.',
-          ),
-        );
-        return;
-      }
-      await currentUser.updatePassword(newPassword);
+      await _authRepository.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
       if (isClosed) return;
       emit(
         state.copyWith(

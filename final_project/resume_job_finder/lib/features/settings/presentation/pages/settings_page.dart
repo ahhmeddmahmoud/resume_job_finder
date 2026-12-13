@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,6 +28,10 @@ class SettingsPage extends StatelessWidget {
           builder: (context, settings) {
             final isDark = settings.themeMode == ThemeMode.dark;
             final isArabic = settings.locale.languageCode == 'ar';
+            final hasPasswordProvider =
+                FirebaseAuth.instance.currentUser?.providerData.any((info) =>
+                        info.providerId == EmailAuthProvider.PROVIDER_ID) ??
+                    false;
 
             return SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
@@ -106,15 +111,16 @@ class SettingsPage extends StatelessWidget {
                     ),
                     onTap: () => context.push(AppRoutes.privacySecurity),
                   ),
-                  SectionTileCard(
-                    icon: Icons.lock_outline_rounded,
-                    title: strings.tr('تغيير كلمة المرور', 'Change Password'),
-                    subtitle: strings.tr(
-                      'تحديث كلمة مرور الحساب',
-                      'Update your account password',
+                  if (hasPasswordProvider)
+                    SectionTileCard(
+                      icon: Icons.lock_outline_rounded,
+                      title: strings.tr('تغيير كلمة المرور', 'Change Password'),
+                      subtitle: strings.tr(
+                        'تحديث كلمة مرور الحساب',
+                        'Update your account password',
+                      ),
+                      onTap: () => context.push(AppRoutes.resetPassword),
                     ),
-                    onTap: () => context.push(AppRoutes.resetPassword),
-                  ),
                   const SizedBox(height: 20),
                   TextButton(
                     onPressed: () async {
