@@ -45,7 +45,18 @@ class CvManagementPage extends StatelessWidget {
     );
 
     if (confirmed == true && context.mounted) {
-      await context.read<ResumeMatchingCubit>().deleteCv();
+      final deleted = await context.read<ResumeMatchingCubit>().deleteCv();
+      if (!deleted && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(strings.tr(
+              'تعذر حذف بيانات السيرة الذاتية. حاول مرة أخرى.',
+              'Could not delete resume data. Please try again.',
+            )),
+          ),
+        );
+        return;
+      }
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

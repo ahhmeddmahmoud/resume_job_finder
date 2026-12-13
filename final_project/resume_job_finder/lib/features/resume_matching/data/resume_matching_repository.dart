@@ -109,6 +109,7 @@ class ResumeMatchingRepository {
         'missingSkills': FieldValue.delete(),
         'recommendedJobs': FieldValue.delete(),
         'analyzedAt': FieldValue.delete(),
+        'lastAnalyzedAt': FieldValue.delete(),
       },
       SetOptions(merge: true),
     );

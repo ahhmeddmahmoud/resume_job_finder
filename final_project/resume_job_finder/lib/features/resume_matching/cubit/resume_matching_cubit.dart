@@ -239,18 +239,23 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
     await runAnalysisPipeline();
   }
 
-  Future<void> deleteCv() async {
+  Future<bool> deleteCv() async {
     final uid = _firebaseAuth.currentUser?.uid;
     _lastPickedPdf = null;
-    await _repository.clearAnalysisResult();
-    if (_isStaleSession(uid)) return;
-    emit(
-      const ResumeMatchingState(
-        status: ResumeMatchingStatus.initial,
-        progressPercent: 0,
-        currentStepIndex: 0,
-      ),
-    );
+    try {
+      await _repository.clearAnalysisResult();
+      if (_isStaleSession(uid)) return false;
+      emit(
+        const ResumeMatchingState(
+          status: ResumeMatchingStatus.initial,
+          progressPercent: 0,
+          currentStepIndex: 0,
+        ),
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
