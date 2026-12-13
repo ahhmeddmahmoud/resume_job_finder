@@ -35,6 +35,15 @@ class ApplicationsRepository {
         .toList();
   }
 
+  Future<void> updateStatus(
+      String applicationId, ApplicationStatus status) async {
+    final ref = _appsRef;
+    if (ref == null) throw StateError('يجب تسجيل الدخول لتحديث الطلب.');
+    await ref
+        .doc(applicationId)
+        .update({'status': status.name}).timeout(const Duration(seconds: 8));
+  }
+
   String applicationDocId(JobMatchModel job) {
     final externalId = job.id?.trim();
     final raw = externalId != null && externalId.isNotEmpty

@@ -63,6 +63,20 @@ class JobApplicationModel extends Equatable {
   final String? applyUrl;
   final String? jobId;
 
+  JobApplicationModel copyWith({ApplicationStatus? status}) =>
+      JobApplicationModel(
+        id: id,
+        jobTitle: jobTitle,
+        companyType: companyType,
+        location: location,
+        workType: workType,
+        matchPercentage: matchPercentage,
+        status: status ?? this.status,
+        appliedAt: appliedAt,
+        applyUrl: applyUrl,
+        jobId: jobId,
+      );
+
   factory JobApplicationModel.fromMap(
     Map<String, dynamic> map, {
     required String id,

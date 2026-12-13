@@ -148,6 +148,32 @@ class ApplicationsCubit extends Cubit<ApplicationsState> {
     );
   }
 
+  Future<void> updateStatus(
+    JobApplicationModel application,
+    ApplicationStatus status,
+  ) async {
+    final uid = _firebaseAuth.currentUser?.uid;
+    if (uid == null) return;
+    try {
+      await _repository.updateStatus(application.id, status);
+      if (isClosed || _firebaseAuth.currentUser?.uid != uid) return;
+      final updated = state.applications
+          .map((item) =>
+              item.id == application.id ? item.copyWith(status: status) : item)
+          .toList();
+      emit(state.copyWith(applications: updated));
+    } catch (_) {
+      if (isClosed || _firebaseAuth.currentUser?.uid != uid) return;
+      emit(state.copyWith(
+        status: ApplicationsStateStatus.error,
+        errorMessage: AppStrings.forLocaleCode(_storage.localeCode).tr(
+          'تعذر تحديث حالة الطلب.',
+          'Could not update application status.',
+        ),
+      ));
+    }
+  }
+
   Future<JobApplicationModel?> applyToJob(JobMatchModel job) async {
     final uid = _firebaseAuth.currentUser?.uid;
     if (uid == null) return null;

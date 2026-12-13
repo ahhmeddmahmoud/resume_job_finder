@@ -1,3 +1,4 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,8 +6,9 @@ import '../../../../core/localization/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_header_bar.dart';
 import '../../models/job_application_model.dart';
+import '../../cubit/applications_cubit.dart';
 
-/// Application details without an application-stage tracker.
+/// Application details with an editable application-stage tracker.
 class ApplicationDetailsPage extends StatelessWidget {
   const ApplicationDetailsPage({
     super.key,
@@ -86,6 +88,41 @@ class ApplicationDetailsPage extends StatelessWidget {
                     ],
                   ),
                 ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                strings.tr('حالة الطلب', 'Application Status'),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 8),
+              BlocBuilder<ApplicationsCubit, ApplicationsState>(
+                builder: (context, state) {
+                  final current = state.applications.firstWhere(
+                    (item) => item.id == application.id,
+                    orElse: () => application,
+                  );
+                  return DropdownButtonFormField<ApplicationStatus>(
+                    initialValue: current.status,
+                    items: ApplicationStatus.values
+                        .map((status) => DropdownMenuItem(
+                              value: status,
+                              child: Text(status.localizedLabel(
+                                isArabic: strings.isArabic,
+                              )),
+                            ))
+                        .toList(),
+                    onChanged: (status) {
+                      if (status != null) {
+                        context.read<ApplicationsCubit>().updateStatus(
+                              current,
+                              status,
+                            );
+                      }
+                    },
+                  );
+                },
               ),
               const Spacer(),
               OutlinedButton(
