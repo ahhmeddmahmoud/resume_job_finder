@@ -209,8 +209,8 @@ class JobDetailsPage extends StatelessWidget {
                     const SizedBox(height: 18),
                     Text(
                       strings.tr(
-                        'المهارات الأساسية المطلوبة',
-                        'Required Core Skills',
+                        'مهاراتك المتطابقة',
+                        'Your Matched Skills',
                       ),
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
