@@ -5,7 +5,7 @@ import '../models/resume_analysis_model.dart';
 class LocalResumeAnalyzer {
   const LocalResumeAnalyzer();
 
-  static const Map<String, List<String>> _skillKeywords = {
+  static const Map<String, List<String>> skillKeywords = {
     'Flutter': ['flutter'],
     'Dart': ['dart'],
     'BLoC / Cubit': ['bloc', 'cubit', 'flutter_bloc'],
@@ -24,6 +24,7 @@ class LocalResumeAnalyzer {
     'Node.js': ['node.js', 'nodejs', 'express', 'nestjs'],
     'Python': ['python', 'django', 'fastapi', 'flask'],
     'Java': ['java', 'spring', 'spring boot'],
+    'C++': ['c++'],
     'C# / .NET': ['c#', '.net', 'asp.net'],
     'Kotlin': ['kotlin', 'jetpack compose', 'android sdk'],
     'Swift': ['swift', 'swiftui', 'uikit', 'ios'],
@@ -189,7 +190,7 @@ class LocalResumeAnalyzer {
 
   List<String> _extractSkills(String lowerText) {
     final found = <String>[];
-    for (final entry in _skillKeywords.entries) {
+    for (final entry in skillKeywords.entries) {
       final hasMatch = entry.value.any((keyword) {
         final pattern = RegExp(
           '(?<![a-z0-9])${RegExp.escape(keyword)}(?![a-z0-9])',

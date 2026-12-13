@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:resume_job_finder/features/career_preferences/models/career_preferences_model.dart';
+import 'package:resume_job_finder/features/jobs/data/jsearch_jobs_repository.dart';
 import 'package:resume_job_finder/features/resume_matching/services/gemini_resume_service.dart';
 import 'package:resume_job_finder/features/resume_matching/services/local_resume_analyzer.dart';
 
@@ -49,5 +50,57 @@ void main() {
 
     expect(result.isLocalFallback, isTrue);
     expect(result.bestJobTitle, 'Backend Developer');
+  });
+
+  group('job skill matching', () {
+    final repository = JSearchJobsRepository();
+
+    tearDownAll(repository.close);
+
+    test('reports job requirements missing from the CV', () {
+      final result = repository.computeMatchBreakdown(
+        title: 'Python Developer',
+        description: 'Build services using Python and Node.js.',
+        skills: ['Python'],
+        targetRole: 'Python Developer',
+      );
+
+      expect(result.matchedSkills, ['Python']);
+      expect(result.missingSkills, ['Node.js']);
+      expect(result.score, 70);
+    });
+
+    test('does not match Java inside JavaScript or Git inside digital', () {
+      final java = repository.computeMatchBreakdown(
+        title: 'JavaScript Developer',
+        description: '',
+        skills: ['Java'],
+        targetRole: '',
+      );
+      final git = repository.computeMatchBreakdown(
+        title: 'Digital Publisher',
+        description: '',
+        skills: ['Git & GitHub'],
+        targetRole: '',
+      );
+
+      expect(java.matchedSkills, isEmpty);
+      expect(java.missingSkills, ['JavaScript']);
+      expect(git.matchedSkills, isEmpty);
+      expect(git.missingSkills, isEmpty);
+      expect(git.score, 0);
+    });
+
+    test('matches punctuation skills C++, C# and .NET as whole terms', () {
+      final result = repository.computeMatchBreakdown(
+        title: 'C++ and .NET Engineer',
+        description: 'C# experience required.',
+        skills: ['C++', 'C# / .NET'],
+        targetRole: '',
+      );
+
+      expect(result.matchedSkills, containsAll(['C++', 'C# / .NET']));
+      expect(result.missingSkills, isEmpty);
+    });
   });
 }

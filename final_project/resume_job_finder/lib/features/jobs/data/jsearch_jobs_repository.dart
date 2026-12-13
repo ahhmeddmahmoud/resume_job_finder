@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../../../core/config/jsearch_config.dart';
 import '../../career_preferences/models/career_preferences_model.dart';
 import '../../resume_matching/models/resume_analysis_model.dart';
+import '../../resume_matching/services/local_resume_analyzer.dart';
 
 /// Loads real jobs from JSearch v5 and keeps results in memory for this session.
 class JSearchJobsRepository {
@@ -44,7 +45,6 @@ class JSearchJobsRepository {
                 raw,
                 skills: analysis.skills,
                 targetRole: analysis.bestJobTitle,
-                preferences: preferences,
               ))
           .whereType<JobMatchModel>()
           .toList()
@@ -159,7 +159,6 @@ class JSearchJobsRepository {
     Map<String, dynamic> raw, {
     required List<String> skills,
     required String targetRole,
-    required CareerPreferencesModel? preferences,
   }) {
     final title = _nonEmptyString(raw['job_title']);
     if (title == null) return null;
@@ -173,12 +172,11 @@ class JSearchJobsRepository {
     final applyUrl = _extractApplyUrl(raw);
     final description = _nonEmptyString(raw['job_description']) ?? '';
 
-    final match = _computeMatchBreakdown(
+    final match = computeMatchBreakdown(
       title: title,
       description: description,
       skills: skills,
       targetRole: targetRole,
-      preferences: preferences,
     );
 
     return JobMatchModel(
@@ -243,27 +241,24 @@ class JSearchJobsRepository {
     return null;
   }
 
+  @visibleForTesting
   ({int score, List<String> matchedSkills, List<String> missingSkills})
-      _computeMatchBreakdown({
+      computeMatchBreakdown({
     required String title,
     required String description,
     required List<String> skills,
     required String targetRole,
-    required CareerPreferencesModel? preferences,
   }) {
-    final searchable = '$title $description'.toLowerCase();
-    final matched =
-        skills.where((skill) => _containsSkill(searchable, skill)).toList();
-
-    final preferenceTerms = <String>{
-      targetRole,
-      if (preferences?.track.trim().isNotEmpty == true) preferences!.track,
-      if (preferences?.workType.trim().isNotEmpty == true)
-        preferences!.workType,
-    }.where((term) => term.trim().isNotEmpty).toList();
-
-    final preferenceMatches = preferenceTerms
-        .where((term) => _containsSkill(searchable, term))
+    final searchable = '$title $description';
+    final requiredSkills = LocalResumeAnalyzer.skillKeywords.entries
+        .where((entry) =>
+            entry.value.any((term) => _containsSkill(searchable, term)))
+        .map((entry) => entry.key)
+        .toList();
+    final normalizedCvSkills = _canonicalSkills(skills);
+    final matched = requiredSkills.where(normalizedCvSkills.contains).toList();
+    final missing = requiredSkills
+        .where((skill) => !normalizedCvSkills.contains(skill))
         .toList();
 
     final roleWords = targetRole
@@ -274,15 +269,26 @@ class JSearchJobsRepository {
     final titleLower = title.toLowerCase();
     final roleScore =
         roleWords.any((word) => titleLower.contains(word)) ? 40 : 0;
-    final skillScore =
-        skills.isEmpty ? 0 : (matched.length * 60 / skills.length).round();
-    final preferenceBonus = preferenceMatches.length * 5;
+    final skillScore = requiredSkills.isEmpty
+        ? 0
+        : (matched.length * 60 / requiredSkills.length).round();
 
     return (
-      score: (roleScore + skillScore + preferenceBonus).clamp(0, 100),
-      matchedSkills: {...matched, ...preferenceMatches}.toList(),
-      missingSkills: skills.where((skill) => !matched.contains(skill)).toList(),
+      score: (roleScore + skillScore).clamp(0, 100),
+      matchedSkills: matched,
+      missingSkills: missing,
     );
+  }
+
+  Set<String> _canonicalSkills(List<String> skills) {
+    final normalized =
+        skills.map((skill) => skill.trim().toLowerCase()).toSet();
+    return LocalResumeAnalyzer.skillKeywords.entries
+        .where((entry) =>
+            normalized.contains(entry.key.toLowerCase()) ||
+            entry.value.any(normalized.contains))
+        .map((entry) => entry.key)
+        .toSet();
   }
 
   String? _nonEmptyString(dynamic item) {
@@ -295,7 +301,11 @@ class JSearchJobsRepository {
   bool _containsSkill(String text, String skill) {
     final normalized = skill.trim().toLowerCase();
     if (normalized.isEmpty) return false;
-    return text.contains(normalized);
+    final pattern = RegExp(
+      '(?<![a-z0-9])${RegExp.escape(normalized)}(?![a-z0-9])',
+      caseSensitive: false,
+    );
+    return pattern.hasMatch(text);
   }
 
   void close() => _client.close();
