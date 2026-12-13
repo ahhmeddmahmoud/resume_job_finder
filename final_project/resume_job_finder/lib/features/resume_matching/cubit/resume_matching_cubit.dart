@@ -237,6 +237,7 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
         progressPercent: progressPercent,
         currentStepIndex: stepIndex,
         errorMessage: null,
+        clearErrorMessage: true,
       ),
     );
   }
@@ -251,6 +252,7 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
         progressPercent: 0,
         currentStepIndex: 0,
         errorMessage: null,
+        clearErrorMessage: true,
       ),
     );
   }

@@ -55,6 +55,7 @@ class ApplicationsState extends Equatable {
     bool clearFilter = false,
     JobApplicationModel? lastSubmitted,
     String? errorMessage,
+    bool clearErrorMessage = false,
   }) {
     return ApplicationsState(
       status: status ?? this.status,
@@ -62,7 +63,8 @@ class ApplicationsState extends Equatable {
       selectedFilter:
           clearFilter ? null : (selectedFilter ?? this.selectedFilter),
       lastSubmitted: lastSubmitted ?? this.lastSubmitted,
-      errorMessage: errorMessage,
+      errorMessage:
+          clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
     );
   }
 
@@ -114,6 +116,7 @@ class ApplicationsCubit extends Cubit<ApplicationsState> {
       state.copyWith(
         status: ApplicationsStateStatus.loading,
         errorMessage: null,
+        clearErrorMessage: true,
       ),
     );
     try {
@@ -181,6 +184,7 @@ class ApplicationsCubit extends Cubit<ApplicationsState> {
       state.copyWith(
         status: ApplicationsStateStatus.submitting,
         errorMessage: null,
+        clearErrorMessage: true,
       ),
     );
     try {

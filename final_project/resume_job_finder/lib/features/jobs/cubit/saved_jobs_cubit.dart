@@ -38,11 +38,13 @@ class SavedJobsState extends Equatable {
     SavedJobsStatus? status,
     List<JobMatchModel>? savedJobs,
     String? errorMessage,
+    bool clearErrorMessage = false,
   }) {
     return SavedJobsState(
       status: status ?? this.status,
       savedJobs: savedJobs ?? this.savedJobs,
-      errorMessage: errorMessage,
+      errorMessage:
+          clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
     );
   }
 
@@ -84,7 +86,10 @@ class SavedJobsCubit extends Cubit<SavedJobsState> {
       return;
     }
     _activeUid = uid;
-    emit(state.copyWith(status: SavedJobsStatus.loading, errorMessage: null));
+    emit(state.copyWith(
+        status: SavedJobsStatus.loading,
+        errorMessage: null,
+        clearErrorMessage: true));
     try {
       final list = await _repository.getSavedJobs();
       if (isClosed || _firebaseAuth.currentUser?.uid != uid) return;

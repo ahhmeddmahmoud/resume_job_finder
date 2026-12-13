@@ -32,12 +32,14 @@ class AuthState extends Equatable {
     AuthStatus? status,
     UserModel? user,
     String? errorMessage,
+    bool clearErrorMessage = false,
     String? resetEmail,
   }) {
     return AuthState(
       status: status ?? this.status,
       user: user ?? this.user,
-      errorMessage: errorMessage,
+      errorMessage:
+          clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
       resetEmail: resetEmail ?? this.resetEmail,
     );
   }

@@ -38,7 +38,10 @@ class ProfileCubit extends Cubit<ProfileState> {
       return;
     }
 
-    emit(state.copyWith(status: ProfileStatus.loading, errorMessage: null));
+    emit(state.copyWith(
+        status: ProfileStatus.loading,
+        errorMessage: null,
+        clearErrorMessage: true));
     try {
       final doc = await _firestore.collection('users').doc(user.uid).get();
       final data = doc.data() ?? const <String, dynamic>{};
@@ -102,7 +105,10 @@ class ProfileCubit extends Cubit<ProfileState> {
 
     final normalizedName = fullName.trim();
 
-    emit(state.copyWith(status: ProfileStatus.saving, errorMessage: null));
+    emit(state.copyWith(
+        status: ProfileStatus.saving,
+        errorMessage: null,
+        clearErrorMessage: true));
     try {
       if (normalizedName.isNotEmpty) {
         await user.updateDisplayName(normalizedName);
@@ -149,7 +155,10 @@ class ProfileCubit extends Cubit<ProfileState> {
         .toSet()
         .toList();
 
-    emit(state.copyWith(status: ProfileStatus.saving, errorMessage: null));
+    emit(state.copyWith(
+        status: ProfileStatus.saving,
+        errorMessage: null,
+        clearErrorMessage: true));
     try {
       await _firestore.collection('users').doc(user.uid).set(
         {

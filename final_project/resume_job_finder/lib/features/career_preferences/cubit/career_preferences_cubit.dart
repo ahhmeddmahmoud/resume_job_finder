@@ -135,6 +135,7 @@ class CareerPreferencesCubit extends Cubit<CareerPreferencesState> {
       state.copyWith(
         status: CareerPreferencesStatus.loading,
         errorMessage: null,
+        clearErrorMessage: true,
       ),
     );
 
