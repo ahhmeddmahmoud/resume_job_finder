@@ -14,6 +14,7 @@ enum ApplicationsStateStatus {
   loaded,
   submitting,
   submitted,
+  alreadyApplied,
   error
 }
 
@@ -36,6 +37,14 @@ class ApplicationsState extends Equatable {
     if (selectedFilter == null) return applications;
     return applications.where((a) => a.status == selectedFilter).toList();
   }
+
+  bool hasAppliedTo(JobMatchModel job) => applications.any((application) {
+        if (job.id != null && application.jobId == job.id) return true;
+        return application.jobTitle == job.title &&
+            application.companyType == job.companyType &&
+            application.location == job.location &&
+            application.workType == job.workType;
+      });
 
   ApplicationsState copyWith({
     ApplicationsStateStatus? status,
@@ -143,12 +152,17 @@ class ApplicationsCubit extends Cubit<ApplicationsState> {
       ),
     );
     try {
-      final created = await _repository.submitApplication(job);
+      final result = await _repository.submitApplication(job);
       if (isClosed || _firebaseAuth.currentUser?.uid != uid) return null;
-      final updated = [created, ...state.applications];
+      final created = result.application;
+      final updated = result.alreadyApplied
+          ? state.applications
+          : [created, ...state.applications];
       emit(
         state.copyWith(
-          status: ApplicationsStateStatus.submitted,
+          status: result.alreadyApplied
+              ? ApplicationsStateStatus.alreadyApplied
+              : ApplicationsStateStatus.submitted,
           applications: updated,
           lastSubmitted: created,
         ),

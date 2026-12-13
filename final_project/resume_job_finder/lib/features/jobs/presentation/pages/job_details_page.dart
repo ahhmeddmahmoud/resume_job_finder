@@ -60,6 +60,16 @@ class JobDetailsPage extends StatelessWidget {
       );
       return;
     }
+    if (context.read<ApplicationsCubit>().state.status ==
+        ApplicationsStateStatus.alreadyApplied) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+              strings.tr('قدمت على هذه الوظيفة بالفعل.', 'Already applied')),
+        ),
+      );
+      return;
+    }
     context.push(AppRoutes.applyConfirmation, extra: job);
   }
 
@@ -270,12 +280,18 @@ class JobDetailsPage extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
               child: BlocBuilder<ApplicationsCubit, ApplicationsState>(
                 builder: (context, appState) {
+                  final alreadyApplied = appState.hasAppliedTo(job) ||
+                      appState.status == ApplicationsStateStatus.alreadyApplied;
                   return GradientPrimaryButton(
-                    label: strings.tr('التقديم على الوظيفة', 'Apply Now'),
+                    label: alreadyApplied
+                        ? strings.tr('تم التقديم', 'Already Applied')
+                        : strings.tr('التقديم على الوظيفة', 'Apply Now'),
                     trailingIcon: Icons.arrow_forward_rounded,
                     isLoading:
                         appState.status == ApplicationsStateStatus.submitting,
-                    onPressed: () => _handleApplyPressed(context, strings),
+                    onPressed: alreadyApplied
+                        ? null
+                        : () => _handleApplyPressed(context, strings),
                   );
                 },
               ),
