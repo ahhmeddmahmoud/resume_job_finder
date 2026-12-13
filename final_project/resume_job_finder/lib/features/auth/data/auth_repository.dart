@@ -56,16 +56,25 @@ class AuthRepository {
       );
     }
 
-    await user.updateDisplayName(normalizedName);
-    await user.reload();
-
-    await _usersRef.doc(user.uid).set({
-      'uid': user.uid,
-      'fullName': normalizedName,
-      'email': normalizedEmail,
-      'createdAt': FieldValue.serverTimestamp(),
-      'preferencesCompleted': false,
-    });
+    try {
+      await user.updateDisplayName(normalizedName);
+      await user.reload();
+      await _usersRef.doc(user.uid).set({
+        'uid': user.uid,
+        'fullName': normalizedName,
+        'email': normalizedEmail,
+        'createdAt': FieldValue.serverTimestamp(),
+        'preferencesCompleted': false,
+      });
+    } catch (_) {
+      try {
+        await _usersRef.doc(user.uid).delete();
+      } catch (_) {}
+      try {
+        await user.delete();
+      } catch (_) {}
+      rethrow;
+    }
 
     return UserModel(
       uid: user.uid,
@@ -94,7 +103,11 @@ class AuthRepository {
       );
     }
 
-    return _ensureUserDocument(user);
+    try {
+      return await _ensureUserDocument(user);
+    } catch (_) {
+      return _fallbackUser(user);
+    }
   }
 
   /// Signs in using Google. Returns `null` if the user cancels the picker.
@@ -117,11 +130,19 @@ class AuthRepository {
       );
     }
 
-    return _ensureUserDocument(
-      user,
-      fallbackName: googleUser.displayName,
-      fallbackEmail: googleUser.email,
-    );
+    try {
+      return await _ensureUserDocument(
+        user,
+        fallbackName: googleUser.displayName,
+        fallbackEmail: googleUser.email,
+      );
+    } catch (_) {
+      return _fallbackUser(
+        user,
+        fallbackName: googleUser.displayName,
+        fallbackEmail: googleUser.email,
+      );
+    }
   }
 
   Future<void> sendPasswordResetEmail(String email) async {
@@ -278,6 +299,26 @@ class AuthRepository {
     return UserModel(
       uid: user.uid,
       name: displayName,
+      email: email,
+      preferencesCompleted: false,
+      createdAt: DateTime.now(),
+    );
+  }
+
+  UserModel _fallbackUser(
+    User user, {
+    String? fallbackName,
+    String? fallbackEmail,
+  }) {
+    final email = user.email ?? fallbackEmail ?? '';
+    final name = (user.displayName?.trim().isNotEmpty ?? false)
+        ? user.displayName!.trim()
+        : (fallbackName?.trim().isNotEmpty ?? false)
+            ? fallbackName!.trim()
+            : (email.contains('@') ? email.split('@').first : 'DEPI User');
+    return UserModel(
+      uid: user.uid,
+      name: name,
       email: email,
       preferencesCompleted: false,
       createdAt: DateTime.now(),
