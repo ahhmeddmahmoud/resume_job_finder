@@ -159,7 +159,10 @@ class AuthCubit extends Cubit<AuthState> {
       emit(
         state.copyWith(
           status: AuthStatus.error,
-          errorMessage: AuthRepository.mapFirebaseAuthError(e),
+          errorMessage: AuthRepository.mapFirebaseAuthError(
+            e,
+            isArabic: _storage.localeCode == 'ar',
+          ),
         ),
       );
     } catch (_) {
@@ -174,8 +177,7 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<void> loginWithGoogle({
-    String genericErrorMessage =
-        'تعذر تسجيل الدخول عبر حساب Google. حاول مرة أخرى.',
+    required String genericErrorMessage,
   }) async {
     emit(state.copyWith(status: AuthStatus.loading, errorMessage: null));
     try {
@@ -201,7 +203,10 @@ class AuthCubit extends Cubit<AuthState> {
       emit(
         state.copyWith(
           status: AuthStatus.error,
-          errorMessage: AuthRepository.mapFirebaseAuthError(e),
+          errorMessage: AuthRepository.mapFirebaseAuthError(
+            e,
+            isArabic: _storage.localeCode == 'ar',
+          ),
         ),
       );
     } catch (_) {
@@ -242,7 +247,10 @@ class AuthCubit extends Cubit<AuthState> {
       emit(
         state.copyWith(
           status: AuthStatus.error,
-          errorMessage: AuthRepository.mapFirebaseAuthError(e),
+          errorMessage: AuthRepository.mapFirebaseAuthError(
+            e,
+            isArabic: _storage.localeCode == 'ar',
+          ),
         ),
       );
     } catch (_) {
@@ -278,7 +286,10 @@ class AuthCubit extends Cubit<AuthState> {
       emit(
         state.copyWith(
           status: AuthStatus.error,
-          errorMessage: AuthRepository.mapFirebaseAuthError(e),
+          errorMessage: AuthRepository.mapFirebaseAuthError(
+            e,
+            isArabic: _storage.localeCode == 'ar',
+          ),
         ),
       );
     } catch (_) {
@@ -315,7 +326,10 @@ class AuthCubit extends Cubit<AuthState> {
       emit(
         state.copyWith(
           status: AuthStatus.error,
-          errorMessage: AuthRepository.mapFirebaseAuthError(e),
+          errorMessage: AuthRepository.mapFirebaseAuthError(
+            e,
+            isArabic: _storage.localeCode == 'ar',
+          ),
         ),
       );
     } catch (_) {
@@ -353,7 +367,10 @@ class AuthCubit extends Cubit<AuthState> {
       if (isClosed) return false;
       emit(state.copyWith(
         status: AuthStatus.error,
-        errorMessage: AuthRepository.mapFirebaseAuthError(e),
+        errorMessage: AuthRepository.mapFirebaseAuthError(
+          e,
+          isArabic: _storage.localeCode == 'ar',
+        ),
       ));
       return false;
     } catch (_) {

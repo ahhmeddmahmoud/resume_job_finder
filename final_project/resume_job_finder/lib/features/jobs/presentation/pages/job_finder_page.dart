@@ -6,6 +6,7 @@ import 'package:resume_job_finder/features/jobs/presentation/widgets/jobs_loadin
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_status_banner.dart';
 import '../../../../core/widgets/gradient_primary_button.dart';
 import '../../../../core/widgets/skill_chip_badge.dart';
 import '../../../resume_matching/cubit/resume_matching_cubit.dart';
@@ -138,6 +139,15 @@ class _JobFinderPageState extends State<JobFinderPage> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (cvState.errorMessage != null) ...[
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                        child: AppStatusBanner(
+                          message: cvState.errorMessage!,
+                          type: BannerType.info,
+                        ),
+                      ),
+                    ],
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
                       child: TextField(

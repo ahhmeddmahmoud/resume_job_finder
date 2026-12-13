@@ -285,40 +285,59 @@ class AuthRepository {
   }
 
   /// Maps [FirebaseAuthException] codes to clear Arabic messages.
-  static String mapFirebaseAuthError(FirebaseAuthException e) {
+  static String mapFirebaseAuthError(
+    FirebaseAuthException e, {
+    required bool isArabic,
+  }) {
+    String tr(String ar, String en) => isArabic ? ar : en;
     switch (e.code) {
       case 'user-not-found':
-        return 'لا يوجد حساب مسجل بهذا البريد الإلكتروني.';
+        return tr('لا يوجد حساب مسجل بهذا البريد الإلكتروني.',
+            'No account exists for this email address.');
       case 'wrong-password':
-        return 'كلمة المرور غير صحيحة.';
+        return tr('كلمة المرور غير صحيحة.', 'The password is incorrect.');
       case 'invalid-credential':
-        return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+        return tr('البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+            'The email or password is incorrect.');
       case 'invalid-email':
-        return 'صيغة البريد الإلكتروني غير صحيحة.';
+        return tr('صيغة البريد الإلكتروني غير صحيحة.',
+            'The email address is invalid.');
       case 'email-already-in-use':
-        return 'هذا البريد الإلكتروني مستخدم بالفعل.';
+        return tr('هذا البريد الإلكتروني مستخدم بالفعل.',
+            'This email address is already in use.');
       case 'weak-password':
-        return 'كلمة المرور ضعيفة، يجب أن تكون 6 أحرف على الأقل.';
+        return tr('كلمة المرور ضعيفة، يجب أن تكون 6 أحرف على الأقل.',
+            'The password must contain at least 6 characters.');
       case 'user-disabled':
-        return 'تم تعطيل هذا الحساب. يرجى التواصل مع الدعم.';
+        return tr('تم تعطيل هذا الحساب. يرجى التواصل مع الدعم.',
+            'This account is disabled. Contact support.');
       case 'too-many-requests':
-        return 'تم تجاوز عدد المحاولات المسموح به مؤقتًا. حاول لاحقًا.';
+        return tr('تم تجاوز عدد المحاولات المسموح به مؤقتًا. حاول لاحقًا.',
+            'Too many attempts. Please try again later.');
       case 'network-request-failed':
-        return 'تعذر الاتصال بالشبكة. تحقق من اتصال الإنترنت.';
+        return tr('تعذر الاتصال بالشبكة. تحقق من اتصال الإنترنت.',
+            'Network error. Check your internet connection.');
       case 'operation-not-allowed':
-        return 'طريقة تسجيل الدخول هذه غير مفعلة حاليًا.';
+        return tr('طريقة تسجيل الدخول هذه غير مفعلة حاليًا.',
+            'This sign-in method is not enabled.');
       case 'requires-recent-login':
-        return 'يرجى إعادة تسجيل الدخول لإتمام هذا الإجراء.';
+        return tr('يرجى إعادة تسجيل الدخول لإتمام هذا الإجراء.',
+            'Sign in again to complete this action.');
       case 'reauthentication-required':
-        return 'أعد تسجيل الدخول لإثبات هويتك قبل حذف الحساب.';
+        return tr('أعد تسجيل الدخول لإثبات هويتك قبل حذف الحساب.',
+            'Sign in again to verify your identity before deleting the account.');
       case 'reauthentication-cancelled':
-        return 'تم إلغاء التحقق عبر Google.';
+        return tr('تم إلغاء التحقق عبر Google.',
+            'Google verification was cancelled.');
       case 'password-change-not-supported':
-        return 'هذا الحساب لا يستخدم كلمة مرور للبريد الإلكتروني.';
+        return tr('هذا الحساب لا يستخدم كلمة مرور للبريد الإلكتروني.',
+            'This account does not use an email password.');
       case 'account-exists-with-different-credential':
-        return 'يوجد حساب مرتبط بهذا البريد بطريقة تسجيل دخول أخرى.';
+        return tr('يوجد حساب مرتبط بهذا البريد بطريقة تسجيل دخول أخرى.',
+            'An account already exists with a different sign-in method.');
       default:
-        return 'حدث خطأ أثناء المصادقة (${e.code}). حاول مرة أخرى.';
+        return tr('حدث خطأ أثناء المصادقة (${e.code}). حاول مرة أخرى.',
+            'Authentication failed (${e.code}). Please try again.');
     }
   }
 }

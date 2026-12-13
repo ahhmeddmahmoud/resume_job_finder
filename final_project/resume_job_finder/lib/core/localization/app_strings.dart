@@ -12,6 +12,8 @@ class AppStrings {
     return AppStrings._(code == 'ar');
   }
 
+  static AppStrings forLocaleCode(String code) => AppStrings._(code == 'ar');
+
   String tr(String ar, String en) => isArabic ? ar : en;
 
   // App

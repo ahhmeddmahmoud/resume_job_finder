@@ -4,6 +4,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/localization/app_strings.dart';
+import '../../../core/storage/local_storage_service.dart';
 import '../../resume_matching/models/resume_analysis_model.dart';
 import '../data/applications_repository.dart';
 import '../models/job_application_model.dart';
@@ -75,7 +77,7 @@ class ApplicationsState extends Equatable {
 }
 
 class ApplicationsCubit extends Cubit<ApplicationsState> {
-  ApplicationsCubit(this._repository, this._firebaseAuth)
+  ApplicationsCubit(this._repository, this._firebaseAuth, this._storage)
       : super(const ApplicationsState()) {
     _activeUid = _firebaseAuth.currentUser?.uid;
     _authSubscription = _firebaseAuth.authStateChanges().listen(_onAuthChanged);
@@ -83,6 +85,7 @@ class ApplicationsCubit extends Cubit<ApplicationsState> {
 
   final ApplicationsRepository _repository;
   final FirebaseAuth _firebaseAuth;
+  final LocalStorageService _storage;
   StreamSubscription<User?>? _authSubscription;
   String? _activeUid;
 
@@ -127,7 +130,10 @@ class ApplicationsCubit extends Cubit<ApplicationsState> {
       emit(
         state.copyWith(
           status: ApplicationsStateStatus.error,
-          errorMessage: 'تعذر تحميل طلبات التوظيف.',
+          errorMessage: AppStrings.forLocaleCode(_storage.localeCode).tr(
+            'تعذر تحميل طلبات التوظيف.',
+            'Could not load applications.',
+          ),
         ),
       );
     }
@@ -173,7 +179,10 @@ class ApplicationsCubit extends Cubit<ApplicationsState> {
       emit(
         state.copyWith(
           status: ApplicationsStateStatus.error,
-          errorMessage: 'تعذر إرسال طلب التوظيف. حاول مرة أخرى.',
+          errorMessage: AppStrings.forLocaleCode(_storage.localeCode).tr(
+            'تعذر إرسال طلب التوظيف. حاول مرة أخرى.',
+            'Could not record the application. Please try again.',
+          ),
         ),
       );
       return null;

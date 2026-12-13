@@ -105,16 +105,21 @@ Future<void> initDependencies() async {
       repository: sl<ResumeMatchingRepository>(),
       jobsRepository: sl<JSearchJobsRepository>(),
       firebaseAuth: sl<FirebaseAuth>(),
+      storage: sl<LocalStorageService>(),
     )..loadLatestAnalysis(),
   );
   sl.registerLazySingleton<SavedJobsCubit>(
-    () => SavedJobsCubit(sl<JobsRepository>(), sl<FirebaseAuth>())
-      ..loadSavedJobs(),
+    () => SavedJobsCubit(
+      sl<JobsRepository>(),
+      sl<FirebaseAuth>(),
+      sl<LocalStorageService>(),
+    )..loadSavedJobs(),
   );
   sl.registerLazySingleton<ApplicationsCubit>(
     () => ApplicationsCubit(
       sl<ApplicationsRepository>(),
       sl<FirebaseAuth>(),
+      sl<LocalStorageService>(),
     )..loadApplications(),
   );
 
@@ -138,6 +143,7 @@ Future<void> initDependencies() async {
     () => ProfileCubit(
       firebaseAuth: sl<FirebaseAuth>(),
       firestore: sl<FirebaseFirestore>(),
+      storage: sl<LocalStorageService>(),
     ),
   );
 }

@@ -143,8 +143,14 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: 24),
                     SocialAuthButtons(
                       enabled: !state.isLoading,
-                      onGooglePressed: () =>
-                          context.read<AuthCubit>().loginWithGoogle(),
+                      onGooglePressed: () {
+                        context.read<AuthCubit>().loginWithGoogle(
+                              genericErrorMessage: strings.tr(
+                                'تعذر تسجيل الدخول عبر حساب Google. حاول مرة أخرى.',
+                                'Could not sign in with Google. Please try again.',
+                              ),
+                            );
+                      },
                     ),
                     const SizedBox(height: 24),
                     Row(

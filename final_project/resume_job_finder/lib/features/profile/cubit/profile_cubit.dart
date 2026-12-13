@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/localization/app_strings.dart';
+import '../../../core/storage/local_storage_service.dart';
 import '../../resume_matching/models/resume_analysis_model.dart';
 import 'profile_state.dart';
 
@@ -10,12 +12,18 @@ class ProfileCubit extends Cubit<ProfileState> {
   ProfileCubit({
     required FirebaseAuth firebaseAuth,
     required FirebaseFirestore firestore,
+    required LocalStorageService storage,
   })  : _firebaseAuth = firebaseAuth,
         _firestore = firestore,
+        _storage = storage,
         super(const ProfileState());
 
   final FirebaseAuth _firebaseAuth;
   final FirebaseFirestore _firestore;
+  final LocalStorageService _storage;
+
+  String _tr(String ar, String en) =>
+      AppStrings.forLocaleCode(_storage.localeCode).tr(ar, en);
 
   Future<void> loadProfile() async {
     final user = _firebaseAuth.currentUser;
@@ -23,7 +31,8 @@ class ProfileCubit extends Cubit<ProfileState> {
       emit(
         state.copyWith(
           status: ProfileStatus.error,
-          errorMessage: 'لم يتم العثور على مستخدم مسجل.',
+          errorMessage: _tr(
+              'لم يتم العثور على مستخدم مسجل.', 'No signed-in user was found.'),
         ),
       );
       return;
@@ -78,7 +87,8 @@ class ProfileCubit extends Cubit<ProfileState> {
           uid: user.uid,
           fullName: user.displayName ?? 'DEPI User',
           email: user.email ?? '',
-          errorMessage: 'تعذر تحميل بيانات الحساب من السحابة.',
+          errorMessage: _tr('تعذر تحميل بيانات الحساب من السحابة.',
+              'Could not load account details from the cloud.'),
         ),
       );
     }
@@ -117,7 +127,8 @@ class ProfileCubit extends Cubit<ProfileState> {
       emit(
         state.copyWith(
           status: ProfileStatus.error,
-          errorMessage: 'تعذر حفظ التعديلات في Firestore.',
+          errorMessage: _tr('تعذر حفظ التعديلات في Firestore.',
+              'Could not save profile changes.'),
         ),
       );
     }
@@ -162,7 +173,8 @@ class ProfileCubit extends Cubit<ProfileState> {
       emit(
         state.copyWith(
           status: ProfileStatus.error,
-          errorMessage: 'تعذر حفظ التفضيلات في Firestore.',
+          errorMessage: _tr('تعذر حفظ التفضيلات في Firestore.',
+              'Could not save preferences.'),
         ),
       );
     }
