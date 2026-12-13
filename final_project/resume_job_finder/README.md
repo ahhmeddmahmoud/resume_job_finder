@@ -133,7 +133,6 @@ lib/
 │   ├── resume_matching/   Resume upload, management, analysis, and results
 │   ├── settings/           Settings and privacy
 │   └── splash/             Startup and entry routing
-├── l10n/                   Arabic and English localization files
 ├── firebase_options.dart   Generated Firebase configuration
 └── main.dart               App initialization and state providers
 assets/                     Icons and visual assets
@@ -183,7 +182,12 @@ Firebase initializes when the app starts. The checked-in `lib/firebase_options.d
 
 1. Create a Firebase project and add an Android app with the package ID `com.example.resume_job_finder`, or update the app ID to match your project.
 2. Enable Email/Password in Firebase Authentication. Configure Google Sign-In if you want to use it.
-3. Create a Cloud Firestore database and set rules so each user can access only their own data.
+3. Create a Cloud Firestore database and deploy the included user-scoped rules from this project directory:
+
+   ```powershell
+   firebase use YOUR_FIREBASE_PROJECT_ID
+   firebase deploy --only firestore:rules
+   ```
 4. Install and run the FlutterFire CLI to generate platform configuration:
 
    ```powershell
