@@ -32,7 +32,8 @@ class JSearchJobsRepository {
       return fallbackJobs;
     }
 
-    final query = _buildQuery(analysis, preferences);
+    final searchLocation = _resolveSearchLocation(preferences?.preferredCity);
+    final query = _buildQuery(analysis, preferences, searchLocation.city);
     final cacheKey = _buildCacheKey(query, analysis, preferences);
     if (!forceRefresh) {
       final cached = _cache[cacheKey];
@@ -40,7 +41,11 @@ class JSearchJobsRepository {
     }
 
     try {
-      final rawJobs = await _requestRawJobs(query: query, apiKey: apiKey);
+      final rawJobs = await _requestRawJobs(
+        query: query,
+        countryCode: searchLocation.countryCode,
+        apiKey: apiKey,
+      );
       if (rawJobs.isEmpty) {
         return fallbackJobs;
       }
@@ -67,10 +72,10 @@ class JSearchJobsRepository {
   String _buildQuery(
     ResumeAnalysisModel analysis,
     CareerPreferencesModel? preferences,
+    String searchCity,
   ) {
     final role = _clean(analysis.bestJobTitle);
-    final city = _clean(preferences?.preferredCity);
-    final location = city.isEmpty ? 'Egypt' : city;
+    final location = searchCity.isEmpty ? 'Egypt' : searchCity;
     final skills = analysis.skills.take(3).toList();
     final cvTerm = role.isNotEmpty ? role : skills.join(' ');
     final preferredTrack = _clean(preferences?.track);
@@ -98,12 +103,14 @@ class JSearchJobsRepository {
       preferences?.experienceLevel.toLowerCase().trim() ?? '',
       preferences?.experienceYears.toString() ?? '',
       preferences?.workType.toLowerCase().trim() ?? '',
+      preferences?.preferredCity.toLowerCase().trim() ?? '',
     ].join('|');
     return '$normalizedQuery|$fingerprint';
   }
 
   Future<List<Map<String, dynamic>>> _requestRawJobs({
     required String query,
+    required String countryCode,
     required String apiKey,
   }) async {
     final host = jsearchHost.trim().isEmpty
@@ -111,7 +118,7 @@ class JSearchJobsRepository {
         : jsearchHost.trim();
     final uri = Uri.https(host, '/search-v2', {
       'query': query,
-      'country': 'eg',
+      'country': countryCode,
       'num_pages': '1',
     });
 
@@ -150,6 +157,50 @@ class JSearchJobsRepository {
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
         .toList();
+  }
+
+  ({String city, String countryCode}) _resolveSearchLocation(String? value) {
+    final city = _clean(value);
+    if (city.isEmpty) return (city: 'Egypt', countryCode: 'eg');
+
+    const locations = <String, ({String city, String countryCode})>{
+      'مصر': (city: 'Egypt', countryCode: 'eg'),
+      'egypt': (city: 'Egypt', countryCode: 'eg'),
+      'القاهرة': (city: 'Cairo', countryCode: 'eg'),
+      'cairo': (city: 'Cairo', countryCode: 'eg'),
+      'الإسكندرية': (city: 'Alexandria', countryCode: 'eg'),
+      'الاسكندرية': (city: 'Alexandria', countryCode: 'eg'),
+      'alexandria': (city: 'Alexandria', countryCode: 'eg'),
+      'الجيزة': (city: 'Giza', countryCode: 'eg'),
+      'giza': (city: 'Giza', countryCode: 'eg'),
+      'المنصورة': (city: 'Mansoura', countryCode: 'eg'),
+      'mansoura': (city: 'Mansoura', countryCode: 'eg'),
+      'السعودية': (city: 'Saudi Arabia', countryCode: 'sa'),
+      'saudi arabia': (city: 'Saudi Arabia', countryCode: 'sa'),
+      'الرياض': (city: 'Riyadh', countryCode: 'sa'),
+      'riyadh': (city: 'Riyadh', countryCode: 'sa'),
+      'جدة': (city: 'Jeddah', countryCode: 'sa'),
+      'jeddah': (city: 'Jeddah', countryCode: 'sa'),
+      'مكة': (city: 'Mecca', countryCode: 'sa'),
+      'mecca': (city: 'Mecca', countryCode: 'sa'),
+      'المدينة': (city: 'Medina', countryCode: 'sa'),
+      'medina': (city: 'Medina', countryCode: 'sa'),
+      'الدمام': (city: 'Dammam', countryCode: 'sa'),
+      'dammam': (city: 'Dammam', countryCode: 'sa'),
+      'الإمارات': (city: 'United Arab Emirates', countryCode: 'ae'),
+      'الامارات': (city: 'United Arab Emirates', countryCode: 'ae'),
+      'uae': (city: 'United Arab Emirates', countryCode: 'ae'),
+      'united arab emirates': (city: 'United Arab Emirates', countryCode: 'ae'),
+      'دبي': (city: 'Dubai', countryCode: 'ae'),
+      'dubai': (city: 'Dubai', countryCode: 'ae'),
+      'أبوظبي': (city: 'Abu Dhabi', countryCode: 'ae'),
+      'ابوظبي': (city: 'Abu Dhabi', countryCode: 'ae'),
+      'abu dhabi': (city: 'Abu Dhabi', countryCode: 'ae'),
+      'الشارقة': (city: 'Sharjah', countryCode: 'ae'),
+      'sharjah': (city: 'Sharjah', countryCode: 'ae'),
+    };
+
+    return locations[city.toLowerCase()] ?? (city: city, countryCode: 'eg');
   }
 
   JobMatchModel? _mapJob(

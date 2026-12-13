@@ -125,4 +125,37 @@ void main() {
       }
     }
   });
+
+  test('maps Arabic city names to English queries and country codes', () async {
+    final requests = <Uri>[];
+    final repository = JSearchJobsRepository(
+      apiKey: 'test-key',
+      client: MockClient((request) async {
+        requests.add(request.url);
+        return http.Response(jsonEncode({'data': []}), 200);
+      }),
+    );
+    addTearDown(repository.close);
+
+    for (final city in ['القاهرة', 'الرياض', 'دبي']) {
+      final preferences = CareerPreferencesModel(
+        track: 'Flutter',
+        experienceLevel: 'مبتدئ',
+        experienceYears: 2,
+        workType: 'عن بعد',
+        preferredCity: city,
+      );
+      await repository.fetchJobs(
+        analysis: _analysis(),
+        preferences: preferences,
+        fallbackJobs: const [_fallback],
+      );
+    }
+
+    expect(requests.map((uri) => uri.queryParameters['country']),
+        ['eg', 'sa', 'ae']);
+    expect(requests[0].queryParameters['query'], contains('Cairo'));
+    expect(requests[1].queryParameters['query'], contains('Riyadh'));
+    expect(requests[2].queryParameters['query'], contains('Dubai'));
+  });
 }
