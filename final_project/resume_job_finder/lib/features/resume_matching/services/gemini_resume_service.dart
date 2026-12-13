@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -53,22 +52,24 @@ class GeminiResumeService {
 
     Object? lastError;
     const totalTimeout = Duration(seconds: 25);
+    const perModelTimeout = Duration(seconds: 8);
     final stopwatch = Stopwatch()..start();
     for (final modelName in orderedModels) {
       final remaining = totalTimeout - stopwatch.elapsed;
       if (remaining <= Duration.zero) break;
+      final attemptTimeout =
+          remaining < perModelTimeout ? remaining : perModelTimeout;
       try {
         final model = GenerativeModel(
           model: modelName,
           apiKey: _apiKey,
           generationConfig: GenerationConfig(
-            temperature: 0.2,
             responseMimeType: 'application/json',
           ),
         );
 
         final response = await model
-            .generateContent([Content.text(prompt)]).timeout(remaining);
+            .generateContent([Content.text(prompt)]).timeout(attemptTimeout);
         final rawText = response.text?.trim();
         if (rawText == null || rawText.isEmpty) {
           throw FormatException('استجابة فارغة من النموذج $modelName');
@@ -98,7 +99,7 @@ class GeminiResumeService {
         debugPrint(
           '[GeminiResumeService] Model "$modelName" failed: $e\n$stackTrace',
         );
-        if (e is TimeoutException || stopwatch.elapsed >= totalTimeout) break;
+        if (stopwatch.elapsed >= totalTimeout) break;
         continue;
       }
     }
