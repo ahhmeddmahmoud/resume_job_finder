@@ -210,6 +210,17 @@ class _ProfileViewState extends State<_ProfileView> {
                                     .withValues(alpha: 0.68),
                               ),
                             ),
+                            if (state.city.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                state.city,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurface
+                                      .withValues(alpha: 0.62),
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),

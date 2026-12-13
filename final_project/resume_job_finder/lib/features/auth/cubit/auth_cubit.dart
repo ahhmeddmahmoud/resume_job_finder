@@ -120,6 +120,20 @@ class AuthCubit extends Cubit<AuthState> {
     emit(state.copyWith(status: AuthStatus.initial, errorMessage: null));
   }
 
+  Future<void> updateUserName(String name) async {
+    final user = state.user;
+    if (user == null) return;
+    final updated = user.copyWith(name: name.trim());
+    await _storage.saveUserSession(
+      name: updated.name,
+      email: updated.email,
+      uid: updated.uid,
+    );
+    if (!isClosed && state.user?.uid == updated.uid) {
+      emit(state.copyWith(user: updated));
+    }
+  }
+
   Future<void> login({
     required String email,
     required String password,

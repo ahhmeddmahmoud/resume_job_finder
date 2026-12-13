@@ -86,15 +86,11 @@ class ProfileCubit extends Cubit<ProfileState> {
 
   Future<void> updateProfileInfo({
     required String fullName,
-    required String targetRole,
-    required String city,
   }) async {
     final user = _firebaseAuth.currentUser;
     if (user == null) return;
 
     final normalizedName = fullName.trim();
-    final normalizedRole = targetRole.trim();
-    final normalizedCity = city.trim();
 
     emit(state.copyWith(status: ProfileStatus.saving, errorMessage: null));
     try {
@@ -104,8 +100,6 @@ class ProfileCubit extends Cubit<ProfileState> {
       await _firestore.collection('users').doc(user.uid).set(
         {
           'fullName': normalizedName,
-          'targetRole': normalizedRole,
-          'city': normalizedCity,
           'updatedAt': FieldValue.serverTimestamp(),
         },
         SetOptions(merge: true),
@@ -116,8 +110,6 @@ class ProfileCubit extends Cubit<ProfileState> {
         state.copyWith(
           status: ProfileStatus.saved,
           fullName: normalizedName,
-          targetRole: normalizedRole,
-          city: normalizedCity,
         ),
       );
     } catch (_) {

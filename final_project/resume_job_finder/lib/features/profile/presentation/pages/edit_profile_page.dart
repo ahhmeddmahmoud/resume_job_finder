@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_header_bar.dart';
 import '../../../../core/widgets/app_status_banner.dart';
 import '../../../../core/widgets/custom_text_field.dart';
 import '../../../../core/widgets/gradient_primary_button.dart';
+import '../../../auth/cubit/auth_cubit.dart';
 import '../../cubit/profile_cubit.dart';
 import '../../cubit/profile_state.dart';
 
@@ -36,16 +37,12 @@ class _EditProfileViewState extends State<_EditProfileView> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
-  final _roleController = TextEditingController();
-  final _cityController = TextEditingController();
   bool _initialized = false;
 
   @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
-    _roleController.dispose();
-    _cityController.dispose();
     super.dispose();
   }
 
@@ -54,8 +51,6 @@ class _EditProfileViewState extends State<_EditProfileView> {
     if (state.status == ProfileStatus.loaded) {
       _nameController.text = state.fullName;
       _emailController.text = state.email;
-      _roleController.text = state.targetRole;
-      _cityController.text = state.city;
       _initialized = true;
     }
   }
@@ -70,9 +65,12 @@ class _EditProfileViewState extends State<_EditProfileView> {
       ),
       body: SafeArea(
         child: BlocConsumer<ProfileCubit, ProfileState>(
-          listener: (context, state) {
+          listener: (context, state) async {
             _sync(state);
             if (state.status == ProfileStatus.saved) {
+              final authCubit = context.read<AuthCubit>();
+              await authCubit.updateUserName(state.fullName);
+              if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
@@ -138,22 +136,6 @@ class _EditProfileViewState extends State<_EditProfileView> {
                       readOnly: true,
                       enabled: false,
                     ),
-                    const SizedBox(height: 14),
-                    CustomTextField(
-                      controller: _roleController,
-                      label: strings.tr('المسمى الوظيفي', 'Job Title'),
-                      hint: 'Flutter Developer',
-                      prefixIcon: Icons.work_outline_rounded,
-                      enabled: !state.isSaving,
-                    ),
-                    const SizedBox(height: 14),
-                    CustomTextField(
-                      controller: _cityController,
-                      label: strings.tr('المدينة', 'City'),
-                      hint: strings.tr('القاهرة، مصر', 'Cairo, Egypt'),
-                      prefixIcon: Icons.location_on_outlined,
-                      enabled: !state.isSaving,
-                    ),
                     const SizedBox(height: 28),
                     GradientPrimaryButton(
                       label: strings.tr('حفظ التعديلات', 'Save Changes'),
@@ -164,8 +146,6 @@ class _EditProfileViewState extends State<_EditProfileView> {
                         }
                         context.read<ProfileCubit>().updateProfileInfo(
                               fullName: _nameController.text,
-                              targetRole: _roleController.text,
-                              city: _cityController.text,
                             );
                       },
                     ),
