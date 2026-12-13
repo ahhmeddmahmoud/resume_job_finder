@@ -252,7 +252,7 @@ class CvManagementPage extends StatelessWidget {
                       'يتطلب اختيار ملف PDF مجددًا بعد إعادة تشغيل التطبيق',
                       'Select the PDF again after restarting the app; its text is not stored',
                     ),
-                    onTap: () => context.push(AppRoutes.cvAnalysisLoading),
+                    onTap: () => _replaceCv(context),
                   ),
                   SectionTileCard(
                     icon: Icons.upload_file_rounded,
