@@ -80,6 +80,13 @@ class CvAnalysisResultsPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                   ],
+                  if (analysis.summary.trim().isNotEmpty) ...[
+                    _TextSectionCard(
+                      title: strings.tr('ملخص سيرتك الذاتية', 'Resume Summary'),
+                      body: analysis.summary.trim(),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(18),
@@ -163,6 +170,39 @@ class CvAnalysisResultsPage extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (analysis.strengths.isNotEmpty) ...[
+                    const SizedBox(height: 18),
+                    Text(
+                      strings.tr('نقاط القوة', 'Strengths'),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: analysis.strengths
+                              .map((strength) => Padding(
+                                    padding: const EdgeInsets.only(bottom: 8),
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const Icon(Icons.check_circle_outline,
+                                            color: AppColors.success, size: 18),
+                                        const SizedBox(width: 8),
+                                        Expanded(child: Text(strength)),
+                                      ],
+                                    ),
+                                  ))
+                              .toList(),
+                        ),
+                      ),
+                    ),
+                  ],
                   if (analysis.missingSkills.isNotEmpty) ...[
                     const SizedBox(height: 18),
                     Text(
@@ -246,6 +286,34 @@ class CvAnalysisResultsPage extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+class _TextSectionCard extends StatelessWidget {
+  const _TextSectionCard({required this.title, required this.body});
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(title,
+            style: Theme.of(context)
+                .textTheme
+                .titleMedium
+                ?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 10),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(body, style: const TextStyle(height: 1.5)),
+          ),
+        ),
+      ],
     );
   }
 }
