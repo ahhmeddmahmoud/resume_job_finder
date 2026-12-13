@@ -296,7 +296,7 @@ class LocalResumeAnalyzer {
   }) {
     final city = preferences?.preferredCity ?? 'Cairo';
     final workType = preferences?.workType ?? 'Full-time';
-    final level = preferences?.experienceLevel ?? 'Junior';
+    final level = _englishExperienceLevel(preferences?.experienceLevel);
 
     final templates = <({
       String title,
@@ -461,5 +461,16 @@ class LocalResumeAnalyzer {
         .toList()
       ..sort((a, b) => b.matchPercentage.compareTo(a.matchPercentage));
     return relevant.take(5).toList();
+  }
+
+  String _englishExperienceLevel(String? value) {
+    final level = value?.trim().toLowerCase() ?? '';
+    if (level == 'متوسط' || level == 'mid-level' || level == 'mid level') {
+      return 'Mid-level';
+    }
+    if (level == 'متقدم' || level == 'senior' || level == 'advanced') {
+      return 'Senior';
+    }
+    return 'Junior';
   }
 }

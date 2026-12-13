@@ -59,6 +59,22 @@ void main() {
     expect(result.matchedSkills, isEmpty);
   });
 
+  test('sample job titles translate Arabic experience levels to English', () {
+    final result = analyzer.analyze(
+      fileName: 'flutter.pdf',
+      resumeText: 'Flutter Dart BLoC Firebase',
+      preferences: const CareerPreferencesModel(
+        track: 'Flutter',
+        experienceLevel: 'متوسط',
+        experienceYears: 3,
+        workType: 'عن بعد',
+        preferredCity: 'القاهرة',
+      ),
+    );
+
+    expect(result.recommendedJobs.first.title, startsWith('Mid-level'));
+  });
+
   test('missing Gemini key uses the local analyzer immediately', () async {
     final service = GeminiResumeService(apiKey: '', localAnalyzer: analyzer);
     final result = await service.analyzeResume(
