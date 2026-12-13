@@ -15,6 +15,7 @@ JobMatch helps job seekers prepare for applications. Upload a PDF resume to revi
 - [Requirements](#requirements)
 - [Setup and Run](#setup-and-run)
 - [Firebase Setup](#firebase-setup)
+- [Android Release Signing](#android-release-signing)
 - [Service API Keys](#service-api-keys)
 - [Resume Processing and Privacy](#resume-processing-and-privacy)
 - [Data Sources and Limitations](#data-sources-and-limitations)
@@ -193,6 +194,19 @@ Firebase initializes when the app starts. The checked-in `lib/firebase_options.d
 5. Fetch packages and run the app on Android.
 
 For a new Firebase project, make sure the Android configuration and Google services file match the application ID. Generate platform settings before running on iOS, web, or desktop.
+
+## Android Release Signing
+
+Release builds use the Android upload key configured in `android/key.properties`. Create the file locally with these entries; keep the real passwords and keystore out of version control:
+
+```properties
+storePassword=<keystore password>
+keyPassword=<key password>
+keyAlias=<key alias>
+storeFile=upload-keystore.jks
+```
+
+Place the keystore at `android/upload-keystore.jks` or set `storeFile` to another path relative to the `android` directory. Both `key.properties` and keystore files are ignored by Git. Configure this file before creating a release build.
 
 ## Service API Keys
 
