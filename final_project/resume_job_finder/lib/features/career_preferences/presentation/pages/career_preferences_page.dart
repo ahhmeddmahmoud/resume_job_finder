@@ -15,19 +15,23 @@ import '../../cubit/career_preferences_state.dart';
 import '../widgets/experience_years_stepper.dart';
 
 class CareerPreferencesPage extends StatelessWidget {
-  const CareerPreferencesPage({super.key});
+  const CareerPreferencesPage({super.key, this.isEditing = false});
+
+  final bool isEditing;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => sl<CareerPreferencesCubit>(),
-      child: const _CareerPreferencesView(),
+      child: _CareerPreferencesView(isEditing: isEditing),
     );
   }
 }
 
 class _CareerPreferencesView extends StatefulWidget {
-  const _CareerPreferencesView();
+  const _CareerPreferencesView({required this.isEditing});
+
+  final bool isEditing;
 
   @override
   State<_CareerPreferencesView> createState() => _CareerPreferencesViewState();
@@ -73,7 +77,11 @@ class _CareerPreferencesViewState extends State<_CareerPreferencesView> {
           _citySynced = true;
         }
         if (state.status == CareerPreferencesStatus.saved) {
-          context.go(AppRoutes.home);
+          if (widget.isEditing) {
+            context.pop();
+          } else {
+            context.go(AppRoutes.home);
+          }
         }
       },
       builder: (context, state) {

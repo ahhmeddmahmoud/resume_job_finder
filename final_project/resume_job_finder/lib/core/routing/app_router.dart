@@ -78,7 +78,9 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.careerPreferences,
-        builder: (context, state) => const CareerPreferencesPage(),
+        builder: (context, state) => CareerPreferencesPage(
+          isEditing: state.extra == true,
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

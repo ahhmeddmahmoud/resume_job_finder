@@ -265,6 +265,21 @@ class _ProfileViewState extends State<_ProfileView> {
                       },
                     ),
                     SectionTileCard(
+                      icon: Icons.tune_rounded,
+                      title: strings.tr(
+                        'تعديل التفضيلات المهنية',
+                        'Edit Career Preferences',
+                      ),
+                      subtitle: strings.tr(
+                        'تحديث المسار والخبرة والمدينة المفضلة',
+                        'Update your track, experience, and preferred city',
+                      ),
+                      onTap: () => context.push(
+                        AppRoutes.careerPreferences,
+                        extra: true,
+                      ),
+                    ),
+                    SectionTileCard(
                       icon: Icons.description_outlined,
                       title: strings.tr('السيرة الذاتية', 'My Resume'),
                       subtitle: cvAnalysis != null
