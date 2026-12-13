@@ -41,6 +41,24 @@ void main() {
     expect(result.skills, containsAll(['Python', 'SQL / SQLite', 'Power BI']));
   });
 
+  test('unrelated skills do not count as core track matches', () {
+    final result = analyzer.analyze(
+      fileName: 'unrelated.pdf',
+      resumeText: 'C# and .NET developer',
+      preferences: const CareerPreferencesModel(
+        track: 'Flutter',
+        experienceLevel: 'مبتدئ',
+        experienceYears: 0,
+        workType: 'عن بعد',
+        preferredCity: 'القاهرة',
+      ),
+    );
+
+    expect(result.bestJobTitle, 'Flutter Developer');
+    expect(result.skills, ['C# / .NET']);
+    expect(result.matchedSkills, isEmpty);
+  });
+
   test('missing Gemini key uses the local analyzer immediately', () async {
     final service = GeminiResumeService(apiKey: '', localAnalyzer: analyzer);
     final result = await service.analyzeResume(

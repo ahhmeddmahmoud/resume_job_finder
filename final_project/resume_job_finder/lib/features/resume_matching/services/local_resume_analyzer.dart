@@ -127,8 +127,6 @@ class LocalResumeAnalyzer {
 
     final matchedSkills =
         coreSkills.where((skill) => extractedSkills.contains(skill)).toList();
-    final effectiveMatchedSkills =
-        matchedSkills.isNotEmpty ? matchedSkills : extractedSkills;
 
     final missingSkills = coreSkills
         .where((skill) => !extractedSkills.contains(skill))
@@ -144,9 +142,8 @@ class LocalResumeAnalyzer {
       preferences: preferences,
     );
 
-    final coreRatio = coreSkills.isEmpty
-        ? 0.5
-        : effectiveMatchedSkills.length / coreSkills.length;
+    final coreRatio =
+        coreSkills.isEmpty ? 0.5 : matchedSkills.length / coreSkills.length;
     final expBonus = experienceYears >= 3 ? 15 : (experienceYears >= 1 ? 8 : 4);
     final topJobScore =
         recommendedJobs.isNotEmpty ? recommendedJobs.first.matchPercentage : 45;
@@ -176,7 +173,7 @@ class LocalResumeAnalyzer {
       matchPercentage: overallMatchPercentage,
       summary: summary,
       skills: extractedSkills,
-      matchedSkills: effectiveMatchedSkills,
+      matchedSkills: matchedSkills,
       strengths: strengths,
       missingSkills: missingSkills.isNotEmpty
           ? missingSkills
