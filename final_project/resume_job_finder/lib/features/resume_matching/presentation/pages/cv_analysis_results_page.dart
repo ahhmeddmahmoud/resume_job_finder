@@ -235,7 +235,8 @@ class CvAnalysisResultsPage extends StatelessWidget {
                   Text(
                     strings.tr('تفاصيل تقييم السيرة', 'Resume Score Breakdown'),
                     style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
+                      color: theme.colorScheme.onSurface,
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -329,23 +330,29 @@ class _EvalInfoRow extends StatelessWidget {
     final theme = Theme.of(context);
     return Row(
       children: [
-        SizedBox(
-          width: 96,
+        Expanded(
           child: Text(
             label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
+            softWrap: true,
             style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+              color: theme.colorScheme.onSurface,
+              fontWeight: FontWeight.w800,
+              height: 1.25,
             ),
           ),
         ),
-        const SizedBox(width: 10),
-        Text(
-          value,
-          style: theme.textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: AppColors.primary,
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(
+            value,
+            maxLines: 2,
+            textAlign: TextAlign.start,
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w900,
+              color: AppColors.softBlueFg(context),
+              height: 1.2,
+            ),
           ),
         ),
       ],
