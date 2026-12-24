@@ -104,20 +104,6 @@ class JobApplicationModel extends Equatable {
     );
   }
 
-  Map<String, dynamic> toMap() {
-    return {
-      'jobTitle': jobTitle,
-      'companyType': companyType,
-      'location': location,
-      'workType': workType,
-      'matchPercentage': matchPercentage,
-      'status': status.name,
-      'appliedAt': appliedAt.toIso8601String(),
-      if (applyUrl != null) 'applyUrl': applyUrl,
-      if (jobId != null) 'jobId': jobId,
-    };
-  }
-
   @override
   List<Object?> get props => [
         id,

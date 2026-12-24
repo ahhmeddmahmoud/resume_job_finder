@@ -50,17 +50,6 @@ class UserModel extends Equatable {
     );
   }
 
-  Map<String, dynamic> toFirestore() {
-    return {
-      'uid': uid,
-      'fullName': name,
-      'email': email,
-      'preferencesCompleted': preferencesCompleted,
-      if (careerPreferences != null)
-        'careerPreferences': careerPreferences!.toJson(),
-    };
-  }
-
   UserModel copyWith({
     String? uid,
     String? name,

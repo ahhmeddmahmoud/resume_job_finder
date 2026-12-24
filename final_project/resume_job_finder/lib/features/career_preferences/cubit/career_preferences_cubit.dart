@@ -41,15 +41,6 @@ class CareerPreferencesCubit extends Cubit<CareerPreferencesState> {
     'هجين',
   ];
 
-  static const List<String> cities = [
-    'القاهرة',
-    'الإسكندرية',
-    'الجيزة',
-    'المنصورة',
-    'الرياض',
-    'دبي',
-  ];
-
   void loadSavedPreferences() {
     final json = _storage.getCareerPreferencesJson();
     if (json == null) return;

@@ -16,13 +16,6 @@ class AppStrings {
 
   String tr(String ar, String en) => isArabic ? ar : en;
 
-  // App
-  String get appName => tr('JobMatch', 'JobMatch');
-  String get appTagline => tr(
-        'حلّل سيرتك الذاتية واعثر على الوظيفة الأنسب لمهاراتك',
-        'Analyze your CV and discover jobs tailored to your skills',
-      );
-
   // Common
   String get next => tr('التالي', 'Next');
   String get skip => tr('تخطي', 'Skip');
@@ -83,10 +76,6 @@ class AppStrings {
       tr('الدخول بحساب Google', 'Sign in with Google');
   String get noAccount => tr('ليس لديك حساب؟', "Don't have an account?");
   String get createAccount => tr('إنشاء حساب', 'Create Account');
-  String get socialComingSoon => tr(
-        'سيتم تفعيل تسجيل الدخول الاجتماعي في المرحلة القادمة.',
-        'Social sign-in will be enabled in the next phase.',
-      );
 
   // Auth - Sign Up
   String get signUpTitle => tr('إنشاء حساب جديد', 'Create Account');
@@ -165,19 +154,5 @@ class AppStrings {
   String get preferencesValidationError => tr(
         'يرجى استكمال جميع التفضيلات المطلوبة قبل المتابعة.',
         'Please complete all required preferences before continuing.',
-      );
-
-  // Home Placeholder
-  String get homePlaceholderTitle =>
-      tr('الرئيسية (معاينة مبدئية)', 'Home (Placeholder)');
-  String get homePlaceholderSubtitle => tr(
-        'تم إكمال شاشات البداية والمصادقة والتفضيلات بنجاح.',
-        'Splash, Onboarding, Auth, and Preferences flow completed successfully.',
-      );
-  String get logout => tr('تسجيل الخروج', 'Sign Out');
-  String get editPreferences => tr('تعديل التفضيلات', 'Edit Preferences');
-  String get noPreferencesSaved => tr(
-        'لا توجد تفضيلات محفوظة بعد.',
-        'No career preferences saved yet.',
       );
 }

@@ -25,18 +25,10 @@ class LocalStorageService {
 
   bool get isLoggedIn => _prefs.getBool(_keyIsLoggedIn) ?? false;
 
-  Future<bool> setLoggedIn(bool value) => _prefs.setBool(_keyIsLoggedIn, value);
-
   String? get userName => _prefs.getString(_keyUserName);
-
-  Future<bool> setUserName(String value) =>
-      _prefs.setString(_keyUserName, value);
 
   String? get userEmail => _prefs.getString(_keyUserEmail);
   String? get userUid => _prefs.getString(_keyUserUid);
-
-  Future<bool> setUserEmail(String value) =>
-      _prefs.setString(_keyUserEmail, value);
 
   Future<void> saveUserSession({
     required String name,

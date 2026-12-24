@@ -142,7 +142,6 @@ class AppColors {
   // Light Surfaces
   static const Color lightBackground = Color(0xFFF8F6FF);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceVariant = Color(0xFFEFE9FF);
   static const Color lightTextPrimary = ink;
   static const Color lightTextSecondary = Color(0xFF655A85);
   static const Color lightBorder = Color(0xFFE3DAFF);

@@ -267,12 +267,6 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
     );
   }
 
-  Future<void> pickAndAnalyzeResume() async {
-    final ok = await pickPdfFile();
-    if (!ok) return;
-    await runAnalysisPipeline();
-  }
-
   Future<bool> deleteCv() async {
     final uid = _firebaseAuth.currentUser?.uid;
     _lastPickedPdf = null;
