@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -52,7 +51,8 @@ class GeminiResumeService {
     ];
 
     Object? lastError;
-    const totalTimeout = Duration(seconds: 25);
+    const totalTimeout = Duration(seconds: 30);
+    const attemptTimeout = Duration(seconds: 15);
     final stopwatch = Stopwatch()..start();
     for (final modelName in orderedModels) {
       final remaining = totalTimeout - stopwatch.elapsed;
@@ -68,7 +68,9 @@ class GeminiResumeService {
         );
 
         final response = await model
-            .generateContent([Content.text(prompt)]).timeout(remaining);
+            .generateContent([Content.text(prompt)]).timeout(
+          remaining < attemptTimeout ? remaining : attemptTimeout,
+        );
         final rawText = response.text?.trim();
         if (rawText == null || rawText.isEmpty) {
           throw FormatException('استجابة فارغة من النموذج $modelName');
@@ -98,8 +100,7 @@ class GeminiResumeService {
         debugPrint(
           '[GeminiResumeService] Model "$modelName" failed: $e\n$stackTrace',
         );
-        if (e is TimeoutException || stopwatch.elapsed >= totalTimeout) break;
-        continue;
+        if (stopwatch.elapsed >= totalTimeout) break;
       }
     }
 
@@ -157,9 +158,12 @@ $resumeText
 
 أعد كائن JSON بالبنية التالية تمامًا:
 {
-  "bestJobTitle": "المسمى الوظيفي الأنسب باللغة العربية أو الإنجليزية",
+  "bestJobTitle": "Short English job title",
   "experienceYears": 2,
   "matchPercentage": 85,
+  "skillsScore": 0,
+  "experienceScore": 0,
+  "clarityScore": 0,
   "summary": "ملخص احترافي قصير عن المرشح بالعربية (سطران كحد أقصى)",
   "skills": ["Skill 1", "Skill 2"],
   "matchedSkills": ["Skill 1", "Skill 2"],
@@ -180,7 +184,12 @@ $resumeText
 
 الشروط:
 - استخرج التخصص الأساسي من السيرة نفسها (المسمى والخبرة والمشاريع والمهارات). استخدم تفضيلات المستخدم لترتيب النتائج فقط، ولا تجعلها تستبدل تخصصًا واضحًا في السيرة.
+- اكتب bestJobTitle بالإنجليزية فقط، بمسمى قصير وشائع من كلمتين إلى ثلاث (مثل "Backend Developer")، بدون أقواس أو مستوى خبرة، لأنه يُستخدم في البحث عن الوظائف.
 - أدرج في skills المهارات المذكورة فعليًا في السيرة فقط، ولا تخترع مهارات غير موجودة.
+- قيّم الدرجات الثلاث التالية من 0 إلى 100 بناءً على هذه السيرة فعليًا، وكن واقعيًا وغير مجامل:
+  - skillsScore: مدى تغطية مهارات السيرة لما يتطلبه المسمى bestJobTitle.
+  - experienceScore: قوة الخبرة العملية والمشاريع مقارنة بمستوى الخبرة المطلوب.
+  - clarityScore: وضوح نص السيرة وترتيب أقسامه واكتمال معلوماته. لا تحكم على التصميم أو الشكل لأنك ترى النص فقط.
 - أعد من 4 إلى 6 وظائف في recommendedJobs مرتبة تنازليًا حسب matchPercentage (من 0 إلى 100).
 - اعتمد فقط على المعلومات الموجودة في السيرة الذاتية وتفضيلات المستخدم.
 ''';

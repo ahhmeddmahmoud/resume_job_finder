@@ -34,10 +34,13 @@ class JSearchJobsRepository {
     if (cached != null) return cached;
 
     try {
-      final rawJobs = await _requestRawJobs(query: query, apiKey: apiKey);
-      if (rawJobs.isEmpty) {
-        return _cacheFallback(cacheKey, fallbackJobs);
+      var rawJobs = await _requestRawJobs(query: query, apiKey: apiKey);
+      final widerQuery = _buildWiderQuery(analysis);
+      if (rawJobs.isEmpty && widerQuery != query) {
+        rawJobs = await _requestRawJobs(query: widerQuery, apiKey: apiKey);
       }
+      // Fallback jobs are not cached, so the next refresh searches again.
+      if (rawJobs.isEmpty) return fallbackJobs;
 
       final jobs = rawJobs
           .map((raw) => _mapJob(
@@ -50,20 +53,37 @@ class JSearchJobsRepository {
           .toList()
         ..sort((a, b) => b.matchPercentage.compareTo(a.matchPercentage));
 
-      if (jobs.isEmpty) return _cacheFallback(cacheKey, fallbackJobs);
+      if (jobs.isEmpty) return fallbackJobs;
       _cache[cacheKey] = jobs;
       return jobs;
     } catch (error) {
       debugPrint('[JSearchJobsRepository] Falling back to local jobs: $error');
-      return _cacheFallback(cacheKey, fallbackJobs);
+      return fallbackJobs;
     }
+  }
+
+  /// Keeps the English part of a mixed title, which JSearch matches best:
+  /// "مطور Flutter (Mobile)" becomes "Flutter Mobile".
+  String _searchableRole(String title) {
+    final words = RegExp(r'[A-Za-z][A-Za-z0-9+#./-]*')
+        .allMatches(title)
+        .map((match) => match.group(0)!)
+        .take(4)
+        .toList();
+    return words.isEmpty ? title : words.join(' ');
+  }
+
+  /// Second attempt when the first search finds nothing: all of Egypt.
+  String _buildWiderQuery(ResumeAnalysisModel analysis) {
+    final role = _searchableRole(_clean(analysis.bestJobTitle));
+    return '${role.isEmpty ? 'Software Developer' : role} in Egypt';
   }
 
   String _buildQuery(
     ResumeAnalysisModel analysis,
     CareerPreferencesModel? preferences,
   ) {
-    final role = _clean(analysis.bestJobTitle);
+    final role = _searchableRole(_clean(analysis.bestJobTitle));
     final city = _clean(preferences?.preferredCity);
     final location = city.isEmpty ? 'Egypt' : city;
     final skills = analysis.skills.take(3).toList();
@@ -113,13 +133,10 @@ class JSearchJobsRepository {
     final response = await _client.get(uri, headers: {
       'X-RapidAPI-Key': apiKey,
       'X-RapidAPI-Host': host,
-    }).timeout(const Duration(seconds: 12));
+    }).timeout(const Duration(seconds: 20));
 
     if (response.statusCode != 200) {
-      debugPrint(
-        '[JSearchJobsRepository] /search returned HTTP ${response.statusCode}; using local jobs.',
-      );
-      return const [];
+      throw Exception('JSearch returned HTTP ${response.statusCode}');
     }
 
     final decoded = jsonDecode(response.body);
@@ -136,7 +153,7 @@ class JSearchJobsRepository {
         : (rawData is List ? rawData : decoded['jobs']);
     if (rawJobs is! List || rawJobs.isEmpty) {
       debugPrint(
-        '[JSearchJobsRepository] /search returned no jobs; using local jobs.',
+        '[JSearchJobsRepository] No jobs found for "$query".',
       );
       return const [];
     }
@@ -147,22 +164,17 @@ class JSearchJobsRepository {
         .toList();
   }
 
-  List<JobMatchModel> _cacheFallback(
-    String cacheKey,
-    List<JobMatchModel> fallbackJobs,
-  ) {
-    _cache[cacheKey] = fallbackJobs;
-    return fallbackJobs;
-  }
-
   JobMatchModel? _mapJob(
     Map<String, dynamic> raw, {
     required List<String> skills,
     required String targetRole,
     required CareerPreferencesModel? preferences,
   }) {
-    final title = _nonEmptyString(raw['job_title']);
-    if (title == null) return null;
+    final rawTitle = _nonEmptyString(raw['job_title']);
+    if (rawTitle == null) return null;
+    // Some publishers leave stray quotes around the title.
+    final title = rawTitle.replaceAll(RegExp(r'^["\s]+|["\s]+$'), '');
+    if (title.isEmpty) return null;
 
     final company = _nonEmptyString(raw['employer_name']) ??
         _nonEmptyString(raw['job_publisher']) ??
@@ -204,7 +216,11 @@ class JSearchJobsRepository {
     required bool isRemote,
   }) {
     final direct = _nonEmptyString(raw['job_location']);
-    if (direct != null) return direct;
+    if (direct != null) {
+      // JSearch may append the publisher: "Cairo • via Bayt.com".
+      final place = direct.split('•').first.trim();
+      if (place.isNotEmpty) return place;
+    }
 
     final joined = [
       _nonEmptyString(raw['job_city']),

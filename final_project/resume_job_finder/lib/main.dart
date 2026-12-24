@@ -54,7 +54,7 @@ class ResumeJobFinderApp extends StatelessWidget {
         builder: (context, settings) {
           return MaterialApp.router(
             debugShowCheckedModeBanner: false,
-            title: 'Resume & Job Finder',
+            title: 'JobMatch',
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: settings.themeMode,

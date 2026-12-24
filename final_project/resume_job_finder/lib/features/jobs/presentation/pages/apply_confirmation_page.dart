@@ -5,10 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_header_bar.dart';
+import '../../../../core/widgets/brand_widgets.dart';
 import '../../../../core/widgets/gradient_primary_button.dart';
 import '../../../auth/cubit/auth_cubit.dart';
 import '../../../resume_matching/models/resume_analysis_model.dart';
+import '../widgets/job_cards.dart';
 
 /// 16 — Apply Confirmation screen.
 class ApplyConfirmationPage extends StatelessWidget {
@@ -28,111 +29,113 @@ class ApplyConfirmationPage extends StatelessWidget {
             strings.tr('بطل', 'there');
 
     return Scaffold(
-      appBar: AppHeaderBar(
-        title: strings.tr('تم إرسال الطلب', 'Application Sent'),
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 96,
-                  height: 96,
-                  decoration: BoxDecoration(
-                    color: AppColors.softGreen(context),
-                    shape: BoxShape.circle,
+      body: BrandScrollPage(
+        children: [
+          BrandHeader(
+            withSheetCap: true,
+            child: Column(
+              children: [
+                if (context.canPop())
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: BrandIconButton(
+                      icon: Icons.arrow_back_ios_new_rounded,
+                      tooltip: strings.tr('رجوع', 'Back'),
+                      onPressed: () => context.pop(),
+                    ),
                   ),
-                  child: const Icon(
-                    Icons.check_circle_outline_rounded,
-                    size: 52,
-                    color: AppColors.success,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                strings.tr('برافو يا $userName!', 'Well done, $userName!'),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                strings.tr(
-                  'تم تسجيل طلبك لوظيفة ${job.title} بنجاح.',
-                  'Your application for ${job.title} has been submitted.',
-                ),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
-                ),
-              ),
-              const SizedBox(height: 22),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: AppColors.softBlue(context),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.work_outline_rounded,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              job.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            Text(
-                              [job.location, job.workType]
-                                  .where((e) => e.isNotEmpty)
-                                  .join(' • '),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                const PersonInCircle(image: BrandImages.personHappy, size: 196),
+                const SizedBox(height: 18),
+                Text(
+                  strings.tr('برافو يا $userName!', 'Well done, $userName!'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-              ),
-              const SizedBox(height: 28),
-              GradientPrimaryButton(
-                label: strings.tr('متابعة طلباتي', 'Track My Applications'),
-                onPressed: () => context.go(AppRoutes.applications),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton(
-                onPressed: () => context.go(AppRoutes.jobs),
-                child: Text(
-                  strings.tr('استكشاف وظائف أخرى', 'Explore More Jobs'),
+                const SizedBox(height: 6),
+                Text(
+                  strings.tr(
+                    'سجّلنا طلبك. خطوة كمان لقدام.',
+                    'Your application is recorded. One more step forward.',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppColors.onBrandMuted,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+          BrandPageBody(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Card(
+                  margin: EdgeInsets.zero,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: SizedBox(
+                            width: 72,
+                            height: 72,
+                            child: JobCover(
+                              title: job.title,
+                              logoUrl: job.logoUrl,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                job.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.4,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                jobMetaLine(strings, job),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppColors.muted(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                GradientPrimaryButton(
+                  label: strings.tr('متابعة طلباتي', 'Track My Applications'),
+                  isAccent: true,
+                  onPressed: () => context.go(AppRoutes.applications),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: () => context.go(AppRoutes.jobs),
+                  child: Text(
+                    strings.tr('استكشاف وظائف أخرى', 'Explore More Jobs'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

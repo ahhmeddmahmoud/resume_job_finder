@@ -110,6 +110,9 @@ class ResumeAnalysisModel extends Equatable {
     this.isLocalFallback = false,
     this.usedModel,
     this.analyzedAt,
+    this.skillsScore,
+    this.experienceScore,
+    this.clarityScore,
   });
 
   final String fileName;
@@ -125,6 +128,11 @@ class ResumeAnalysisModel extends Equatable {
   final bool isLocalFallback;
   final String? usedModel;
   final DateTime? analyzedAt;
+
+  /// Scores (0-100) given by the AI. Null when the CV was not scored by it.
+  final int? skillsScore;
+  final int? experienceScore;
+  final int? clarityScore;
 
   List<String> get skillGaps => missingSkills;
   List<JobMatchModel> get matchedJobs => recommendedJobs;
@@ -146,6 +154,9 @@ class ResumeAnalysisModel extends Equatable {
       isLocalFallback: isLocalFallback,
       usedModel: usedModel,
       analyzedAt: analyzedAt,
+      skillsScore: skillsScore,
+      experienceScore: experienceScore,
+      clarityScore: clarityScore,
     );
   }
 
@@ -199,6 +210,9 @@ class ResumeAnalysisModel extends Equatable {
       isLocalFallback: (json['isLocalFallback'] as bool?) ?? false,
       usedModel: json['usedModel'] as String?,
       analyzedAt: parsedDate,
+      skillsScore: _parseScore(json['skillsScore']),
+      experienceScore: _parseScore(json['experienceScore']),
+      clarityScore: _parseScore(json['clarityScore']),
     );
   }
 
@@ -216,6 +230,9 @@ class ResumeAnalysisModel extends Equatable {
       'recommendedJobs': recommendedJobs.map((j) => j.toJson()).toList(),
       'isLocalFallback': isLocalFallback,
       if (usedModel != null) 'usedModel': usedModel,
+      if (skillsScore != null) 'skillsScore': skillsScore,
+      if (experienceScore != null) 'experienceScore': experienceScore,
+      if (clarityScore != null) 'clarityScore': clarityScore,
       'analyzedAt': (analyzedAt ?? DateTime.now()).toIso8601String(),
     };
   }
@@ -235,7 +252,15 @@ class ResumeAnalysisModel extends Equatable {
         isLocalFallback,
         usedModel,
         analyzedAt,
+        skillsScore,
+        experienceScore,
+        clarityScore,
       ];
+}
+
+int? _parseScore(dynamic value) {
+  final number = value is num ? value : num.tryParse(value?.toString() ?? '');
+  return number?.round().clamp(0, 100);
 }
 
 List<String> _parseStringList(dynamic value) {

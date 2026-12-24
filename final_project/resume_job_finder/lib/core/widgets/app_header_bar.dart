@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 
-/// Clean centered header with circular back button and optional action.
+/// Clean centered header with rounded back button and optional action.
 class AppHeaderBar extends StatelessWidget implements PreferredSizeWidget {
   const AppHeaderBar({
     super.key,
@@ -41,14 +41,17 @@ class AppHeaderBar extends StatelessWidget implements PreferredSizeWidget {
           ? Padding(
               padding: const EdgeInsets.all(8),
               child: InkWell(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(14),
                 onTap: onBack ?? () => context.pop(),
-                child: CircleAvatar(
-                  backgroundColor: AppColors.softNeutral(context),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.softNeutral(context),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                   child: Icon(
                     Icons.arrow_back_ios_new_rounded,
                     size: 18,
-                    color: theme.colorScheme.onSurface,
+                    color: AppColors.brandInk(context),
                   ),
                 ),
               ),

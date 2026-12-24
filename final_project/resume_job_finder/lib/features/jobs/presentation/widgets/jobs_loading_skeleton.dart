@@ -1,14 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../../../../core/theme/app_colors.dart';
+
 class JobsLoadingSkeleton extends StatelessWidget {
   const JobsLoadingSkeleton({super.key});
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final base = isDark ? Colors.grey.shade800 : Colors.grey.shade300;
-    final highlight = isDark ? Colors.grey.shade700 : Colors.grey.shade100;
+    final base = isDark ? AppColors.darkSurfaceVariant : AppColors.lightBorder;
+    final highlight = isDark ? AppColors.darkBorder : AppColors.lightBackground;
 
     Widget box({double? width, double height = 14, double radius = 8}) {
       return Container(
@@ -37,11 +39,11 @@ class JobsLoadingSkeleton extends StatelessWidget {
                 Row(
                   children: [
                     Container(
-                      width: 44,
-                      height: 44,
+                      width: 86,
+                      height: 86,
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
                     const SizedBox(width: 12),

@@ -7,6 +7,7 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/brand_widgets.dart';
 import '../../cubit/splash_cubit.dart';
 import '../../cubit/splash_state.dart';
 
@@ -45,137 +46,54 @@ class _SplashView extends StatelessWidget {
         }
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light,
+        value: brandFullScreenOverlayStyle,
         child: Scaffold(
-          backgroundColor: AppColors.primaryGradientEnd,
-          body: SizedBox.expand(
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.primaryGradientStart,
-                    AppColors.primaryGradientEnd,
-                  ],
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                ),
-              ),
-              child: Stack(
-                children: [
-                  PositionedDirectional(
-                    top: -60,
-                    end: -50,
-                    child: Container(
-                      width: 220,
-                      height: 220,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.08),
+          backgroundColor: AppColors.primary,
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: SizedBox(
+                width: double.infinity,
+                child: Column(
+                  children: [
+                    const Spacer(),
+                    const BrandLogo(size: 160, showName: false),
+                    const SizedBox(height: 24),
+                    const Text(
+                      'JobMatch',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 38,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                  ),
-                  PositionedDirectional(
-                    bottom: -80,
-                    start: -60,
-                    child: Container(
-                      width: 260,
-                      height: 260,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.08),
+                    const SizedBox(height: 8),
+                    Text(
+                      AppStrings.of(context).tr(
+                        'خطوتك الجاية تبدأ من هنا',
+                        'Your next step starts here',
+                      ),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: AppColors.onBrandMuted,
                       ),
                     ),
-                  ),
-                  SafeArea(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 24,
-                      ),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: Column(
-                          children: [
-                            const Spacer(),
-                            Container(
-                              width: 92,
-                              height: 92,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(24),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.14),
-                                    blurRadius: 24,
-                                    offset: const Offset(0, 10),
-                                  ),
-                                ],
-                              ),
-                              child: const Icon(
-                                Icons.auto_awesome_rounded,
-                                size: 46,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                            const SizedBox(height: 24),
-                            Directionality(
-                              textDirection: TextDirection.ltr,
-                              child: Text(
-                                'Automated Resume Matching\n& Job Finder App',
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.headlineSmall?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w800,
-                                  height: 1.3,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              AppStrings.of(context).tr(
-                                'مساعدك الذكي لتحليل سيرتك والبحث عن الوظائف',
-                                'Your smart assistant to analyze your CV & find jobs',
-                              ),
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: Colors.white.withValues(alpha: 0.88),
-                              ),
-                            ),
-                            const Spacer(),
-                            SizedBox(
-                              width: 110,
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: LinearProgressIndicator(
-                                  minHeight: 4,
-                                  backgroundColor:
-                                      Colors.white.withValues(alpha: 0.25),
-                                  valueColor:
-                                      const AlwaysStoppedAnimation<Color>(
-                                    Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            Directionality(
-                              textDirection: TextDirection.ltr,
-                              child: Text(
-                                'DEPI • AI CAREER ASSISTANT',
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: Colors.white.withValues(alpha: 0.82),
-                                  letterSpacing: 1.2,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ],
+                    const Spacer(),
+                    SizedBox(
+                      width: 110,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: const LinearProgressIndicator(
+                          minHeight: 5,
+                          backgroundColor: AppColors.primaryDark,
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(AppColors.accent),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 12),
+                  ],
+                ),
               ),
             ),
           ),

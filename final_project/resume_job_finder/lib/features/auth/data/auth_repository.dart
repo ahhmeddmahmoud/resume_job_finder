@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../career_preferences/models/career_preferences_model.dart';
@@ -27,6 +28,13 @@ class AuthRepository {
 
   Stream<User?> get authStateChanges => _firebaseAuth.authStateChanges();
 
+  /// Debug builds only: when Firestore rules reject the request, testing can
+  /// continue with local data. Release builds always report the failure.
+  static bool canContinueLocally(FirebaseException error) {
+    debugPrint('Firestore error: ${error.code} - ${error.message}');
+    return kDebugMode && error.code == 'permission-denied';
+  }
+
   Future<UserModel> signUpWithEmail({
     required String fullName,
     required String email,
@@ -51,13 +59,17 @@ class AuthRepository {
     await user.updateDisplayName(normalizedName);
     await user.reload();
 
-    await _usersRef.doc(user.uid).set({
-      'uid': user.uid,
-      'fullName': normalizedName,
-      'email': normalizedEmail,
-      'createdAt': FieldValue.serverTimestamp(),
-      'preferencesCompleted': false,
-    });
+    try {
+      await _usersRef.doc(user.uid).set({
+        'uid': user.uid,
+        'fullName': normalizedName,
+        'email': normalizedEmail,
+        'createdAt': FieldValue.serverTimestamp(),
+        'preferencesCompleted': false,
+      });
+    } on FirebaseException catch (e) {
+      if (!canContinueLocally(e)) rethrow;
+    }
 
     return UserModel(
       uid: user.uid,
@@ -165,13 +177,6 @@ class AuthRepository {
     String? fallbackEmail,
   }) async {
     final docRef = _usersRef.doc(user.uid);
-    final doc = await docRef.get().timeout(const Duration(seconds: 8));
-    final existingData = doc.data();
-
-    if (doc.exists && existingData != null) {
-      return UserModel.fromMap(existingData, uid: user.uid);
-    }
-
     final email = user.email ?? fallbackEmail ?? '';
     final displayName = (user.displayName?.trim().isNotEmpty ?? false)
         ? user.displayName!.trim()
@@ -179,13 +184,23 @@ class AuthRepository {
             ? fallbackName!.trim()
             : (email.contains('@') ? email.split('@').first : 'DEPI User');
 
-    await docRef.set({
-      'uid': user.uid,
-      'fullName': displayName,
-      'email': email,
-      'createdAt': FieldValue.serverTimestamp(),
-      'preferencesCompleted': false,
-    });
+    try {
+      final doc = await docRef.get().timeout(const Duration(seconds: 8));
+      final existingData = doc.data();
+      if (doc.exists && existingData != null) {
+        return UserModel.fromMap(existingData, uid: user.uid);
+      }
+
+      await docRef.set({
+        'uid': user.uid,
+        'fullName': displayName,
+        'email': email,
+        'createdAt': FieldValue.serverTimestamp(),
+        'preferencesCompleted': false,
+      });
+    } on FirebaseException catch (e) {
+      if (!canContinueLocally(e)) rethrow;
+    }
 
     return UserModel(
       uid: user.uid,

@@ -148,11 +148,21 @@ class CareerPreferencesCubit extends Cubit<CareerPreferencesState> {
     try {
       final currentUser = _authRepository?.currentUser;
       if (currentUser != null) {
-        await _authRepository!.saveCareerPreferences(
-          uid: currentUser.uid,
-          preferences: model,
-        );
-        if (_authRepository.currentUser?.uid != currentUser.uid) return;
+        try {
+          await _authRepository!.saveCareerPreferences(
+            uid: currentUser.uid,
+            preferences: model,
+          );
+        } on FirebaseException catch (e) {
+          if (!AuthRepository.canContinueLocally(e)) rethrow;
+          // Link the local preferences to this account for the next launch.
+          await _storage.saveUserSession(
+            name: currentUser.displayName ?? _storage.userName ?? 'DEPI User',
+            email: currentUser.email ?? '',
+            uid: currentUser.uid,
+          );
+        }
+        if (_authRepository!.currentUser?.uid != currentUser.uid) return;
       }
 
       final ok = await _storage.saveCareerPreferencesJson(model.toJson());

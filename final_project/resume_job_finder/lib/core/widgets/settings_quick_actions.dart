@@ -7,7 +7,10 @@ import '../settings/app_settings_state.dart';
 
 /// Quick language (AR/EN) and theme (Light/Dark) toggle buttons.
 class SettingsQuickActions extends StatelessWidget {
-  const SettingsQuickActions({super.key});
+  const SettingsQuickActions({super.key, this.color});
+
+  /// Overrides the text and icon color, e.g. white on a violet header.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +25,7 @@ class SettingsQuickActions extends StatelessWidget {
                   context.read<AppSettingsCubit>().toggleLanguage(),
               child: Text(
                 strings.switchLanguage,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: TextStyle(fontWeight: FontWeight.w700, color: color),
               ),
             ),
             IconButton(
@@ -32,6 +35,7 @@ class SettingsQuickActions extends StatelessWidget {
                 state.isDarkMode
                     ? Icons.light_mode_outlined
                     : Icons.dark_mode_outlined,
+                color: color,
               ),
             ),
           ],

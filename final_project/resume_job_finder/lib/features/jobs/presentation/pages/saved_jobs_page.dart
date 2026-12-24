@@ -5,9 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/brand_widgets.dart';
 import '../../../../core/widgets/gradient_primary_button.dart';
-import '../../../../core/widgets/skill_chip_badge.dart';
 import '../../cubit/saved_jobs_cubit.dart';
+import '../widgets/job_cards.dart';
 
 /// 15 — Saved Jobs screen.
 class SavedJobsPage extends StatelessWidget {
@@ -15,7 +16,6 @@ class SavedJobsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final strings = AppStrings.of(context);
 
     return Scaffold(
@@ -52,46 +52,19 @@ class SavedJobsPage extends StatelessWidget {
             }
 
             if (state.savedJobs.isEmpty) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(28),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.bookmark_border_rounded,
-                        size: 64,
-                        color: AppColors.primary.withValues(alpha: 0.5),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        strings.tr(
-                          'لا توجد وظائف محفوظة بعد',
-                          'No Saved Jobs Yet',
-                        ),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        strings.tr(
-                          'اضغط على أيقونة الحفظ في أي وظيفة للرجوع إليها لاحقًا.',
-                          'Tap the bookmark icon on any job to save it for later.',
-                        ),
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.68),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      GradientPrimaryButton(
-                        label: strings.tr('استكشاف الوظائف', 'Explore Jobs'),
-                        onPressed: () => context.go(AppRoutes.jobs),
-                      ),
-                    ],
-                  ),
+              return BrandEmptyState(
+                image: BrandImages.personHappy,
+                title: strings.tr(
+                  'لا توجد وظائف محفوظة بعد',
+                  'No Saved Jobs Yet',
+                ),
+                message: strings.tr(
+                  'اضغط على أيقونة الحفظ في أي وظيفة للرجوع إليها لاحقًا.',
+                  'Tap the bookmark icon on any job to save it for later.',
+                ),
+                action: GradientPrimaryButton(
+                  label: strings.tr('استكشاف الوظائف', 'Explore Jobs'),
+                  onPressed: () => context.go(AppRoutes.jobs),
                 ),
               );
             }
@@ -99,113 +72,14 @@ class SavedJobsPage extends StatelessWidget {
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 112),
               children: [
-                ...state.savedJobs.map((job) {
-                  final initial =
-                      job.title.isNotEmpty ? job.title[0].toUpperCase() : 'J';
-                  final matchColor = AppColors.matchColor(job.matchPercentage);
-
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () =>
-                          context.push(AppRoutes.jobDetails, extra: job),
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Container(
-                                  width: 44,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.softBlue(context),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      initial,
-                                      style: const TextStyle(
-                                        color: AppColors.primary,
-                                        fontWeight: FontWeight.w900,
-                                        fontSize: 18,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        job.title,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: theme.textTheme.titleSmall
-                                            ?.copyWith(
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                      Text(
-                                        job.location,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: theme.textTheme.bodySmall,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                IconButton(
-                                  onPressed: () => context
-                                      .read<SavedJobsCubit>()
-                                      .toggleSave(job),
-                                  icon: const Icon(
-                                    Icons.bookmark_rounded,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 6,
-                              children: [
-                                if (job.workType.isNotEmpty)
-                                  SkillChipBadge(label: job.workType),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: matchColor.withValues(alpha: 0.14),
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: Text(
-                                    strings.tr(
-                                      'توافق ${job.matchPercentage}%',
-                                      '${job.matchPercentage}% Match',
-                                    ),
-                                    style: TextStyle(
-                                      color: matchColor,
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                }),
+                for (final job in state.savedJobs)
+                  JobRowCard(
+                    job: job,
+                    isSaved: true,
+                    onBookmarkTap: () =>
+                        context.read<SavedJobsCubit>().toggleSave(job),
+                    onTap: () => context.push(AppRoutes.jobDetails, extra: job),
+                  ),
                 const SizedBox(height: 8),
                 Card(
                   color: AppColors.softBlue(context),
@@ -213,9 +87,9 @@ class SavedJobsPage extends StatelessWidget {
                     padding: const EdgeInsets.all(14),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.bookmark_added_outlined,
-                          color: AppColors.primary,
+                          color: AppColors.brandInk(context),
                         ),
                         const SizedBox(width: 10),
                         Expanded(

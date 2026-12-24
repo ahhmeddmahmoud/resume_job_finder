@@ -2,13 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 
-/// Full-width blue gradient button (`height: 52`, `borderRadius: 16`).
+/// Full-width brand button: violet by default, gold when [isAccent] is set.
 class GradientPrimaryButton extends StatelessWidget {
   const GradientPrimaryButton({
     super.key,
     required this.label,
     required this.onPressed,
     this.isLoading = false,
+    this.isAccent = false,
     this.leadingIcon,
     this.trailingIcon,
   });
@@ -16,45 +17,39 @@ class GradientPrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final bool isLoading;
+  final bool isAccent;
   final IconData? leadingIcon;
   final IconData? trailingIcon;
 
   @override
   Widget build(BuildContext context) {
     final isDisabled = isLoading || onPressed == null;
+    final background = isAccent
+        ? AppColors.accent
+        : (AppColors.isDark(context)
+            ? AppColors.primaryDark
+            : AppColors.primary);
+    final foreground = isAccent ? AppColors.ink : Colors.white;
 
     return SizedBox(
-      height: 52,
+      height: 56,
       width: double.infinity,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: isDisabled ? null : AppColors.primaryGradient,
-          color: isDisabled ? AppColors.primary.withValues(alpha: 0.45) : null,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: isDisabled
-              ? null
-              : [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.25),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            onTap: isDisabled ? null : onPressed,
-            borderRadius: BorderRadius.circular(16),
+      child: Material(
+        color: isDisabled ? background.withValues(alpha: 0.45) : background,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          onTap: isDisabled ? null : onPressed,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Center(
               child: isLoading
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 22,
                       height: 22,
                       child: CircularProgressIndicator(
                         strokeWidth: 2.4,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        valueColor: AlwaysStoppedAnimation<Color>(foreground),
                       ),
                     )
                   : Row(
@@ -62,7 +57,7 @@ class GradientPrimaryButton extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (leadingIcon != null) ...[
-                          Icon(leadingIcon, color: Colors.white, size: 20),
+                          Icon(leadingIcon, color: foreground, size: 20),
                           const SizedBox(width: 8),
                         ],
                         Flexible(
@@ -70,8 +65,8 @@ class GradientPrimaryButton extends StatelessWidget {
                             label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: foreground,
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                             ),
@@ -79,7 +74,7 @@ class GradientPrimaryButton extends StatelessWidget {
                         ),
                         if (trailingIcon != null) ...[
                           const SizedBox(width: 8),
-                          Icon(trailingIcon, color: Colors.white, size: 20),
+                          Icon(trailingIcon, color: foreground, size: 20),
                         ],
                       ],
                     ),

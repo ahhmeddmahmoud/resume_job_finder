@@ -6,7 +6,7 @@ import '../../../../core/localization/app_strings.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_header_bar.dart';
-import '../../../../core/widgets/circular_match_indicator.dart';
+import '../../../../core/widgets/brand_widgets.dart';
 import '../../../../core/widgets/gradient_primary_button.dart';
 import '../../../../core/widgets/skill_chip_badge.dart';
 import '../../cubit/resume_matching_cubit.dart';
@@ -17,273 +17,254 @@ class CvAnalysisResultsPage extends StatelessWidget {
   const CvAnalysisResultsPage({super.key});
 
   String _ratingHeadline(AppStrings strings, int pct) {
-    if (pct >= 85) return strings.tr('توافق ممتاز', 'Excellent Match');
-    if (pct >= 65) return strings.tr('بداية مهنية قوية', 'Strong Career Fit');
-    return strings.tr('فرصة جيدة للتطوير', 'Good Room to Grow');
+    if (pct >= 85) {
+      return strings.tr('برافو!\nتوافق ممتاز', 'Bravo!\nExcellent match');
+    }
+    if (pct >= 65) {
+      return strings.tr('برافو!\nبداية قوية', 'Bravo!\nStrong start');
+    }
+    return strings.tr('يلا نكبّر\nفرصتك', 'Let us grow\nyour chances');
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final strings = AppStrings.of(context);
 
-    return Scaffold(
-      appBar: AppHeaderBar(
-        title: strings.tr('تحليل السيرة الذاتية', 'Resume Analysis'),
-      ),
-      body: SafeArea(
-        child: BlocBuilder<ResumeMatchingCubit, ResumeMatchingState>(
-          builder: (context, state) {
-            final analysis = state.analysis;
-            if (analysis == null) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        strings.tr(
-                          'لا توجد نتائج تحليل متاحة حاليًا.',
-                          'No analysis results available yet.',
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      GradientPrimaryButton(
-                        label: strings.tr('رفع سيرة ذاتية', 'Upload Resume'),
-                        onPressed: () => context.push(AppRoutes.uploadCv),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }
+    return BlocBuilder<ResumeMatchingCubit, ResumeMatchingState>(
+      builder: (context, state) {
+        final analysis = state.analysis;
+        if (analysis == null) {
+          return Scaffold(
+            appBar: AppHeaderBar(
+              title: strings.tr('تحليل السيرة الذاتية', 'Resume Analysis'),
+            ),
+            body: BrandEmptyState(
+              image: BrandImages.personMobile,
+              title: strings.tr(
+                'لا توجد نتائج تحليل متاحة حاليًا.',
+                'No analysis results available yet.',
+              ),
+              action: GradientPrimaryButton(
+                label: strings.tr('رفع سيرة ذاتية', 'Upload Resume'),
+                onPressed: () => context.push(AppRoutes.uploadCv),
+              ),
+            ),
+          );
+        }
 
-            final pct = analysis.matchPercentage;
-            final skillsScore = ((analysis.matchedSkills.length / 6) * 100)
-                .round()
-                .clamp(45, 98);
-            final expScore = (55 + analysis.experienceYears * 10).clamp(55, 96);
-            final formatScore = analysis.skills.length >= 4 ? 88 : 74;
-            final jobsScore = analysis.recommendedJobs.isNotEmpty
-                ? analysis.recommendedJobs.first.matchPercentage
-                : pct;
+        final pct = analysis.matchPercentage;
+        final realJobs = analysis.recommendedJobs.where((j) => j.isRealJob);
+        // Only scores that were really measured are shown.
+        final scores = <_Score>[
+          if (analysis.skillsScore case final score?)
+            (label: strings.tr('المهارات', 'Skills'), percent: score),
+          if (analysis.experienceScore case final score?)
+            (label: strings.tr('الخبرات', 'Experience'), percent: score),
+          if (analysis.clarityScore case final score?)
+            (label: strings.tr('وضوح السيرة', 'Clarity'), percent: score),
+          if (realJobs.isNotEmpty)
+            (
+              label: strings.tr('أقرب وظيفة', 'Top job'),
+              percent: realJobs.first.matchPercentage,
+            ),
+        ];
 
-            return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(18),
-                      child: Row(
-                        children: [
-                          CircularMatchIndicator(
-                            percentage: pct,
-                            size: 86,
-                            subtitle: strings.tr('توافق', 'Match'),
+        return Scaffold(
+          body: BrandScrollPage(
+            children: [
+              BrandHeader(
+                image: pct >= 65
+                    ? BrandImages.personHappy
+                    : BrandImages.personFocused,
+                imageHeight: 262,
+                imageEnd: -46,
+                minHeight: 316,
+                withSheetCap: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        if (context.canPop()) ...[
+                          BrandIconButton(
+                            icon: Icons.arrow_back_ios_new_rounded,
+                            tooltip: strings.tr('رجوع', 'Back'),
+                            onPressed: () => context.pop(),
                           ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.softBlue(context),
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: Text(
-                                    analysis.isLocalFallback
-                                        ? 'Local Analyzer'
-                                        : 'Gemini AI',
-                                    style: TextStyle(
-                                      color: AppColors.softBlueFg(context),
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  _ratingHeadline(strings, pct),
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  analysis.fileName,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurface
-                                        .withValues(alpha: 0.7),
-                                  ),
-                                ),
-                              ],
+                          const SizedBox(width: 12),
+                        ],
+                        Expanded(
+                          child: Text(
+                            strings.tr(
+                              'تحليل السيرة الذاتية',
+                              'Resume Analysis',
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 180),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              '$pct%',
+                              textDirection: TextDirection.ltr,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 62,
+                                fontWeight: FontWeight.w800,
+                                height: 1.2,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            _ratingHeadline(strings, pct),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              height: 1.45,
                             ),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 18),
-                  Text(
-                    strings.tr(
-                      'المهارات المستخرجة والمتطابقة',
-                      'Extracted & Matched Skills',
+                  ],
+                ),
+              ),
+              BrandPageBody(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      '${analysis.isLocalFallback ? 'Local Analyzer' : 'Gemini AI'} • ${analysis.fileName}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: AppColors.muted(context),
+                        fontSize: 12,
+                      ),
                     ),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
+                    const SizedBox(height: 18),
+                    if (scores.length > 1) ...[
+                      _ScoreStairs(scores: scores),
+                      const SizedBox(height: 24),
+                    ],
+                    SectionTitle(strings.tr('نقط قوتك', 'Your Strengths')),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final skill in analysis.matchedSkills)
+                          SkillChipBadge(label: skill, isMatched: true),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Wrap(
+                    if (analysis.missingSkills.isNotEmpty) ...[
+                      const SizedBox(height: 22),
+                      SectionTitle(
+                        strings.tr('خطوتك الجاية', 'Your Next Step'),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
                         spacing: 8,
                         runSpacing: 8,
-                        children: analysis.matchedSkills
-                            .map((s) =>
-                                SkillChipBadge(label: s, isMatched: true))
-                            .toList(),
-                      ),
-                    ),
-                  ),
-                  if (analysis.missingSkills.isNotEmpty) ...[
-                    const SizedBox(height: 18),
-                    Text(
-                      strings.tr(
-                        'المهارات الناقصة والمقترحة',
-                        'Missing & Suggested Skills',
-                      ),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: analysis.missingSkills
-                              .map(
-                                (s) =>
-                                    SkillChipBadge(label: s, isMissing: true),
-                              )
-                              .toList(),
-                        ),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 18),
-                  Text(
-                    strings.tr('تفاصيل تقييم السيرة', 'Resume Score Breakdown'),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
                         children: [
-                          _EvalBarRow(
-                            label: strings.tr('المهارات', 'Skills'),
-                            percent: skillsScore,
-                          ),
-                          const SizedBox(height: 12),
-                          _EvalBarRow(
-                            label: strings.tr('الخبرات', 'Experience'),
-                            percent: expScore,
-                          ),
-                          const SizedBox(height: 12),
-                          _EvalBarRow(
-                            label: strings.tr('التنسيق', 'Formatting'),
-                            percent: formatScore,
-                          ),
-                          const SizedBox(height: 12),
-                          _EvalBarRow(
-                            label: strings.tr('توافق الوظائف', 'Job Match'),
-                            percent: jobsScore,
-                          ),
+                          for (final skill in analysis.missingSkills)
+                            SkillChipBadge(label: skill, isMissing: true),
                         ],
                       ),
+                    ],
+                    const SizedBox(height: 28),
+                    GradientPrimaryButton(
+                      label: strings.tr(
+                        'عرض الوظائف المناسبة',
+                        'View Matching Jobs',
+                      ),
+                      onPressed: () => context.go(AppRoutes.jobs),
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                  GradientPrimaryButton(
-                    label: strings.tr(
-                      'عرض الوظائف المناسبة',
-                      'View Matching Jobs',
-                    ),
-                    trailingIcon: Icons.arrow_forward_rounded,
-                    onPressed: () => context.go(AppRoutes.jobs),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            );
-          },
-        ),
-      ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
 
-class _EvalBarRow extends StatelessWidget {
-  const _EvalBarRow({required this.label, required this.percent});
+typedef _Score = ({String label, int percent});
 
-  final String label;
-  final int percent;
+/// The scores (two to four) as rising columns, sorted from lowest to highest.
+class _ScoreStairs extends StatelessWidget {
+  const _ScoreStairs({required this.scores});
+
+  final List<_Score> scores;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = AppColors.matchColor(percent);
+    final sorted = [...scores]..sort((a, b) => a.percent.compareTo(b.percent));
+    const colors = [
+      Color(0xFFD9CCFF),
+      Color(0xFFA988FF),
+      AppColors.primaryDark,
+      AppColors.accent,
+    ];
 
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        SizedBox(
-          width: 96,
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+        for (var i = 0; i < sorted.length; i++) ...[
+          if (i > 0) const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${sorted[i].percent}%',
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  height: (sorted[i].percent * 1.05).clamp(18.0, 105.0),
+                  decoration: BoxDecoration(
+                    // The highest score is always the gold one.
+                    color: colors[colors.length - sorted.length + i],
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  sorted[i].label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: percent / 100,
-              minHeight: 8,
-              color: color,
-              backgroundColor: color.withValues(alpha: 0.14),
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Text(
-          '$percent%',
-          style: theme.textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: color,
-          ),
-        ),
+        ],
       ],
     );
   }

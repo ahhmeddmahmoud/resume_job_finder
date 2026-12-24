@@ -6,6 +6,7 @@ import '../../../../core/localization/app_strings.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_status_banner.dart';
+import '../../../../core/widgets/brand_widgets.dart';
 import '../../../../core/widgets/custom_text_field.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../cubit/auth_cubit.dart';
@@ -45,89 +46,85 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
-    final theme = Theme.of(context);
 
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, state) {
         final isSuccess = state.status == AuthStatus.passwordResetSuccess;
 
         return Scaffold(
-          appBar: AppBar(title: Text(strings.resetPasswordTitle)),
-          body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      strings.resetPasswordSubtitle,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color:
-                            theme.colorScheme.onSurface.withValues(alpha: 0.72),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    if (state.status == AuthStatus.error &&
-                        state.errorMessage != null) ...[
-                      AppStatusBanner(
-                        message: state.errorMessage!,
-                        type: BannerType.error,
+          body: BrandScrollPage(
+            children: [
+              BrandPageHeader(
+                title: strings.resetPasswordTitle,
+                subtitle: strings.resetPasswordSubtitle,
+                image: BrandImages.personFocused,
+              ),
+              BrandPageBody(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (state.status == AuthStatus.error &&
+                          state.errorMessage != null) ...[
+                        AppStatusBanner(
+                          message: state.errorMessage!,
+                          type: BannerType.error,
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      if (isSuccess) ...[
+                        AppStatusBanner(
+                          message: strings.resetPasswordSuccess,
+                          type: BannerType.success,
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      CustomTextField(
+                        controller: _newPasswordController,
+                        label: strings.newPasswordLabel,
+                        hint: strings.passwordHint,
+                        prefixIcon: Icons.lock_outline_rounded,
+                        isPassword: true,
+                        textInputAction: TextInputAction.next,
+                        enabled: !state.isLoading && !isSuccess,
+                        validator: (v) => AppValidators.password(context, v),
                       ),
                       const SizedBox(height: 16),
+                      CustomTextField(
+                        controller: _confirmPasswordController,
+                        label: strings.confirmPasswordLabel,
+                        hint: strings.passwordHint,
+                        prefixIcon: Icons.lock_reset_rounded,
+                        isPassword: true,
+                        textInputAction: TextInputAction.done,
+                        enabled: !state.isLoading && !isSuccess,
+                        validator: (v) => AppValidators.confirmPassword(
+                          context,
+                          v,
+                          _newPasswordController.text,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      if (!isSuccess)
+                        PrimaryButton(
+                          label: strings.resetPasswordButton,
+                          isLoading: state.isLoading,
+                          onPressed: _submit,
+                        )
+                      else
+                        PrimaryButton(
+                          label: strings.backToLogin,
+                          onPressed: () {
+                            context.read<AuthCubit>().clearStatus();
+                            context.go(AppRoutes.login);
+                          },
+                        ),
                     ],
-                    if (isSuccess) ...[
-                      AppStatusBanner(
-                        message: strings.resetPasswordSuccess,
-                        type: BannerType.success,
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                    CustomTextField(
-                      controller: _newPasswordController,
-                      label: strings.newPasswordLabel,
-                      hint: strings.passwordHint,
-                      prefixIcon: Icons.lock_outline_rounded,
-                      isPassword: true,
-                      textInputAction: TextInputAction.next,
-                      enabled: !state.isLoading && !isSuccess,
-                      validator: (v) => AppValidators.password(context, v),
-                    ),
-                    const SizedBox(height: 16),
-                    CustomTextField(
-                      controller: _confirmPasswordController,
-                      label: strings.confirmPasswordLabel,
-                      hint: strings.passwordHint,
-                      prefixIcon: Icons.lock_reset_rounded,
-                      isPassword: true,
-                      textInputAction: TextInputAction.done,
-                      enabled: !state.isLoading && !isSuccess,
-                      validator: (v) => AppValidators.confirmPassword(
-                        context,
-                        v,
-                        _newPasswordController.text,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    if (!isSuccess)
-                      PrimaryButton(
-                        label: strings.resetPasswordButton,
-                        isLoading: state.isLoading,
-                        onPressed: _submit,
-                      )
-                    else
-                      PrimaryButton(
-                        label: strings.backToLogin,
-                        onPressed: () {
-                          context.read<AuthCubit>().clearStatus();
-                          context.go(AppRoutes.login);
-                        },
-                      ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
         );
       },

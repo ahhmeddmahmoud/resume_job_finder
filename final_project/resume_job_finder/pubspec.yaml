@@ -24,7 +24,6 @@ dependencies:
   # UI & Fonts
   google_fonts: ^6.2.1
   shimmer: ^3.0.0
-  crystal_navigation_bar: ^2.0.0
 
   # Local Profile Photo
   image_picker: ^1.1.2
@@ -53,15 +52,17 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - assets/images/
 
 flutter_launcher_icons:
   android: true
   image_path: "assets/icon/jobmatch_icon.png"
 
 flutter_native_splash:
-  color: "#0D1B3E"
+  color: "#5A22E8"
   image: "assets/icon/jobmatch_icon_foreground.png"
   android_12:
-    color: "#0D1B3E"
+    color: "#5A22E8"
     image: "assets/icon/jobmatch_icon_foreground.png"
-    icon_background_color: "#0D1B3E"
+    icon_background_color: "#5A22E8"

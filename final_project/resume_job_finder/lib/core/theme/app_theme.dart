@@ -4,18 +4,18 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 
-/// Light and True Pure-Black Dark Material 3 themes configured with Cairo typography.
+/// Light and dark JobMatch themes configured with Alexandria typography.
 class AppTheme {
   AppTheme._();
 
   static final ThemeData lightTheme = _buildLightTheme();
 
   static ThemeData _buildLightTheme() {
-    final cairoFontFamily = GoogleFonts.cairo().fontFamily;
+    final brandFontFamily = GoogleFonts.alexandria().fontFamily;
     final base = ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-      fontFamily: cairoFontFamily,
+      fontFamily: brandFontFamily,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
         brightness: Brightness.light,
@@ -31,7 +31,7 @@ class AppTheme {
     return base.copyWith(
       extensions: const [AppThemeColors.light],
       textTheme: base.textTheme.apply(
-        fontFamily: cairoFontFamily,
+        fontFamily: brandFontFamily,
         bodyColor: AppColors.lightTextPrimary,
         displayColor: AppColors.lightTextPrimary,
       ),
@@ -47,7 +47,7 @@ class AppTheme {
         ),
         elevation: 0,
         centerTitle: true,
-        titleTextStyle: GoogleFonts.cairo(
+        titleTextStyle: GoogleFonts.alexandria(
           fontSize: 18,
           fontWeight: FontWeight.w700,
           color: AppColors.lightTextPrimary,
@@ -65,7 +65,7 @@ class AppTheme {
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
-          return GoogleFonts.cairo(
+          return GoogleFonts.alexandria(
             fontSize: 11,
             fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
             color: selected ? AppColors.primary : AppColors.lightTextSecondary,
@@ -83,26 +83,32 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.lightSurface,
+        hintStyle: const TextStyle(
+          color: Color(0xFF7A7096),
+          fontWeight: FontWeight.w400,
+        ),
+        prefixIconColor: AppColors.primary,
+        suffixIconColor: AppColors.lightTextSecondary,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           borderSide: const BorderSide(color: AppColors.lightBorder),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           borderSide: const BorderSide(color: AppColors.lightBorder),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           borderSide: const BorderSide(color: AppColors.error),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           borderSide: const BorderSide(color: AppColors.error, width: 1.6),
         ),
       ),
@@ -110,11 +116,11 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(52),
+          minimumSize: const Size.fromHeight(56),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
           ),
-          textStyle: GoogleFonts.cairo(
+          textStyle: GoogleFonts.alexandria(
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
@@ -124,12 +130,12 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.lightTextPrimary,
-          minimumSize: const Size.fromHeight(52),
+          minimumSize: const Size.fromHeight(56),
           side: const BorderSide(color: AppColors.lightBorder),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
           ),
-          textStyle: GoogleFonts.cairo(
+          textStyle: GoogleFonts.alexandria(
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
@@ -138,11 +144,26 @@ class AppTheme {
       cardTheme: CardThemeData(
         color: AppColors.lightSurface,
         surfaceTintColor: Colors.transparent,
-        elevation: 0,
+        elevation: 3,
+        shadowColor: AppColors.primary.withValues(alpha: 0.16),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.lightBorder),
+          borderRadius: BorderRadius.circular(22),
         ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.lilac,
+        selectedColor: AppColors.primary,
+        checkmarkColor: Colors.white,
+        labelStyle: GoogleFonts.alexandria(
+          color: AppColors.ink,
+          fontWeight: FontWeight.w600,
+        ),
+        secondaryLabelStyle: GoogleFonts.alexandria(
+          color: Colors.white,
+          fontWeight: FontWeight.w700,
+        ),
+        side: BorderSide.none,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.lightSurface,
@@ -157,7 +178,7 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.lightTextPrimary,
-        contentTextStyle: GoogleFonts.cairo(color: Colors.white),
+        contentTextStyle: GoogleFonts.alexandria(color: Colors.white),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
@@ -167,15 +188,16 @@ class AppTheme {
   static final ThemeData darkTheme = _buildDarkTheme();
 
   static ThemeData _buildDarkTheme() {
-    final cairoFontFamily = GoogleFonts.cairo().fontFamily;
+    final brandFontFamily = GoogleFonts.alexandria().fontFamily;
     final base = ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      fontFamily: cairoFontFamily,
+      fontFamily: brandFontFamily,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primaryDark,
         brightness: Brightness.dark,
-        primary: AppColors.primaryDark,
+        primary: AppThemeColors.dark.primary,
+        onPrimary: AppThemeColors.dark.onPrimary,
         secondary: AppColors.secondary,
         surface: AppColors.darkSurface,
         onSurface: AppColors.darkTextPrimary,
@@ -188,7 +210,7 @@ class AppTheme {
     return base.copyWith(
       extensions: const [AppThemeColors.dark],
       textTheme: base.textTheme.apply(
-        fontFamily: cairoFontFamily,
+        fontFamily: brandFontFamily,
         bodyColor: AppColors.darkTextPrimary,
         displayColor: AppColors.darkTextPrimary,
       ),
@@ -204,7 +226,7 @@ class AppTheme {
         ),
         elevation: 0,
         centerTitle: true,
-        titleTextStyle: GoogleFonts.cairo(
+        titleTextStyle: GoogleFonts.alexandria(
           fontSize: 18,
           fontWeight: FontWeight.w700,
           color: AppColors.darkTextPrimary,
@@ -223,7 +245,7 @@ class AppTheme {
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
-          return GoogleFonts.cairo(
+          return GoogleFonts.alexandria(
             fontSize: 11,
             fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
             color:
@@ -236,7 +258,7 @@ class AppTheme {
         thickness: 1,
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: AppColors.primaryDark,
+        color: AppThemeColors.dark.primary,
         linearTrackColor: AppColors.primaryDark.withValues(alpha: 0.18),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -246,24 +268,26 @@ class AppTheme {
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           borderSide: const BorderSide(color: AppColors.darkBorder),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           borderSide: const BorderSide(color: AppColors.darkBorder),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide:
-              const BorderSide(color: AppColors.primaryDark, width: 1.6),
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide(
+            color: AppThemeColors.dark.primary,
+            width: 1.6,
+          ),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           borderSide: const BorderSide(color: AppColors.error),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           borderSide: const BorderSide(color: AppColors.error, width: 1.6),
         ),
       ),
@@ -271,11 +295,11 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryDark,
           foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(52),
+          minimumSize: const Size.fromHeight(56),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
           ),
-          textStyle: GoogleFonts.cairo(
+          textStyle: GoogleFonts.alexandria(
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
@@ -285,12 +309,12 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.darkTextPrimary,
-          minimumSize: const Size.fromHeight(52),
+          minimumSize: const Size.fromHeight(56),
           side: const BorderSide(color: AppColors.darkBorder),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
           ),
-          textStyle: GoogleFonts.cairo(
+          textStyle: GoogleFonts.alexandria(
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
@@ -301,23 +325,23 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.darkBorder),
+          borderRadius: BorderRadius.circular(22),
         ),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.darkSurfaceVariant,
         selectedColor: AppColors.primaryDark,
-        labelStyle: GoogleFonts.cairo(
+        checkmarkColor: Colors.white,
+        labelStyle: GoogleFonts.alexandria(
           color: AppColors.darkTextPrimary,
           fontWeight: FontWeight.w600,
         ),
-        secondaryLabelStyle: GoogleFonts.cairo(
+        secondaryLabelStyle: GoogleFonts.alexandria(
           color: Colors.white,
           fontWeight: FontWeight.w700,
         ),
-        side: const BorderSide(color: AppColors.darkBorder),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        side: BorderSide.none,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.darkSurface,
@@ -333,7 +357,8 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.darkSurfaceVariant,
-        contentTextStyle: GoogleFonts.cairo(color: AppColors.darkTextPrimary),
+        contentTextStyle:
+            GoogleFonts.alexandria(color: AppColors.darkTextPrimary),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),

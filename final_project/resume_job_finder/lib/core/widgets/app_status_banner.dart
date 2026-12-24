@@ -17,13 +17,14 @@ class AppStatusBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppThemeColors.of(context);
     final (Color color, IconData icon) = switch (type) {
-      BannerType.error => (AppColors.error, Icons.error_outline_rounded),
+      BannerType.error => (colors.danger, Icons.error_outline_rounded),
       BannerType.success => (
-          AppColors.success,
+          colors.success,
           Icons.check_circle_outline_rounded
         ),
-      BannerType.info => (AppColors.primary, Icons.info_outline_rounded),
+      BannerType.info => (colors.primary, Icons.info_outline_rounded),
     };
 
     return Container(

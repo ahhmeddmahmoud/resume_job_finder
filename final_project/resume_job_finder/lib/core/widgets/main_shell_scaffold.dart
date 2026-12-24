@@ -1,15 +1,12 @@
-import 'package:crystal_navigation_bar/crystal_navigation_bar.dart';
-// Required so CrystalNavigationBar's BottomAppBar finds Flutter Material's Scaffold.
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
+import 'brand_widgets.dart';
 
-/// Main 5-tab bottom-navigation shell using [CrystalNavigationBar] inside a
-/// standard Flutter Material [Scaffold] so `BottomAppBar` resolves
-/// `Scaffold.geometryOf` cleanly.
+/// Main 5-tab shell with the JobMatch bottom navigation bar.
 class MainShellScaffold extends StatelessWidget {
   const MainShellScaffold({
     super.key,
@@ -21,8 +18,35 @@ class MainShellScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isDark = AppColors.isDark(context);
     final selectedIndex = navigationShell.currentIndex;
+
+    final items = [
+      (
+        icon: Icons.home_outlined,
+        activeIcon: Icons.home_rounded,
+        label: l10n.tabHome,
+      ),
+      (
+        icon: Icons.work_outline_rounded,
+        activeIcon: Icons.work_rounded,
+        label: l10n.tabJobs,
+      ),
+      (
+        icon: Icons.bookmark_border_rounded,
+        activeIcon: Icons.bookmark_rounded,
+        label: l10n.tabSaved,
+      ),
+      (
+        icon: Icons.assignment_outlined,
+        activeIcon: Icons.assignment_rounded,
+        label: l10n.tabApplications,
+      ),
+      (
+        icon: Icons.person_outline_rounded,
+        activeIcon: Icons.person_rounded,
+        label: l10n.tabProfile,
+      ),
+    ];
 
     return PopScope(
       canPop: selectedIndex == 0,
@@ -33,89 +57,123 @@ class MainShellScaffold extends StatelessWidget {
       },
       child: Scaffold(
         extendBody: true,
-        backgroundColor:
-            isDark ? AppColors.darkBackground : AppColors.lightBackground,
         body: navigationShell,
-        bottomNavigationBar: Builder(
-          builder: (scaffoldContext) {
-            return SafeArea(
-              top: false,
-              child: CrystalNavigationBar(
-                currentIndex: selectedIndex,
-                height: 72,
-                borderRadius: 24,
-                marginR: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
+        bottomNavigationBar: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: brandOverlayStyle(
+            context,
+            navigationBarColor: AppThemeColors.of(context).surface,
+          ),
+          child: _BrandNavBar(
+          children: [
+            for (var i = 0; i < items.length; i++)
+              Expanded(
+                child: _NavItem(
+                  icon:
+                      i == selectedIndex ? items[i].activeIcon : items[i].icon,
+                  label: items[i].label,
+                  isSelected: i == selectedIndex,
+                  onTap: () => navigationShell.goBranch(
+                    i,
+                    initialLocation: i == selectedIndex,
+                  ),
                 ),
-                paddingR: const EdgeInsets.symmetric(
-                  horizontal: 6,
-                  vertical: 6,
-                ),
-                itemPadding: const EdgeInsets.symmetric(
-                  vertical: 4,
-                  horizontal: 4,
-                ),
-                showLabels: true,
-                enableFloatingNavBar: true,
-                selectedItemColor:
-                    isDark ? AppColors.primaryDark : AppColors.primary,
-                unselectedItemColor: isDark
-                    ? AppColors.darkTextSecondary
-                    : AppColors.lightTextSecondary,
-                indicatorColor:
-                    isDark ? AppColors.primaryDark : AppColors.primary,
-                backgroundColor: isDark
-                    ? AppColors.darkSurface.withValues(alpha: 0.88)
-                    : AppColors.lightSurface.withValues(alpha: 0.92),
-                outlineBorderColor:
-                    isDark ? AppColors.darkBorder : AppColors.lightBorder,
-                borderWidth: 1,
-                boxShadow: isDark
-                    ? const []
-                    : [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                onTap: (index) {
-                  navigationShell.goBranch(
-                    index,
-                    initialLocation: index == selectedIndex,
-                  );
-                },
-                items: [
-                  CrystalNavigationBarItem(
-                    icon: Icons.home_rounded,
-                    unselectedIcon: Icons.home_outlined,
-                    label: l10n.tabHome,
-                  ),
-                  CrystalNavigationBarItem(
-                    icon: Icons.work_rounded,
-                    unselectedIcon: Icons.work_outline_rounded,
-                    label: l10n.tabJobs,
-                  ),
-                  CrystalNavigationBarItem(
-                    icon: Icons.bookmark_rounded,
-                    unselectedIcon: Icons.bookmark_border_rounded,
-                    label: l10n.tabSaved,
-                  ),
-                  CrystalNavigationBarItem(
-                    icon: Icons.assignment_rounded,
-                    unselectedIcon: Icons.assignment_outlined,
-                    label: l10n.tabApplications,
-                  ),
-                  CrystalNavigationBarItem(
-                    icon: Icons.person_rounded,
-                    unselectedIcon: Icons.person_outline_rounded,
-                    label: l10n.tabProfile,
-                  ),
-                ],
               ),
-            );
-          },
+          ],
+        ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BrandNavBar extends StatelessWidget {
+  const _BrandNavBar({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppThemeColors.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.ink.withValues(alpha: 0.10),
+            blurRadius: 24,
+            offset: const Offset(0, -6),
+          ),
+        ],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            child: Row(children: children),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppThemeColors.of(context);
+    final color = isSelected ? colors.primary : colors.textSecondary;
+
+    return Semantics(
+      selected: isSelected,
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                width: 52,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? colors.surfaceElevated
+                      : colors.surfaceElevated.withValues(alpha: 0),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(icon, size: 23, color: color),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 11,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

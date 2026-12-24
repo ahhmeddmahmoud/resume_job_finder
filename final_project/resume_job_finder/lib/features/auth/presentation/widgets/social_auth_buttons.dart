@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/brand_widgets.dart';
 
-/// UI-ready Google button for future Firebase integration.
+/// Google sign-in button below an "or" divider.
 class SocialAuthButtons extends StatelessWidget {
   const SocialAuthButtons({
     super.key,
@@ -36,7 +38,20 @@ class SocialAuthButtons extends StatelessWidget {
         const SizedBox(height: 16),
         OutlinedButton.icon(
           onPressed: enabled ? onGooglePressed : null,
-          icon: const Icon(Icons.g_mobiledata_rounded, size: 28),
+          style: OutlinedButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: AppColors.ink,
+          ),
+          icon: Opacity(
+            opacity: enabled ? 1 : 0.5,
+            child: Image.asset(
+              BrandImages.googleLogo,
+              width: 22,
+              height: 22,
+              filterQuality: FilterQuality.medium,
+              excludeFromSemantics: true,
+            ),
+          ),
           label: Text(strings.continueWithGoogle),
         ),
       ],

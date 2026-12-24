@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/skill_chip_badge.dart';
+import '../../../../core/widgets/brand_widgets.dart';
+import '../../../../core/widgets/gradient_primary_button.dart';
 import '../../../auth/cubit/auth_cubit.dart';
 import '../../../auth/cubit/auth_state.dart';
+import '../../../jobs/presentation/widgets/job_cards.dart';
 import '../../../profile_photo/cubit/profile_photo_cubit.dart';
 import '../../../profile_photo/presentation/widgets/user_avatar.dart';
 import '../../../resume_matching/cubit/resume_matching_cubit.dart';
@@ -37,290 +39,345 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final strings = AppStrings.of(context);
 
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: BlocBuilder<AuthCubit, AuthState>(
-          builder: (context, authState) {
-            final userName = authState.user?.name.isNotEmpty == true
-                ? authState.user!.name
-                : strings.tr('مستخدم DEPI', 'DEPI User');
+      body: BlocBuilder<AuthCubit, AuthState>(
+        builder: (context, authState) {
+          final userName = authState.user?.name.isNotEmpty == true
+              ? authState.user!.name
+              : strings.tr('مستخدم DEPI', 'DEPI User');
 
-            return BlocBuilder<ResumeMatchingCubit, ResumeMatchingState>(
-              builder: (context, cvState) {
-                final analysis = cvState.analysis;
-                final matchPct = analysis?.matchPercentage ?? 0;
-                final jobsCount = analysis?.recommendedJobs.length ?? 0;
-                final skillsCount = analysis?.matchedSkills.length ?? 0;
+          return BlocBuilder<ResumeMatchingCubit, ResumeMatchingState>(
+            builder: (context, cvState) {
+              final analysis = cvState.analysis;
+              final jobs = analysis?.recommendedJobs ?? const <JobMatchModel>[];
+              final missingCount = analysis?.missingSkills.length ?? 0;
 
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  strings.tr('أهلاً بك،', 'Welcome back,'),
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurface
-                                        .withValues(alpha: 0.65),
-                                  ),
-                                ),
-                                Text(
-                                  userName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ],
+              return BrandScrollPage(
+                children: [
+                  _HomeHero(userName: userName, analysis: analysis),
+                  const SizedBox(height: 14),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: SectionTitle(
+                            strings.tr(
+                              'وظائف مختارة لك',
+                              'Recommended Jobs for You',
                             ),
                           ),
-                          BlocBuilder<ProfilePhotoCubit, ProfilePhotoState>(
-                            builder: (context, photoState) {
-                              return UserAvatar(
-                                photoPath: photoState.photoPath,
-                                displayName: userName,
-                                size: 44,
-                                cacheVersion: photoState.version,
-                                onTap: () => context.go(AppRoutes.profile),
-                              );
-                            },
+                        ),
+                        TextButton(
+                          onPressed: () => context.go(AppRoutes.jobs),
+                          child: Text(
+                            strings.tr('عرض الكل', 'View All'),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      _HeroUploadCard(
-                        onTap: () => context.push(AppRoutes.uploadCv),
-                      ),
-                      const SizedBox(height: 16),
-                      _CurrentCvStatusCard(
-                        analysis: analysis,
-                        onManageTap: () => context.push(AppRoutes.cvManagement),
-                        onUploadTap: () => context.push(AppRoutes.uploadCv),
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _StatCard(
-                              value: analysis != null ? '$matchPct%' : '--',
-                              label: strings.tr('آخر توافق', 'Last Match'),
-                              color: AppColors.matchColor(matchPct),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _StatCard(
-                              value: '$jobsCount',
-                              label: strings.tr('وظائف مناسبة', 'Matched Jobs'),
-                              color: AppColors.primary,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _StatCard(
-                              value: '$skillsCount',
-                              label: strings.tr('مهارة مستخرجة', 'Skills'),
-                              color: AppColors.success,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 22),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              strings.tr(
-                                'وظائف مختارة لك',
-                                'Recommended Jobs for You',
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () => context.go(AppRoutes.jobs),
-                            child: Text(
-                              strings.tr('عرض الكل', 'View All'),
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.w700),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      if (analysis == null || analysis.recommendedJobs.isEmpty)
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(18),
-                            child: Column(
-                              children: [
-                                Icon(
-                                  Icons.work_outline_rounded,
-                                  size: 36,
-                                  color:
-                                      AppColors.primary.withValues(alpha: 0.6),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  strings.tr(
-                                    'ارفع سيرتك الذاتية (PDF) لعرض الوظائف المرشحة ونسبة التوافق.',
-                                    'Upload your PDF resume to see matched jobs and match scores.',
-                                  ),
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: theme.colorScheme.onSurface
-                                        .withValues(alpha: 0.7),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      else
-                        ...analysis.recommendedJobs.take(3).map(
-                              (job) => _HomeJobPreviewCard(
-                                job: job,
-                                onTap: () => context.push(
-                                  AppRoutes.jobDetails,
-                                  extra: job,
-                                ),
-                              ),
-                            ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
-                );
-              },
-            );
-          },
-        ),
+                  const SizedBox(height: 6),
+                  if (jobs.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: _NoJobsCard(hasAnalysis: analysis != null),
+                    )
+                  else
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final (index, job) in jobs.take(5).indexed) ...[
+                            if (index > 0) const SizedBox(width: 14),
+                            JobPosterCard(
+                              job: job,
+                              onTap: () => context.push(
+                                AppRoutes.jobDetails,
+                                extra: job,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 120),
+                    child: Column(
+                      children: [
+                        if (missingCount > 0) ...[
+                          _NextStepCard(
+                            missingCount: missingCount,
+                            matchPercentage: analysis?.matchPercentage ?? 0,
+                            onTap: () =>
+                                context.push(AppRoutes.cvAnalysisResults),
+                          ),
+                          const SizedBox(height: 14),
+                        ],
+                        _CurrentCvStatusCard(
+                          analysis: analysis,
+                          onManageTap: () =>
+                              context.push(AppRoutes.cvManagement),
+                          onUploadTap: () => context.push(AppRoutes.uploadCv),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
+          );
+        },
       ),
     );
   }
 }
 
-class _HeroUploadCard extends StatelessWidget {
-  const _HeroUploadCard({required this.onTap});
+class _HomeHero extends StatelessWidget {
+  const _HomeHero({required this.userName, required this.analysis});
 
+  final String userName;
+  final ResumeAnalysisModel? analysis;
+
+  String _headline(AppStrings strings, int percentage) {
+    if (percentage >= 80) return strings.tr('إنت جاهز!', 'You are ready!');
+    if (percentage >= 50) return strings.tr('قربت توصل!', 'Almost there!');
+    return strings.tr('يلا نكبّر فرصتك!', 'Let us grow your chances!');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    final data = analysis;
+    final firstName = userName.trim().split(RegExp(r'\s+')).first;
+
+    return BrandHeader(
+      image: BrandImages.personReady,
+      imageHeight: 232,
+      imageEnd: -36,
+      minHeight: 316,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const BrandLogo(),
+              BlocBuilder<ProfilePhotoCubit, ProfilePhotoState>(
+                builder: (context, photoState) {
+                  return UserAvatar(
+                    photoPath: photoState.photoPath,
+                    displayName: userName,
+                    size: 44,
+                    cacheVersion: photoState.version,
+                    onTap: () => context.go(AppRoutes.profile),
+                  );
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 158),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  strings.tr('أهلاً $firstName،', 'Hi $firstName,'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  data == null
+                      ? strings.tr(
+                          'خطوتك الجاية من هنا',
+                          'Your next step starts here',
+                        )
+                      : _headline(strings, data.matchPercentage),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 23,
+                    fontWeight: FontWeight.w800,
+                    height: 1.45,
+                  ),
+                ),
+                if (data != null) ...[
+                  const SizedBox(height: 4),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Row(
+                      children: [
+                        Text(
+                          '${data.matchPercentage}%',
+                          textDirection: TextDirection.ltr,
+                          style: const TextStyle(
+                            color: AppColors.accent,
+                            fontSize: 42,
+                            fontWeight: FontWeight.w800,
+                            height: 1.25,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        MatchBars(
+                          percentage: data.matchPercentage,
+                          height: 34,
+                          activeColor: AppColors.accent,
+                          inactiveColor: AppColors.primaryDark,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 4),
+                Text(
+                  data == null
+                      ? strings.tr(
+                          'ارفع سيرتك ونوصلك للوظيفة اللي تليق بيك.',
+                          'Upload your CV and we will find the job that fits you.',
+                        )
+                      : strings.tr(
+                          'مهاراتك: ${data.matchedSkills.length} • وظائفك: ${data.recommendedJobs.length}',
+                          'Skills: ${data.matchedSkills.length} • Jobs: ${data.recommendedJobs.length}',
+                        ),
+                  style: const TextStyle(
+                    color: AppColors.onBrandMuted,
+                    fontSize: 13,
+                    height: 1.6,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                GradientPrimaryButton(
+                  label: data == null
+                      ? strings.tr('ارفع سيرتك', 'Upload CV')
+                      : strings.tr('شوف وظائفك', 'See your jobs'),
+                  isAccent: true,
+                  onPressed: () => data == null
+                      ? context.push(AppRoutes.uploadCv)
+                      : context.go(AppRoutes.jobs),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NoJobsCard extends StatelessWidget {
+  const _NoJobsCard({required this.hasAnalysis});
+
+  final bool hasAnalysis;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final strings = AppStrings.of(context);
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 14),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Image.asset(
+            BrandImages.jobTeam,
+            height: 130,
+            fit: BoxFit.cover,
+            excludeFromSemantics: true,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              hasAnalysis
+                  ? strings.tr(
+                      'مفيش وظائف مناسبة دلوقتي. حدّث سيرتك أو تفضيلاتك وجرّب تاني.',
+                      'No matching jobs right now. Update your CV or preferences and try again.',
+                    )
+                  : strings.tr(
+                      'ارفع سيرتك الذاتية (PDF) لعرض الوظائف المرشحة ونسبة التوافق.',
+                      'Upload your PDF resume to see matched jobs and match scores.',
+                    ),
+              style: theme.textTheme.bodyMedium?.copyWith(height: 1.6),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NextStepCard extends StatelessWidget {
+  const _NextStepCard({
+    required this.missingCount,
+    required this.matchPercentage,
+    required this.onTap,
+  });
+
+  final int missingCount;
+  final int matchPercentage;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
-
-    return Container(
-      decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: AppColors.isDark(context)
-            ? null
-            : [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.25),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  strings.tr(
-                    'تحليل ذكي لسيرتك الذاتية',
-                    'Smart Resume Analysis',
-                  ),
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.88),
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  strings.tr(
-                    'دع فرصتك المناسبة تجدك',
-                    'Let the Right Opportunity Find You',
-                  ),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  strings.tr(
-                    'ارفع ملف PDF لنستخرج مهاراتك ونحسب توافقك مع الوظائف.',
-                    'Upload a PDF resume to extract your skills and compute job matches.',
-                  ),
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.88),
-                    fontSize: 13,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.upload_file_rounded,
-                        size: 18,
-                        color: AppColors.primary,
+    return Material(
+      color: AppColors.accent,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              MatchBars(
+                percentage: matchPercentage,
+                height: 30,
+                activeColor: AppColors.ink,
+                inactiveColor: const Color(0xFFFFF0C7),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      strings.tr(
+                        'مهارات تزوّد فرصتك: $missingCount',
+                        'Skills to boost your chances: $missingCount',
                       ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          strings.tr(
-                            'رفع وتحليل السيرة الذاتية',
-                            'Upload & Analyze CV',
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13,
-                          ),
-                        ),
+                      style: const TextStyle(
+                        color: AppColors.ink,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      strings.tr(
+                        'اعرفهم وارفع نسبتك',
+                        'See them and raise your score',
+                      ),
+                      style:
+                          const TextStyle(color: AppColors.ink, fontSize: 12),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.ink),
+            ],
           ),
         ),
       ),
@@ -346,8 +403,9 @@ class _CurrentCvStatusCard extends StatelessWidget {
     final hasCv = analysis != null;
 
     return Card(
+      margin: EdgeInsets.zero,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(22),
         onTap: hasCv ? onManageTap : onUploadTap,
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -364,7 +422,9 @@ class _CurrentCvStatusCard extends StatelessWidget {
                 ),
                 child: Icon(
                   hasCv ? Icons.description_rounded : Icons.note_add_outlined,
-                  color: hasCv ? AppColors.success : AppColors.primary,
+                  color: hasCv
+                      ? AppThemeColors.of(context).success
+                      : AppColors.brandInk(context),
                 ),
               ),
               const SizedBox(width: 12),
@@ -407,183 +467,6 @@ class _CurrentCvStatusCard extends StatelessWidget {
               Icon(
                 Icons.chevron_right_rounded,
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  const _StatCard({
-    required this.value,
-    required this.label,
-    required this.color,
-  });
-
-  final String value;
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-        child: Column(
-          children: [
-            Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w900,
-                color: color,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.68),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _HomeJobPreviewCard extends StatelessWidget {
-  const _HomeJobPreviewCard({
-    required this.job,
-    required this.onTap,
-  });
-
-  final JobMatchModel job;
-  final VoidCallback onTap;
-
-  String _localizeWorkType(AppStrings strings, String raw) {
-    return switch (raw.trim().toLowerCase()) {
-      'remote' => strings.tr('عن بُعد', 'Remote'),
-      'full-time' => strings.tr('دوام كامل', 'Full-time'),
-      'part-time' => strings.tr('دوام جزئي', 'Part-time'),
-      'hybrid' => strings.tr('هجين', 'Hybrid'),
-      'freelance' => strings.tr('عمل حر', 'Freelance'),
-      _ => raw,
-    };
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final strings = AppStrings.of(context);
-    final initial = job.title.isNotEmpty ? job.title[0].toUpperCase() : 'J';
-    final color = AppColors.matchColor(job.matchPercentage);
-
-    final loc = _localizeWorkType(strings, job.location);
-    final wt = _localizeWorkType(strings, job.workType);
-    final metaParts = <String>[
-      if (loc.isNotEmpty) loc,
-      if (wt.isNotEmpty && wt.toLowerCase() != loc.toLowerCase()) wt,
-    ];
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: AppColors.softBlue(context),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Center(
-                      child: Text(
-                        initial,
-                        style: const TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 18,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          job.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        if (metaParts.isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            metaParts.join(' • '),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurface
-                                  .withValues(alpha: 0.65),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  if (wt.isNotEmpty) SkillChipBadge(label: wt),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      strings.tr(
-                        'توافق ${job.matchPercentage}%',
-                        '${job.matchPercentage}% Match',
-                      ),
-                      style: TextStyle(
-                        color: color,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                ],
               ),
             ],
           ),

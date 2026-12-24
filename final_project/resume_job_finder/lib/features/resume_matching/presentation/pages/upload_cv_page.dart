@@ -7,6 +7,7 @@ import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_header_bar.dart';
 import '../../../../core/widgets/app_status_banner.dart';
+import '../../../../core/widgets/brand_widgets.dart';
 import '../../../../core/widgets/gradient_primary_button.dart';
 import '../../cubit/resume_matching_cubit.dart';
 import '../../cubit/resume_matching_state.dart';
@@ -34,7 +35,6 @@ class _UploadCvPageState extends State<UploadCvPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final strings = AppStrings.of(context);
 
     return Scaffold(
@@ -54,18 +54,6 @@ class _UploadCvPageState extends State<UploadCvPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          strings.tr(
-                            'ملفات PDF حتى 10 ميجابايت',
-                            'PDF files up to 10 MB',
-                          ),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurface
-                                .withValues(alpha: 0.65),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
                         if (state.status == ResumeMatchingStatus.error &&
                             state.errorMessage != null) ...[
                           AppStatusBanner(
@@ -74,113 +62,48 @@ class _UploadCvPageState extends State<UploadCvPage> {
                           ),
                           const SizedBox(height: 16),
                         ],
-                        InkWell(
-                          borderRadius: BorderRadius.circular(20),
+                        _PickFileCard(
+                          fileName: _selectedFileName,
                           onTap: state.isLoading ? null : _pickPdf,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 38,
+                        ),
+                        const SizedBox(height: 26),
+                        SectionTitle(
+                          strings.tr('3 خطوات وتوصل', 'Three Steps to Go'),
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            _StepColumn(
+                              number: '1',
+                              text: strings.tr('نقرا سيرتك', 'Read your CV'),
+                              height: 48,
+                              color: AppColors.softNeutral(context),
+                              textColor: AppColors.brandInk(context),
                             ),
-                            decoration: BoxDecoration(
-                              color: theme.cardTheme.color,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color:
-                                    AppColors.primary.withValues(alpha: 0.45),
-                                width: 1.5,
+                            const SizedBox(width: 12),
+                            _StepColumn(
+                              number: '2',
+                              text: strings.tr(
+                                'نطلّع نقط قوتك',
+                                'Find your strengths',
                               ),
+                              height: 74,
+                              color: AppColors.primaryDark,
+                              textColor: Colors.white,
                             ),
-                            child: Column(
-                              children: [
-                                Container(
-                                  width: 68,
-                                  height: 68,
-                                  decoration: BoxDecoration(
-                                    color: hasChosenFile
-                                        ? AppColors.softGreen(context)
-                                        : AppColors.softBlue(context),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    hasChosenFile
-                                        ? Icons.picture_as_pdf_rounded
-                                        : Icons.cloud_upload_outlined,
-                                    size: 34,
-                                    color: hasChosenFile
-                                        ? AppColors.success
-                                        : AppColors.primary,
-                                  ),
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  hasChosenFile
-                                      ? _selectedFileName!
-                                      : strings.tr(
-                                          'اختر ملف سيرتك الذاتية',
-                                          'Choose Your Resume File',
-                                        ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  hasChosenFile
-                                      ? strings.tr(
-                                          'تم اختيار الملف بنجاح — اضغط للاستبدال أو ابدأ التحليل',
-                                          'File selected — tap to replace or continue below',
-                                        )
-                                      : strings.tr(
-                                          'اضغط هنا لاختيار ملف PDF من جهازك',
-                                          'Tap here to select a PDF file from your device',
-                                        ),
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurface
-                                        .withValues(alpha: 0.65),
-                                  ),
-                                ),
-                              ],
+                            const SizedBox(width: 12),
+                            _StepColumn(
+                              number: '3',
+                              text: strings.tr(
+                                'نلاقي وظيفتك',
+                                'Match your job',
+                              ),
+                              height: 100,
+                              color: AppColors.accent,
+                              textColor: AppColors.ink,
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        Text(
-                          strings.tr(
-                            'ماذا سيحدث بعد الرفع؟',
-                            'What Happens After Upload?',
-                          ),
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        _StepRow(
-                          number: '1',
-                          text: strings.tr(
-                            'استخراج المهارات والخبرات من ملف الـ PDF محليًا',
-                            'Extract skills and experience locally from the PDF',
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        _StepRow(
-                          number: '2',
-                          text: strings.tr(
-                            'إنشاء تقرير ذكي للسيرة ونقاط القوة والفجوات',
-                            'Generate a smart resume report with strengths & gaps',
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        _StepRow(
-                          number: '3',
-                          text: strings.tr(
-                            'البحث عن الوظائف المناسبة وحساب نسبة التوافق',
-                            'Match relevant jobs and calculate match percentages',
-                          ),
+                          ],
                         ),
                       ],
                     ),
@@ -190,16 +113,11 @@ class _UploadCvPageState extends State<UploadCvPage> {
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                   child: GradientPrimaryButton(
                     label: hasChosenFile
-                        ? strings.tr(
-                            'متابعة التحليل: $_selectedFileName',
-                            'Continue: $_selectedFileName',
-                          )
+                        ? strings.tr('حلّل سيرتي', 'Analyze My CV')
                         : strings.tr(
                             'اختر ملف PDF أولاً',
                             'Select a PDF File First',
                           ),
-                    trailingIcon:
-                        hasChosenFile ? Icons.arrow_forward_rounded : null,
                     isLoading: state.isLoading,
                     onPressed: hasChosenFile
                         ? () => context.push(AppRoutes.cvAnalysisLoading)
@@ -215,39 +133,161 @@ class _UploadCvPageState extends State<UploadCvPage> {
   }
 }
 
-class _StepRow extends StatelessWidget {
-  const _StepRow({required this.number, required this.text});
+class _PickFileCard extends StatelessWidget {
+  const _PickFileCard({required this.fileName, required this.onTap});
 
-  final String number;
-  final String text;
+  final String? fileName;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Row(
-      children: [
-        CircleAvatar(
-          radius: 15,
-          backgroundColor: AppColors.softBlue(context),
-          child: Text(
-            number,
-            style: const TextStyle(
-              color: AppColors.primary,
-              fontWeight: FontWeight.w800,
-              fontSize: 13,
-            ),
+    final strings = AppStrings.of(context);
+    final colors = AppThemeColors.of(context);
+    final hasFile = fileName != null;
+
+    return Material(
+      color: AppColors.primary,
+      borderRadius: BorderRadius.circular(32),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+          child: Column(
+            children: [
+              PersonInCircle(
+                image: hasFile
+                    ? BrandImages.personHappy
+                    : BrandImages.personExcited,
+                size: 168,
+              ),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 54,
+                      height: 54,
+                      decoration: BoxDecoration(
+                        color: hasFile
+                            ? AppColors.softGreen(context)
+                            : colors.surfaceElevated,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Icon(
+                        hasFile
+                            ? Icons.picture_as_pdf_rounded
+                            : Icons.file_upload_outlined,
+                        size: 28,
+                        color: hasFile ? colors.success : colors.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            fileName ??
+                                strings.tr(
+                                  'اختر ملف سيرتك',
+                                  'Choose your CV file',
+                                ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            hasFile
+                                ? strings.tr(
+                                    'تم اختيار الملف. اضغط لو عايز تغيّره.',
+                                    'File selected. Tap to replace it.',
+                                  )
+                                : strings.tr(
+                                    'PDF لحد 10 ميجابايت',
+                                    'PDF up to 10 MB',
+                                  ),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            text,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
+      ),
+    );
+  }
+}
+
+class _StepColumn extends StatelessWidget {
+  const _StepColumn({
+    required this.number,
+    required this.text,
+    required this.height,
+    required this.color,
+    required this.textColor,
+  });
+
+  final String number;
+  final String text;
+  final double height;
+  final Color color;
+  final Color textColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            height: height,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Text(
+              number,
+              style: TextStyle(
+                color: textColor,
+                fontSize: 23,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
-        ),
-      ],
+          const SizedBox(height: 8),
+          SizedBox(
+            height: MediaQuery.textScalerOf(context).scale(13) * 1.5 * 2,
+            child: Text(
+              text,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

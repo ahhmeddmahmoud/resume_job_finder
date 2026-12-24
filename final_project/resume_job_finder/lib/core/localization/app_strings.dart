@@ -15,7 +15,7 @@ class AppStrings {
   String tr(String ar, String en) => isArabic ? ar : en;
 
   // App
-  String get appName => tr('مطابق السيرة والوظائف', 'Resume & Job Finder');
+  String get appName => tr('JobMatch', 'JobMatch');
   String get appTagline => tr(
         'حلّل سيرتك الذاتية واعثر على الوظيفة الأنسب لمهاراتك',
         'Analyze your CV and discover jobs tailored to your skills',
@@ -32,8 +32,8 @@ class AppStrings {
 
   // Onboarding
   String get onboardingTitle1 => tr(
-        'سيرتك الذاتية هي بداية فرصتك',
-        'Your CV Is the Start of Your Opportunity',
+        'شغل أحلامك أقرب بخطوة',
+        'Your Dream Job Is One Step Closer',
       );
   String get onboardingDesc1 => tr(
         'ارفع سيرتك الذاتية بسهولة ودع النظام يحلل خبراتك ومشروعاتك بدقة.',
@@ -57,7 +57,8 @@ class AppStrings {
       );
 
   // Auth - Login
-  String get loginTitle => tr('تسجيل الدخول', 'Welcome Back');
+  String get loginTitle =>
+      tr('وحشتنا!\nكمّل خطوتك', 'Welcome back!\nTake the next step');
   String get loginSubtitle => tr(
         'سجّل دخولك للمتابعة إلى فرصك الوظيفية',
         'Sign in to continue to your career opportunities',
@@ -65,12 +66,12 @@ class AppStrings {
   String get emailLabel => tr('البريد الإلكتروني', 'Email Address');
   String get emailHint => tr('example@domain.com', 'example@domain.com');
   String get passwordLabel => tr('كلمة المرور', 'Password');
-  String get passwordHint => tr('••••••••', '••••••••');
+  String get passwordHint => tr('اكتب كلمة المرور', 'Enter your password');
   String get forgotPassword => tr('نسيت كلمة المرور؟', 'Forgot Password?');
   String get loginButton => tr('تسجيل الدخول', 'Sign In');
-  String get orContinueWith => tr('أو المتابعة عبر', 'Or continue with');
+  String get orContinueWith => tr('أو', 'or');
   String get continueWithGoogle =>
-      tr('المتابعة عبر Google', 'Continue with Google');
+      tr('الدخول بحساب Google', 'Sign in with Google');
   String get noAccount => tr('ليس لديك حساب؟', "Don't have an account?");
   String get createAccount => tr('إنشاء حساب', 'Create Account');
   String get socialComingSoon => tr(
@@ -137,7 +138,22 @@ class AppStrings {
   String get experienceYearsLabel => tr('سنوات الخبرة', 'Years of Experience');
   String get workTypeLabel => tr('نوع العمل', 'Work Type');
   String get preferredCityLabel => tr('المدينة المفضلة', 'Preferred City');
-  String get yearsUnit => tr('سنوات', 'years');
+  String experienceYears(int years) {
+    final arabic = switch (years) {
+      0 => 'أقل من سنة',
+      1 => 'سنة واحدة',
+      2 => 'سنتين',
+      <= 10 => '$years سنوات',
+      _ => '$years سنة',
+    };
+    final english = switch (years) {
+      0 => 'Less than a year',
+      1 => '1 year',
+      _ => '$years years',
+    };
+    return tr(arabic, english);
+  }
+
   String get preferencesValidationError => tr(
         'يرجى استكمال جميع التفضيلات المطلوبة قبل المتابعة.',
         'Please complete all required preferences before continuing.',

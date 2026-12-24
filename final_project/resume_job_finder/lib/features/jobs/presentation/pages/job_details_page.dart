@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,14 +7,14 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_header_bar.dart';
-import '../../../../core/widgets/circular_match_indicator.dart';
+import '../../../../core/widgets/brand_widgets.dart';
 import '../../../../core/widgets/gradient_primary_button.dart';
 import '../../../../core/widgets/skill_chip_badge.dart';
 import '../../../applications/cubit/applications_cubit.dart';
 import '../../../resume_matching/cubit/resume_matching_cubit.dart';
 import '../../../resume_matching/models/resume_analysis_model.dart';
 import '../../cubit/saved_jobs_cubit.dart';
+import '../widgets/job_cards.dart';
 
 /// 14 — Job Details & Match screen.
 class JobDetailsPage extends StatelessWidget {
@@ -26,7 +27,7 @@ class JobDetailsPage extends StatelessWidget {
 
   String _matchTitle(AppStrings strings, int pct) {
     if (pct >= 80) {
-      return strings.tr('توافق ممتاز مع الوظيفة', 'Excellent Job Match');
+      return strings.tr('الوظيفة دي ليك', 'This job is for you');
     }
     if (pct >= 50) {
       return strings.tr('توافق جيد مع الوظيفة', 'Good Job Match');
@@ -142,142 +143,127 @@ class JobDetailsPage extends StatelessWidget {
     final locationLabel = job.isRemote &&
             (job.location.isEmpty || job.location.toLowerCase() == 'remote')
         ? strings.tr('عن بُعد', 'Remote')
-        : job.location;
+        : localizeWorkType(strings, job.location);
+
+    final topInset = MediaQuery.paddingOf(context).top;
 
     return Scaffold(
-      appBar: AppHeaderBar(
-        title: strings.tr('تفاصيل الوظيفة', 'Job Details'),
-        trailingAction: BlocBuilder<SavedJobsCubit, SavedJobsState>(
-          builder: (context, savedState) {
-            final isSaved = savedState.isSaved(job);
-            return IconButton(
-              onPressed: () => context.read<SavedJobsCubit>().toggleSave(job),
-              icon: Icon(
-                isSaved
-                    ? Icons.bookmark_rounded
-                    : Icons.bookmark_border_rounded,
-                color: isSaved ? AppColors.primary : null,
-              ),
-            );
-          },
-        ),
-      ),
-      body: SafeArea(
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: brandOverlayStyle(context),
         child: Column(
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _JobHeaderSection(
-                      job: job,
-                      locationLabel: locationLabel,
-                    ),
-                    if (job.description?.trim().isNotEmpty == true) ...[
-                      const SizedBox(height: 18),
-                      Text(
-                        strings.tr('وصف الوظيفة', 'Job Description'),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Text(job.description!.trim()),
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 18),
-                    _MatchSummaryCard(
-                      job: job,
-                      matchTitle: _matchTitle(strings, job.matchPercentage),
-                    ),
-                    const SizedBox(height: 18),
-                    Text(
-                      strings.tr(
-                        'المهارات الأساسية المطلوبة',
-                        'Required Core Skills',
-                      ),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: cvSkills.isEmpty
-                            ? Text(
-                                strings.tr(
-                                  'ارفع سيرتك الذاتية لعرض المهارات المتطابقة.',
-                                  'Upload your resume to see matched skills.',
-                                ),
-                              )
-                            : Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: cvSkills
-                                    .take(6)
-                                    .map(
-                                      (s) => SkillChipBadge(
-                                        label: s,
-                                        isMatched: true,
-                                      ),
-                                    )
-                                    .toList(),
-                              ),
-                      ),
-                    ),
-                    if (job.missingSkills.isNotEmpty) ...[
-                      const SizedBox(height: 18),
-                      Text(
-                        strings.tr(
-                          'المهارات المفضلة للتطوير',
-                          'Preferred / Missing Skills',
-                        ),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: job.missingSkills
-                                .map(
-                                  (s) => SkillChipBadge(
-                                    label: s,
-                                    isMissing: true,
-                                  ),
-                                )
-                                .toList(),
+                    _JobPhotoHeader(job: job, topInset: topInset),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            job.title,
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              height: 1.4,
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: 4),
+                          Text(
+                            [
+                              job.companyType,
+                              locationLabel,
+                              localizeWorkType(strings, job.workType),
+                            ].where((e) => e.isNotEmpty).join(' • '),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: AppColors.muted(context),
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          _MatchSummaryCard(
+                            job: job,
+                            matchTitle:
+                                _matchTitle(strings, job.matchPercentage),
+                          ),
+                          const SizedBox(height: 20),
+                          SectionTitle(
+                            strings.tr(
+                              'المهارات الأساسية المطلوبة',
+                              'Required Core Skills',
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          if (cvSkills.isEmpty)
+                            Text(
+                              strings.tr(
+                                'ارفع سيرتك الذاتية لعرض المهارات المتطابقة.',
+                                'Upload your resume to see matched skills.',
+                              ),
+                            )
+                          else
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                for (final skill in cvSkills.take(6))
+                                  SkillChipBadge(label: skill, isMatched: true),
+                              ],
+                            ),
+                          if (job.missingSkills.isNotEmpty) ...[
+                            const SizedBox(height: 20),
+                            SectionTitle(
+                              strings.tr(
+                                'اتعلمهم وزوّد فرصتك',
+                                'Learn These to Boost Your Chances',
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                for (final skill in job.missingSkills)
+                                  SkillChipBadge(label: skill, isMissing: true),
+                              ],
+                            ),
+                          ],
+                          if (job.description?.trim().isNotEmpty == true) ...[
+                            const SizedBox(height: 20),
+                            SectionTitle(
+                              strings.tr('وصف الوظيفة', 'Job Description'),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              job.description!.trim(),
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                height: 1.7,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-              child: BlocBuilder<ApplicationsCubit, ApplicationsState>(
-                builder: (context, appState) {
-                  return GradientPrimaryButton(
-                    label: strings.tr('التقديم على الوظيفة', 'Apply Now'),
-                    trailingIcon: Icons.arrow_forward_rounded,
-                    isLoading:
-                        appState.status == ApplicationsStateStatus.submitting,
-                    onPressed: () => _handleApplyPressed(context, strings),
-                  );
-                },
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                child: BlocBuilder<ApplicationsCubit, ApplicationsState>(
+                  builder: (context, appState) {
+                    return GradientPrimaryButton(
+                      label: strings.tr('قدّم على الوظيفة', 'Apply Now'),
+                      isAccent: true,
+                      isLoading:
+                          appState.status == ApplicationsStateStatus.submitting,
+                      onPressed: () => _handleApplyPressed(context, strings),
+                    );
+                  },
+                ),
               ),
             ),
           ],
@@ -287,61 +273,95 @@ class JobDetailsPage extends StatelessWidget {
   }
 }
 
-class _JobHeaderSection extends StatelessWidget {
-  const _JobHeaderSection({
-    required this.job,
-    required this.locationLabel,
-  });
+class _JobPhotoHeader extends StatelessWidget {
+  const _JobPhotoHeader({required this.job, required this.topInset});
 
   final JobMatchModel job;
-  final String locationLabel;
+  final double topInset;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final initial = job.title.isNotEmpty ? job.title[0].toUpperCase() : 'J';
+    final strings = AppStrings.of(context);
 
-    return Column(
-      children: [
-        Center(
-          child: Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: AppColors.softBlue(context),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Center(
-              child: Text(
-                initial,
-                style: const TextStyle(
-                  color: AppColors.primary,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w900,
+    return SizedBox(
+      height: 270 + topInset,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ExcludeSemantics(
+            child: Image.asset(jobCoverImage(job.title), fit: BoxFit.cover),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: topInset + 40,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppColors.ink.withValues(alpha: 0.6),
+                    AppColors.ink.withValues(alpha: 0),
+                  ],
                 ),
               ),
             ),
           ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          job.title,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
+          PositionedDirectional(
+            top: topInset + 10,
+            start: 20,
+            child: BrandIconButton(
+              icon: Icons.arrow_back_ios_new_rounded,
+              tooltip: strings.tr('رجوع', 'Back'),
+              onPressed: () => context.pop(),
+            ),
           ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          [job.companyType, locationLabel, job.workType]
-              .where((e) => e.isNotEmpty)
-              .join(' • '),
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurface.withValues(alpha: 0.68),
+          PositionedDirectional(
+            top: topInset + 10,
+            end: 20,
+            child: BlocBuilder<SavedJobsCubit, SavedJobsState>(
+              builder: (context, savedState) {
+                final isSaved = savedState.isSaved(job);
+                return BrandIconButton(
+                  icon: isSaved
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_border_rounded,
+                  tooltip: isSaved
+                      ? strings.tr('إزالة من المحفوظة', 'Remove from saved')
+                      : strings.tr('حفظ الوظيفة', 'Save job'),
+                  onPressed: () =>
+                      context.read<SavedJobsCubit>().toggleSave(job),
+                );
+              },
+            ),
           ),
-        ),
-      ],
+          if (job.logoUrl != null && job.logoUrl!.isNotEmpty)
+            PositionedDirectional(
+              start: 24,
+              bottom: 44,
+              child: Container(
+                width: 64,
+                height: 64,
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Image.network(
+                  job.logoUrl!,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Icon(
+                    Icons.business_rounded,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            ),
+          const Positioned(left: 0, right: 0, bottom: -1, child: SheetCap()),
+        ],
+      ),
     );
   }
 }
@@ -357,48 +377,68 @@ class _MatchSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final strings = AppStrings.of(context);
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            CircularMatchIndicator(
-              percentage: job.matchPercentage,
-              size: 78,
-              subtitle: strings.tr('توافق', 'Match'),
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(26),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  matchTitle,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  job.matchReason.isNotEmpty
+                      ? job.matchReason
+                      : strings.tr(
+                          'مطابقة بناءً على مهارات سيرتك الذاتية.',
+                          'Matched based on your resume skills.',
+                        ),
+                  style: const TextStyle(
+                    color: AppColors.onBrandMuted,
+                    fontSize: 13,
+                    height: 1.55,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    matchTitle,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.matchColor(job.matchPercentage),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    job.matchReason.isNotEmpty
-                        ? job.matchReason
-                        : strings.tr(
-                            'مطابقة بناءً على مهارات سيرتك الذاتية.',
-                            'Matched based on your resume skills.',
-                          ),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      height: 1.45,
-                    ),
-                  ),
-                ],
+          ),
+          const SizedBox(width: 14),
+          Column(
+            children: [
+              MatchBars(
+                percentage: job.matchPercentage,
+                height: 34,
+                activeColor: AppColors.accent,
+                inactiveColor: AppColors.primaryDark,
               ),
-            ),
-          ],
-        ),
+              const SizedBox(height: 4),
+              Text(
+                '${job.matchPercentage}%',
+                textDirection: TextDirection.ltr,
+                style: const TextStyle(
+                  color: AppColors.accent,
+                  fontSize: 27,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

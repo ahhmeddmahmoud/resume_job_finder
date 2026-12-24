@@ -1,17 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/brand_widgets.dart';
+
 class ExperienceYearsStepper extends StatelessWidget {
   const ExperienceYearsStepper({
     super.key,
     required this.years,
-    required this.unitLabel,
+    required this.label,
     required this.onIncrement,
     required this.onDecrement,
     this.enabled = true,
   });
 
   final int years;
-  final String unitLabel;
+  final String label;
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
   final bool enabled;
@@ -21,6 +23,7 @@ class ExperienceYearsStepper extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
@@ -30,11 +33,17 @@ class ExperienceYearsStepper extends StatelessWidget {
               onPressed: enabled && years > 0 ? onDecrement : null,
               icon: const Icon(Icons.remove_rounded),
             ),
-            Text(
-              '$years $unitLabel',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+            Column(
+              children: [
+                MatchBars(percentage: (years * 10).clamp(0, 100), height: 24),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
             ),
             IconButton.filledTonal(
               onPressed: enabled && years < 25 ? onIncrement : null,

@@ -7,7 +7,7 @@ import '../../../../core/routing/app_routes.dart';
 import '../../../../core/settings/app_settings_cubit.dart';
 import '../../../../core/settings/app_settings_state.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_header_bar.dart';
+import '../../../../core/widgets/brand_widgets.dart';
 import '../../../../core/widgets/section_tile_card.dart';
 import '../../../auth/cubit/auth_cubit.dart';
 
@@ -17,127 +17,136 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final strings = AppStrings.of(context);
 
     return Scaffold(
-      appBar: AppHeaderBar(title: strings.tr('الإعدادات', 'Settings')),
-      body: SafeArea(
-        child: BlocBuilder<AppSettingsCubit, AppSettingsState>(
-          builder: (context, settings) {
-            final isDark = settings.themeMode == ThemeMode.dark;
-            final isArabic = settings.locale.languageCode == 'ar';
+      body: BlocBuilder<AppSettingsCubit, AppSettingsState>(
+        builder: (context, settings) {
+          final isDark = settings.themeMode == ThemeMode.dark;
+          final isArabic = settings.locale.languageCode == 'ar';
 
-            return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    strings.tr('المظهر', 'Appearance'),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Card(
-                    child: SwitchListTile(
-                      secondary: const Icon(
-                        Icons.dark_mode_outlined,
-                        color: AppColors.primary,
-                      ),
-                      title: Text(
-                        strings.tr('وضع العرض', 'Display Mode'),
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Text(
-                        isDark
-                            ? strings.tr('داكن', 'Dark')
-                            : strings.tr('فاتح', 'Light'),
-                      ),
-                      value: isDark,
-                      onChanged: (_) =>
-                          context.read<AppSettingsCubit>().toggleTheme(),
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Text(
-                    strings.tr('اللغة', 'Language'),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Card(
-                    child: ListTile(
-                      leading: const Icon(
-                        Icons.language_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: Text(
-                        strings.tr('لغة التطبيق', 'App Language'),
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Text(isArabic ? 'العربية' : 'English'),
-                      trailing: FilledButton.tonal(
-                        onPressed: () =>
-                            context.read<AppSettingsCubit>().toggleLanguage(),
-                        child: Text(isArabic ? 'English' : 'العربية'),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Text(
-                    strings.tr('التفضيلات', 'Preferences'),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  SectionTileCard(
-                    icon: Icons.shield_outlined,
-                    title: strings.tr(
-                      'الخصوصية والأمان',
-                      'Privacy & Security',
-                    ),
-                    subtitle: strings.tr(
-                      'إدارة بياناتك وحماية الحساب',
-                      'Manage your data and account protection',
-                    ),
-                    onTap: () => context.push(AppRoutes.privacySecurity),
-                  ),
-                  SectionTileCard(
-                    icon: Icons.lock_outline_rounded,
-                    title: strings.tr('تغيير كلمة المرور', 'Change Password'),
-                    subtitle: strings.tr(
-                      'تحديث كلمة مرور الحساب',
-                      'Update your account password',
-                    ),
-                    onTap: () => context.push(AppRoutes.resetPassword),
-                  ),
-                  const SizedBox(height: 20),
-                  TextButton(
-                    onPressed: () async {
-                      await context.read<AuthCubit>().signOut();
-                      if (context.mounted) {
-                        context.go(AppRoutes.login);
-                      }
-                    },
-                    child: Text(
-                      strings.tr('تسجيل الخروج', 'Sign Out'),
-                      style: const TextStyle(
-                        color: AppColors.error,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ),
-                ],
+          return BrandScrollPage(
+            children: [
+              BrandPageHeader(
+                title: strings.tr('الإعدادات', 'Settings'),
+                subtitle: strings.tr(
+                  'خلّي التطبيق على ذوقك',
+                  'Make the app yours',
+                ),
+                image: BrandImages.personMobile,
               ),
-            );
-          },
-        ),
+              BrandPageBody(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SectionTitle(strings.tr('المظهر', 'Appearance')),
+                    const SizedBox(height: 10),
+                    Card(
+                      margin: EdgeInsets.zero,
+                      clipBehavior: Clip.antiAlias,
+                      child: SwitchListTile(
+                        secondary: Icon(
+                          Icons.dark_mode_outlined,
+                          color: AppColors.brandInk(context),
+                        ),
+                        title: Text(
+                          strings.tr('وضع العرض', 'Display Mode'),
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        subtitle: Text(
+                          isDark
+                              ? strings.tr('داكن', 'Dark')
+                              : strings.tr('فاتح', 'Light'),
+                        ),
+                        value: isDark,
+                        onChanged: (_) =>
+                            context.read<AppSettingsCubit>().toggleTheme(),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    SectionTitle(strings.tr('اللغة', 'Language')),
+                    const SizedBox(height: 10),
+                    Card(
+                      margin: EdgeInsets.zero,
+                      child: ListTile(
+                        leading: Icon(
+                          Icons.language_rounded,
+                          color: AppColors.brandInk(context),
+                        ),
+                        title: Text(
+                          strings.tr('لغة التطبيق', 'App Language'),
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        subtitle: Text(isArabic ? 'العربية' : 'English'),
+                        trailing: FilledButton.tonal(
+                          onPressed: () =>
+                              context.read<AppSettingsCubit>().toggleLanguage(),
+                          child: Text(isArabic ? 'English' : 'العربية'),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    SectionTitle(strings.tr('التفضيلات', 'Preferences')),
+                    const SizedBox(height: 10),
+                    SectionTileCard(
+                      icon: Icons.shield_outlined,
+                      title: strings.tr(
+                        'الخصوصية والأمان',
+                        'Privacy & Security',
+                      ),
+                      subtitle: strings.tr(
+                        'إدارة بياناتك وحماية الحساب',
+                        'Manage your data and account protection',
+                      ),
+                      onTap: () => context.push(AppRoutes.privacySecurity),
+                    ),
+                    SectionTileCard(
+                      icon: Icons.lock_outline_rounded,
+                      title: strings.tr('تغيير كلمة المرور', 'Change Password'),
+                      subtitle: strings.tr(
+                        'تحديث كلمة مرور الحساب',
+                        'Update your account password',
+                      ),
+                      onTap: () => context.push(AppRoutes.resetPassword),
+                    ),
+                    const SizedBox(height: 20),
+                    _SignOutButton(
+                      label: strings.tr('تسجيل الخروج', 'Sign Out'),
+                      onPressed: () async {
+                        await context.read<AuthCubit>().signOut();
+                        if (context.mounted) {
+                          context.go(AppRoutes.login);
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
+    );
+  }
+}
+
+class _SignOutButton extends StatelessWidget {
+  const _SignOutButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final danger = AppThemeColors.of(context).danger;
+    return OutlinedButton.icon(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: danger,
+        side: BorderSide(color: danger.withValues(alpha: 0.4)),
+      ),
+      icon: const Icon(Icons.logout_rounded, size: 20),
+      label: Text(label),
     );
   }
 }

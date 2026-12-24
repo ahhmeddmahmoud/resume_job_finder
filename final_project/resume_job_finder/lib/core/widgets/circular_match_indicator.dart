@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 
-/// Animated circular progress ring showing `XX%` and semantic match color.
+/// Animated circular progress ring showing `XX%` and brand color.
 class CircularMatchIndicator extends StatelessWidget {
   const CircularMatchIndicator({
     super.key,
@@ -20,7 +20,7 @@ class CircularMatchIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final clamped = percentage.clamp(0, 100);
-    final color = AppColors.matchColor(clamped);
+    final color = AppColors.brandInk(context);
     final theme = Theme.of(context);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 

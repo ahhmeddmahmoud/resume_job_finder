@@ -31,33 +31,33 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
   final Color chipForeground;
 
   static const AppThemeColors light = AppThemeColors(
-    primary: Color(0xFF2563EB),
+    primary: Color(0xFF5A22E8),
     onPrimary: Color(0xFFFFFFFF),
-    success: Color(0xFF10B981),
-    warning: Color(0xFFF59E0B),
-    danger: Color(0xFFEF4444),
+    success: Color(0xFF0B7A55),
+    warning: Color(0xFF8A5A00),
+    danger: Color(0xFFD92D4A),
     surface: Color(0xFFFFFFFF),
-    surfaceElevated: Color(0xFFF1F5F9),
-    border: Color(0xFFE2E8F0),
-    textPrimary: Color(0xFF0F172A),
-    textSecondary: Color(0xFF64748B),
-    chipBackground: Color(0xFFEFF6FF),
-    chipForeground: Color(0xFF1D4ED8),
+    surfaceElevated: Color(0xFFEFE9FF),
+    border: Color(0xFFE3DAFF),
+    textPrimary: Color(0xFF1E0B52),
+    textSecondary: Color(0xFF655A85),
+    chipBackground: Color(0xFFEFE9FF),
+    chipForeground: Color(0xFF4517BD),
   );
 
   static const AppThemeColors dark = AppThemeColors(
-    primary: Color(0xFF3B82F6),
-    onPrimary: Color(0xFFFFFFFF),
-    success: Color(0xFF10B981),
-    warning: Color(0xFFF59E0B),
-    danger: Color(0xFFEF4444),
-    surface: Color(0xFF0D1117),
-    surfaceElevated: Color(0xFF161B22),
-    border: Color(0xFF1F2937),
+    primary: Color(0xFFC9B6FF),
+    onPrimary: Color(0xFF1E0B52),
+    success: Color(0xFF5EE0B0),
+    warning: Color(0xFFFFC83D),
+    danger: Color(0xFFFF8A9B),
+    surface: Color(0xFF23124F),
+    surfaceElevated: Color(0xFF35207A),
+    border: Color(0xFF3B2680),
     textPrimary: Color(0xFFFFFFFF),
-    textSecondary: Color(0xFF9CA3AF),
-    chipBackground: Color(0x293B82F6),
-    chipForeground: Color(0xFF93C5FD),
+    textSecondary: Color(0xFFBDB0E0),
+    chipBackground: Color(0xFF35207A),
+    chipForeground: Color(0xFFE3DAFF),
   );
 
   static AppThemeColors of(BuildContext context) {
@@ -116,57 +116,52 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
   }
 }
 
-/// Application color palette for Light and True Pure-Black Dark themes.
+/// JobMatch brand palette: strong violet, warm gold and soft lilac.
 class AppColors {
   AppColors._();
 
   // Brand
-  static const Color primary = Color(0xFF2563EB);
-  static const Color primaryGradientStart = Color(0xFF3B82F6);
-  static const Color primaryGradientEnd = Color(0xFF1D4ED8);
-  static const Color primaryDark = Color(0xFF3B82F6);
-  static const Color secondary = Color(0xFF0EA5E9);
-  static const Color accent = Color(0xFF10B981);
+  static const Color primary = Color(0xFF5A22E8);
+  static const Color primaryDark = Color(0xFF7B4DFF);
+  static const Color primaryDeep = Color(0xFF4517BD);
+  static const Color secondary = Color(0xFF7B4DFF);
+  static const Color accent = Color(0xFFFFC83D);
+  static const Color ink = Color(0xFF1E0B52);
+  static const Color lilac = Color(0xFFEFE9FF);
+  static const Color onBrandMuted = Color(0xFFE4DAFF);
 
-  static const LinearGradient primaryGradient = LinearGradient(
-    colors: [primaryGradientStart, primaryGradientEnd],
-    begin: AlignmentDirectional.centerStart,
-    end: AlignmentDirectional.centerEnd,
-  );
-
-  // Semantic Match & Status
+  // Status
   static const Color success = Color(0xFF10B981);
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color error = Color(0xFFEF4444);
+  static const Color warning = Color(0xFFFFC83D);
+  static const Color error = Color(0xFFD92D4A);
 
   // Light Soft Tints
-  static const Color softBlueBg = Color(0xFFEFF6FF);
-  static const Color softBlueText = Color(0xFF1D4ED8);
-  static const Color softGreenBg = Color(0xFFECFDF5);
-  static const Color softAmberBg = Color(0xFFFFFBEB);
-  static const Color softRedBg = Color(0xFFFEF2F2);
+  static const Color softGreenBg = Color(0xFFE6F8F1);
+  static const Color softAmberBg = Color(0xFFFFF0C7);
 
   // Light Surfaces
-  static const Color lightBackground = Color(0xFFF8FAFC);
+  static const Color lightBackground = Color(0xFFF8F6FF);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceVariant = Color(0xFFF1F5F9);
-  static const Color lightTextPrimary = Color(0xFF0F172A);
-  static const Color lightTextSecondary = Color(0xFF64748B);
-  static const Color lightBorder = Color(0xFFE2E8F0);
+  static const Color lightSurfaceVariant = Color(0xFFEFE9FF);
+  static const Color lightTextPrimary = ink;
+  static const Color lightTextSecondary = Color(0xFF655A85);
+  static const Color lightBorder = Color(0xFFE3DAFF);
 
-  // True Pure-Black Dark Surfaces
-  static const Color darkBackground = Color(0xFF000000);
-  static const Color darkSurface = Color(0xFF0D1117);
-  static const Color darkSurfaceVariant = Color(0xFF161B22);
+  // Dark Surfaces
+  static const Color darkBackground = Color(0xFF120733);
+  static const Color darkSurface = Color(0xFF23124F);
+  static const Color darkSurfaceVariant = Color(0xFF35207A);
   static const Color darkTextPrimary = Color(0xFFFFFFFF);
-  static const Color darkTextSecondary = Color(0xFF9CA3AF);
-  static const Color darkBorder = Color(0xFF1F2937);
+  static const Color darkTextSecondary = Color(0xFFBDB0E0);
+  static const Color darkBorder = Color(0xFF3B2680);
 
-  static Color matchColor(int percentage) {
-    if (percentage >= 80) return success;
-    if (percentage >= 50) return primary;
-    return error;
-  }
+  /// Violet that stays readable as text or icon in both themes.
+  static Color brandInk(BuildContext context) =>
+      AppThemeColors.of(context).primary;
+
+  /// Secondary text color for the current theme.
+  static Color muted(BuildContext context) =>
+      AppThemeColors.of(context).textSecondary;
 
   static bool isDark(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark;
