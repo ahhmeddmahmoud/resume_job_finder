@@ -173,7 +173,8 @@ class JSearchJobsRepository {
     final rawTitle = _nonEmptyString(raw['job_title']);
     if (rawTitle == null) return null;
     // Some publishers leave stray quotes around the title.
-    final title = rawTitle.replaceAll(RegExp(r'^["\s]+|["\s]+$'), '');
+    const junk = r'["“”„‟«»″\s\u200E\u200F\u202A-\u202E\u2066-\u2069]+';
+    final title = rawTitle.replaceAll(RegExp('^$junk|$junk\$'), '');
     if (title.isEmpty) return null;
 
     final company = _nonEmptyString(raw['employer_name']) ??

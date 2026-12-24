@@ -111,100 +111,103 @@ class _ProfileViewState extends State<_ProfileView> {
                     20,
                     58,
                   ),
-                  child: Column(
-                    children: [
-                      BlocBuilder<ProfilePhotoCubit, ProfilePhotoState>(
-                        builder: (context, photoState) {
-                          return InkWell(
-                            borderRadius: BorderRadius.circular(52),
-                            onTap: photoState.isSaving || uid.isEmpty
-                                ? null
-                                : () => showProfilePhotoOptionsSheet(
-                                      context,
-                                      uid: uid,
-                                      hasPhoto: photoState.hasPhoto,
-                                    ),
-                            child: SizedBox(
-                              width: 100,
-                              height: 100,
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  UserAvatar(
-                                    photoPath: photoState.photoPath,
-                                    displayName: state.fullName,
-                                    size: 96,
-                                    cacheVersion: photoState.version,
-                                  ),
-                                  if (photoState.isSaving)
-                                    Container(
-                                      width: 96,
-                                      height: 96,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: Colors.black
-                                            .withValues(alpha: 0.45),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Column(
+                      children: [
+                        BlocBuilder<ProfilePhotoCubit, ProfilePhotoState>(
+                          builder: (context, photoState) {
+                            return InkWell(
+                              borderRadius: BorderRadius.circular(52),
+                              onTap: photoState.isSaving || uid.isEmpty
+                                  ? null
+                                  : () => showProfilePhotoOptionsSheet(
+                                        context,
+                                        uid: uid,
+                                        hasPhoto: photoState.hasPhoto,
                                       ),
-                                      child: const Center(
-                                        child: SizedBox(
-                                          width: 24,
-                                          height: 24,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2.5,
-                                            color: Colors.white,
+                              child: SizedBox(
+                                width: 100,
+                                height: 100,
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    UserAvatar(
+                                      photoPath: photoState.photoPath,
+                                      displayName: state.fullName,
+                                      size: 96,
+                                      cacheVersion: photoState.version,
+                                    ),
+                                    if (photoState.isSaving)
+                                      Container(
+                                        width: 96,
+                                        height: 96,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: Colors.black
+                                              .withValues(alpha: 0.45),
+                                        ),
+                                        child: const Center(
+                                          child: SizedBox(
+                                            width: 24,
+                                            height: 24,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2.5,
+                                              color: Colors.white,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  PositionedDirectional(
-                                    bottom: 0,
-                                    end: 0,
-                                    child: Container(
-                                      width: 32,
-                                      height: 32,
-                                      decoration: BoxDecoration(
-                                        color: AppColors.accent,
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: AppColors.primary,
-                                          width: 2.5,
+                                    PositionedDirectional(
+                                      bottom: 0,
+                                      end: 0,
+                                      child: Container(
+                                        width: 32,
+                                        height: 32,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.accent,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: AppColors.primary,
+                                            width: 2.5,
+                                          ),
+                                        ),
+                                        child: const Icon(
+                                          Icons.camera_alt_rounded,
+                                          size: 16,
+                                          color: AppColors.ink,
                                         ),
                                       ),
-                                      child: const Icon(
-                                        Icons.camera_alt_rounded,
-                                        size: 16,
-                                        color: AppColors.ink,
-                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        state.fullName.isNotEmpty
-                            ? state.fullName
-                            : strings.tr('مستخدم DEPI', 'DEPI User'),
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
+                            );
+                          },
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        state.targetRole.isNotEmpty
-                            ? state.targetRole
-                            : state.email,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: AppColors.onBrandMuted,
+                        const SizedBox(height: 12),
+                        Text(
+                          state.fullName.isNotEmpty
+                              ? state.fullName
+                              : strings.tr('مستخدم DEPI', 'DEPI User'),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 4),
+                        Text(
+                          state.targetRole.isNotEmpty
+                              ? state.targetRole
+                              : state.email,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: AppColors.onBrandMuted,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 Transform.translate(

@@ -29,24 +29,20 @@ class SavedJobsPage extends StatelessWidget {
 
             if (state.status == SavedJobsStatus.error &&
                 state.savedJobs.isEmpty) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(strings.tr(
-                        'تعذر تحميل الوظائف المحفوظة.',
-                        'Could not load saved jobs.',
-                      )),
-                      const SizedBox(height: 12),
-                      OutlinedButton(
-                        onPressed: () =>
-                            context.read<SavedJobsCubit>().loadSavedJobs(),
-                        child: Text(strings.tr('إعادة المحاولة', 'Try Again')),
-                      ),
-                    ],
-                  ),
+              return BrandEmptyState(
+                image: BrandImages.personMobile,
+                title: strings.tr(
+                  'مش قادرين نحمّل وظائفك المحفوظة',
+                  'We could not load your saved jobs',
+                ),
+                message: strings.tr(
+                  'اتأكد من الإنترنت وجرّب تاني.',
+                  'Check your connection and try again.',
+                ),
+                action: GradientPrimaryButton(
+                  label: strings.tr('جرّب تاني', 'Try Again'),
+                  onPressed: () =>
+                      context.read<SavedJobsCubit>().loadSavedJobs(),
                 ),
               );
             }
@@ -82,6 +78,8 @@ class SavedJobsPage extends StatelessWidget {
                   ),
                 const SizedBox(height: 8),
                 Card(
+                  margin: EdgeInsets.zero,
+                  elevation: 0,
                   color: AppColors.softBlue(context),
                   child: Padding(
                     padding: const EdgeInsets.all(14),

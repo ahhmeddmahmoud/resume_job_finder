@@ -70,26 +70,21 @@ class ApplicationsTrackerPage extends StatelessWidget {
 
                   if (state.status == ApplicationsStateStatus.error &&
                       state.applications.isEmpty) {
-                    return Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(strings.tr(
-                              'تعذر تحميل طلبات التوظيف.',
-                              'Could not load applications.',
-                            )),
-                            const SizedBox(height: 12),
-                            OutlinedButton(
-                              onPressed: () => context
-                                  .read<ApplicationsCubit>()
-                                  .loadApplications(),
-                              child: Text(
-                                  strings.tr('إعادة المحاولة', 'Try Again')),
-                            ),
-                          ],
-                        ),
+                    return BrandEmptyState(
+                      image: BrandImages.personMobile,
+                      title: strings.tr(
+                        'مش قادرين نحمّل طلباتك',
+                        'We could not load your applications',
+                      ),
+                      message: strings.tr(
+                        'اتأكد من الإنترنت وجرّب تاني.',
+                        'Check your connection and try again.',
+                      ),
+                      action: GradientPrimaryButton(
+                        label: strings.tr('جرّب تاني', 'Try Again'),
+                        onPressed: () => context
+                            .read<ApplicationsCubit>()
+                            .loadApplications(),
                       ),
                     );
                   }

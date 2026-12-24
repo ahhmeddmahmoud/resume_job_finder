@@ -53,7 +53,10 @@ class _EditProfileViewState extends State<_EditProfileView> {
 
   void _sync(ProfileState state) {
     if (_initialized) return;
-    if (state.status == ProfileStatus.loaded) {
+    // When the cloud copy fails, the sign-in name and email are still known.
+    final hasAccountInfo = state.status == ProfileStatus.loaded ||
+        (state.status == ProfileStatus.error && state.email.isNotEmpty);
+    if (hasAccountInfo) {
       _nameController.text = state.fullName;
       _emailController.text = state.email;
       _roleController.text = state.targetRole;
