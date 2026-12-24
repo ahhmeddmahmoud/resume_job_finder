@@ -51,55 +51,68 @@ class GeminiResumeService {
     ];
 
     Object? lastError;
-    const totalTimeout = Duration(seconds: 30);
+    const totalTimeout = Duration(seconds: 40);
     const attemptTimeout = Duration(seconds: 15);
     final stopwatch = Stopwatch()..start();
-    for (final modelName in orderedModels) {
-      final remaining = totalTimeout - stopwatch.elapsed;
-      if (remaining <= Duration.zero) break;
-      try {
-        final model = GenerativeModel(
-          model: modelName,
-          apiKey: _apiKey,
-          generationConfig: GenerationConfig(
-            responseMimeType: 'application/json',
-          ),
-        );
-
-        final response =
-            await model.generateContent([Content.text(prompt)]).timeout(
-          remaining < attemptTimeout ? remaining : attemptTimeout,
-        );
-        final rawText = response.text?.trim();
-        if (rawText == null || rawText.isEmpty) {
-          throw FormatException('استجابة فارغة من النموذج $modelName');
-        }
-
-        final decoded = _decodeJson(rawText);
-        _preferredModel = modelName;
-        final analysis = ResumeAnalysisModel.fromJson(
-          {
-            ...decoded,
-            'isLocalFallback': false,
-            'usedModel': modelName,
-          },
-          fileName: fileName,
-        );
-        if (analysis.skills.isEmpty && resumeText.trim().isNotEmpty) {
-          final localAnalysis = _localAnalyzer.analyze(
-            fileName: fileName,
-            resumeText: resumeText,
-            preferences: preferences,
+    // Models that were only busy get more tries after a short wait.
+    final overloaded = <String>[];
+    for (var round = 0; round < 3; round++) {
+      final candidates = round == 0 ? orderedModels : [...overloaded];
+      if (candidates.isEmpty) break;
+      if (round > 0) {
+        final wait = Duration(seconds: 3 * round);
+        if (stopwatch.elapsed + wait >= totalTimeout) break;
+        await Future<void>.delayed(wait);
+        overloaded.clear();
+      }
+      for (final modelName in candidates) {
+        final remaining = totalTimeout - stopwatch.elapsed;
+        if (remaining <= Duration.zero) break;
+        try {
+          final model = GenerativeModel(
+            model: modelName,
+            apiKey: _apiKey,
+            generationConfig: GenerationConfig(
+              responseMimeType: 'application/json',
+            ),
           );
-          if (localAnalysis.skills.isNotEmpty) return localAnalysis;
+
+          final response =
+              await model.generateContent([Content.text(prompt)]).timeout(
+            remaining < attemptTimeout ? remaining : attemptTimeout,
+          );
+          final rawText = response.text?.trim();
+          if (rawText == null || rawText.isEmpty) {
+            throw FormatException('استجابة فارغة من النموذج $modelName');
+          }
+
+          final decoded = _decodeJson(rawText);
+          _preferredModel = modelName;
+          final analysis = ResumeAnalysisModel.fromJson(
+            {
+              ...decoded,
+              'isLocalFallback': false,
+              'usedModel': modelName,
+            },
+            fileName: fileName,
+          );
+          if (analysis.skills.isEmpty && resumeText.trim().isNotEmpty) {
+            final localAnalysis = _localAnalyzer.analyze(
+              fileName: fileName,
+              resumeText: resumeText,
+              preferences: preferences,
+            );
+            if (localAnalysis.skills.isNotEmpty) return localAnalysis;
+          }
+          return analysis;
+        } catch (e, stackTrace) {
+          lastError = e;
+          if (_isOverloaded(e)) overloaded.add(modelName);
+          debugPrint(
+            '[GeminiResumeService] Model "$modelName" failed: $e\n$stackTrace',
+          );
+          if (stopwatch.elapsed >= totalTimeout) break;
         }
-        return analysis;
-      } catch (e, stackTrace) {
-        lastError = e;
-        debugPrint(
-          '[GeminiResumeService] Model "$modelName" failed: $e\n$stackTrace',
-        );
-        if (stopwatch.elapsed >= totalTimeout) break;
       }
     }
 
@@ -112,6 +125,12 @@ class GeminiResumeService {
       resumeText: resumeText,
       preferences: preferences,
     );
+  }
+
+  /// Gemini answers 503 when a model is busy. It usually clears in seconds.
+  bool _isOverloaded(Object error) {
+    final message = error.toString();
+    return message.contains('[503]') || message.contains('UNAVAILABLE');
   }
 
   Map<String, dynamic> _decodeJson(String raw) {
