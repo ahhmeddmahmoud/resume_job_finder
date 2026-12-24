@@ -62,13 +62,12 @@ class GeminiResumeService {
           model: modelName,
           apiKey: _apiKey,
           generationConfig: GenerationConfig(
-            temperature: 0.2,
             responseMimeType: 'application/json',
           ),
         );
 
-        final response = await model
-            .generateContent([Content.text(prompt)]).timeout(
+        final response =
+            await model.generateContent([Content.text(prompt)]).timeout(
           remaining < attemptTimeout ? remaining : attemptTimeout,
         );
         final rawText = response.text?.trim();

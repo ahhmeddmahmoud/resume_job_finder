@@ -198,9 +198,12 @@ class _ProfileViewState extends State<_ProfileView> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          state.targetRole.isNotEmpty
-                              ? state.targetRole
-                              : state.email,
+                          [
+                            state.targetRole.isNotEmpty
+                                ? state.targetRole
+                                : state.email,
+                            if (state.city.isNotEmpty) state.city,
+                          ].join(' • '),
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: AppColors.onBrandMuted,
@@ -258,11 +261,31 @@ class _ProfileViewState extends State<_ProfileView> {
                         icon: Icons.edit_outlined,
                         title: strings.tr('تعديل الملف الشخصي', 'Edit Profile'),
                         subtitle: strings.tr(
-                          'الاسم، المسمى الوظيفي، المدينة',
-                          'Name, job title, city',
+                          'الاسم الظاهر في حسابك',
+                          'The name shown on your account',
                         ),
                         onTap: () async {
                           await context.push(AppRoutes.editProfile);
+                          if (context.mounted) {
+                            context.read<ProfileCubit>().loadProfile();
+                          }
+                        },
+                      ),
+                      SectionTileCard(
+                        icon: Icons.tune_rounded,
+                        title: strings.tr(
+                          'التفضيلات المهنية',
+                          'Career Preferences',
+                        ),
+                        subtitle: strings.tr(
+                          'التخصص والخبرة والمدينة',
+                          'Track, experience and city',
+                        ),
+                        onTap: () async {
+                          await context.push(
+                            AppRoutes.careerPreferences,
+                            extra: true,
+                          );
                           if (context.mounted) {
                             context.read<ProfileCubit>().loadProfile();
                           }

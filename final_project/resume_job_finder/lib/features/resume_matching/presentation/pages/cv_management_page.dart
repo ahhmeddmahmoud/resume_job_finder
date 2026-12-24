@@ -6,6 +6,7 @@ import '../../../../core/localization/app_strings.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_header_bar.dart';
+import '../../../../core/widgets/app_status_banner.dart';
 import '../../../../core/widgets/brand_widgets.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/section_tile_card.dart';
@@ -45,8 +46,20 @@ class CvManagementPage extends StatelessWidget {
     );
 
     if (confirmed == true && context.mounted) {
-      await context.read<ResumeMatchingCubit>().deleteCv();
-      if (context.mounted) {
+      final deleted = await context.read<ResumeMatchingCubit>().deleteCv();
+      if (!context.mounted) return;
+      if (!deleted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              strings.tr(
+                'تعذر حذف بيانات السيرة الذاتية. حاول مرة أخرى.',
+                'Could not delete resume data. Please try again.',
+              ),
+            ),
+          ),
+        );
+      } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -60,6 +73,16 @@ class CvManagementPage extends StatelessWidget {
         context.go(AppRoutes.home);
       }
     }
+  }
+
+  /// The PDF stays in memory until the app closes. After that it must be
+  /// picked again, because its text is never stored.
+  Future<void> _reanalyzeCv(BuildContext context) async {
+    if (context.read<ResumeMatchingCubit>().selectedFileName != null) {
+      context.push(AppRoutes.cvAnalysisLoading);
+      return;
+    }
+    await _replaceCv(context);
   }
 
   Future<void> _replaceCv(BuildContext context) async {
@@ -88,6 +111,9 @@ class CvManagementPage extends StatelessWidget {
                 'لا توجد سيرة ذاتية محفوظة حاليًا',
                 'No Saved Resume Currently',
               ),
+              message: state.status == ResumeMatchingStatus.error
+                  ? state.errorMessage
+                  : null,
               action: PrimaryButton(
                 label: strings.tr(
                   'رفع سيرة ذاتية (PDF)',
@@ -118,6 +144,14 @@ class CvManagementPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (state.status == ResumeMatchingStatus.error &&
+                        state.errorMessage != null) ...[
+                      AppStatusBanner(
+                        message: state.errorMessage!,
+                        type: BannerType.error,
+                      ),
+                      const SizedBox(height: 14),
+                    ],
                     Card(
                       margin: EdgeInsets.zero,
                       child: Padding(
@@ -210,10 +244,10 @@ class CvManagementPage extends StatelessWidget {
                       title:
                           strings.tr('إعادة تحليل السيرة', 'Re-analyze Resume'),
                       subtitle: strings.tr(
-                        'تحديث المطابقة حسب التفضيلات الحالية',
-                        'Refresh job matching with current preferences',
+                        'هنطلب منك ملف PDF تاني لو قفلت التطبيق',
+                        'You will pick the PDF again if the app was closed',
                       ),
-                      onTap: () => context.push(AppRoutes.cvAnalysisLoading),
+                      onTap: () => _reanalyzeCv(context),
                     ),
                     SectionTileCard(
                       icon: Icons.upload_file_rounded,

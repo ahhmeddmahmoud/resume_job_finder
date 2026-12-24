@@ -6,21 +6,34 @@ import 'package:http/http.dart' as http;
 import '../../../core/config/jsearch_config.dart';
 import '../../career_preferences/models/career_preferences_model.dart';
 import '../../resume_matching/models/resume_analysis_model.dart';
+import '../../resume_matching/services/local_resume_analyzer.dart';
 
 /// Loads real jobs from JSearch v5 and keeps results in memory for this session.
 class JSearchJobsRepository {
-  JSearchJobsRepository({http.Client? client})
-      : _client = client ?? http.Client();
+  static const int _maxCacheEntries = 40;
+
+  JSearchJobsRepository({
+    http.Client? client,
+    String? apiKey,
+    this.searchCountryWhenEmpty = false,
+  })  : _client = client ?? http.Client(),
+        _apiKey = apiKey;
+
+  /// Searches the whole country once when the preferred city has no results.
+  /// This uses a second API request.
+  final bool searchCountryWhenEmpty;
 
   final http.Client _client;
+  final String? _apiKey;
   final Map<String, List<JobMatchModel>> _cache = {};
 
   Future<List<JobMatchModel>> fetchJobs({
     required ResumeAnalysisModel analysis,
     required CareerPreferencesModel? preferences,
     required List<JobMatchModel> fallbackJobs,
+    bool forceRefresh = false,
   }) async {
-    final apiKey = jsearchApiKey.trim();
+    final apiKey = (_apiKey ?? jsearchApiKey).trim();
     if (apiKey.isEmpty) {
       debugPrint(
         '[JSearchJobsRepository] JSEARCH_API_KEY is empty; using local jobs.',
@@ -28,32 +41,47 @@ class JSearchJobsRepository {
       return fallbackJobs;
     }
 
-    final query = _buildQuery(analysis, preferences);
+    final searchLocation = _resolveSearchLocation(preferences?.preferredCity);
+    final query = _buildQuery(analysis, preferences, searchLocation.city);
     final cacheKey = _buildCacheKey(query, analysis, preferences);
-    final cached = _cache[cacheKey];
-    if (cached != null) return cached;
+    if (!forceRefresh) {
+      final cached = _cache[cacheKey];
+      if (cached != null) return cached;
+    }
 
     try {
-      var rawJobs = await _requestRawJobs(query: query, apiKey: apiKey);
-      final widerQuery = _buildWiderQuery(analysis);
-      if (rawJobs.isEmpty && widerQuery != query) {
-        rawJobs = await _requestRawJobs(query: widerQuery, apiKey: apiKey);
+      var rawJobs = await _requestRawJobs(
+        query: query,
+        countryCode: searchLocation.countryCode,
+        apiKey: apiKey,
+      );
+      final country = _countryNames[searchLocation.countryCode] ?? 'Egypt';
+      final countryQuery = _buildQuery(analysis, preferences, country);
+      if (rawJobs.isEmpty && searchCountryWhenEmpty && countryQuery != query) {
+        rawJobs = await _requestRawJobs(
+          query: countryQuery,
+          countryCode: searchLocation.countryCode,
+          apiKey: apiKey,
+        );
       }
-      // Fallback jobs are not cached, so the next refresh searches again.
-      if (rawJobs.isEmpty) return fallbackJobs;
+      if (rawJobs.isEmpty) {
+        return fallbackJobs;
+      }
 
       final jobs = rawJobs
           .map((raw) => _mapJob(
                 raw,
                 skills: analysis.skills,
                 targetRole: analysis.bestJobTitle,
-                preferences: preferences,
               ))
           .whereType<JobMatchModel>()
           .toList()
         ..sort((a, b) => b.matchPercentage.compareTo(a.matchPercentage));
 
       if (jobs.isEmpty) return fallbackJobs;
+      if (_cache.length >= _maxCacheEntries && !_cache.containsKey(cacheKey)) {
+        _cache.remove(_cache.keys.first);
+      }
       _cache[cacheKey] = jobs;
       return jobs;
     } catch (error) {
@@ -61,6 +89,12 @@ class JSearchJobsRepository {
       return fallbackJobs;
     }
   }
+
+  static const _countryNames = {
+    'eg': 'Egypt',
+    'sa': 'Saudi Arabia',
+    'ae': 'United Arab Emirates',
+  };
 
   /// Keeps the English part of a mixed title, which JSearch matches best:
   /// "مطور Flutter (Mobile)" becomes "Flutter Mobile".
@@ -73,19 +107,13 @@ class JSearchJobsRepository {
     return words.isEmpty ? title : words.join(' ');
   }
 
-  /// Second attempt when the first search finds nothing: all of Egypt.
-  String _buildWiderQuery(ResumeAnalysisModel analysis) {
-    final role = _searchableRole(_clean(analysis.bestJobTitle));
-    return '${role.isEmpty ? 'Software Developer' : role} in Egypt';
-  }
-
   String _buildQuery(
     ResumeAnalysisModel analysis,
     CareerPreferencesModel? preferences,
+    String searchCity,
   ) {
     final role = _searchableRole(_clean(analysis.bestJobTitle));
-    final city = _clean(preferences?.preferredCity);
-    final location = city.isEmpty ? 'Egypt' : city;
+    final location = searchCity.isEmpty ? 'Egypt' : searchCity;
     final skills = analysis.skills.take(3).toList();
     final cvTerm = role.isNotEmpty ? role : skills.join(' ');
     final preferredTrack = _clean(preferences?.track);
@@ -113,12 +141,14 @@ class JSearchJobsRepository {
       preferences?.experienceLevel.toLowerCase().trim() ?? '',
       preferences?.experienceYears.toString() ?? '',
       preferences?.workType.toLowerCase().trim() ?? '',
+      preferences?.preferredCity.toLowerCase().trim() ?? '',
     ].join('|');
     return '$normalizedQuery|$fingerprint';
   }
 
   Future<List<Map<String, dynamic>>> _requestRawJobs({
     required String query,
+    required String countryCode,
     required String apiKey,
   }) async {
     final host = jsearchHost.trim().isEmpty
@@ -126,7 +156,7 @@ class JSearchJobsRepository {
         : jsearchHost.trim();
     final uri = Uri.https(host, '/search-v2', {
       'query': query,
-      'country': 'eg',
+      'country': countryCode,
       'num_pages': '1',
     });
 
@@ -164,11 +194,54 @@ class JSearchJobsRepository {
         .toList();
   }
 
+  ({String city, String countryCode}) _resolveSearchLocation(String? value) {
+    final city = _clean(value);
+    if (city.isEmpty) return (city: 'Egypt', countryCode: 'eg');
+
+    const locations = <String, ({String city, String countryCode})>{
+      'مصر': (city: 'Egypt', countryCode: 'eg'),
+      'egypt': (city: 'Egypt', countryCode: 'eg'),
+      'القاهرة': (city: 'Cairo', countryCode: 'eg'),
+      'cairo': (city: 'Cairo', countryCode: 'eg'),
+      'الإسكندرية': (city: 'Alexandria', countryCode: 'eg'),
+      'الاسكندرية': (city: 'Alexandria', countryCode: 'eg'),
+      'alexandria': (city: 'Alexandria', countryCode: 'eg'),
+      'الجيزة': (city: 'Giza', countryCode: 'eg'),
+      'giza': (city: 'Giza', countryCode: 'eg'),
+      'المنصورة': (city: 'Mansoura', countryCode: 'eg'),
+      'mansoura': (city: 'Mansoura', countryCode: 'eg'),
+      'السعودية': (city: 'Saudi Arabia', countryCode: 'sa'),
+      'saudi arabia': (city: 'Saudi Arabia', countryCode: 'sa'),
+      'الرياض': (city: 'Riyadh', countryCode: 'sa'),
+      'riyadh': (city: 'Riyadh', countryCode: 'sa'),
+      'جدة': (city: 'Jeddah', countryCode: 'sa'),
+      'jeddah': (city: 'Jeddah', countryCode: 'sa'),
+      'مكة': (city: 'Mecca', countryCode: 'sa'),
+      'mecca': (city: 'Mecca', countryCode: 'sa'),
+      'المدينة': (city: 'Medina', countryCode: 'sa'),
+      'medina': (city: 'Medina', countryCode: 'sa'),
+      'الدمام': (city: 'Dammam', countryCode: 'sa'),
+      'dammam': (city: 'Dammam', countryCode: 'sa'),
+      'الإمارات': (city: 'United Arab Emirates', countryCode: 'ae'),
+      'الامارات': (city: 'United Arab Emirates', countryCode: 'ae'),
+      'uae': (city: 'United Arab Emirates', countryCode: 'ae'),
+      'united arab emirates': (city: 'United Arab Emirates', countryCode: 'ae'),
+      'دبي': (city: 'Dubai', countryCode: 'ae'),
+      'dubai': (city: 'Dubai', countryCode: 'ae'),
+      'أبوظبي': (city: 'Abu Dhabi', countryCode: 'ae'),
+      'ابوظبي': (city: 'Abu Dhabi', countryCode: 'ae'),
+      'abu dhabi': (city: 'Abu Dhabi', countryCode: 'ae'),
+      'الشارقة': (city: 'Sharjah', countryCode: 'ae'),
+      'sharjah': (city: 'Sharjah', countryCode: 'ae'),
+    };
+
+    return locations[city.toLowerCase()] ?? (city: city, countryCode: 'eg');
+  }
+
   JobMatchModel? _mapJob(
     Map<String, dynamic> raw, {
     required List<String> skills,
     required String targetRole,
-    required CareerPreferencesModel? preferences,
   }) {
     final rawTitle = _nonEmptyString(raw['job_title']);
     if (rawTitle == null) return null;
@@ -186,12 +259,11 @@ class JSearchJobsRepository {
     final applyUrl = _extractApplyUrl(raw);
     final description = _nonEmptyString(raw['job_description']) ?? '';
 
-    final match = _computeMatchBreakdown(
+    final match = computeMatchBreakdown(
       title: title,
       description: description,
       skills: skills,
       targetRole: targetRole,
-      preferences: preferences,
     );
 
     return JobMatchModel(
@@ -260,27 +332,24 @@ class JSearchJobsRepository {
     return null;
   }
 
+  @visibleForTesting
   ({int score, List<String> matchedSkills, List<String> missingSkills})
-      _computeMatchBreakdown({
+      computeMatchBreakdown({
     required String title,
     required String description,
     required List<String> skills,
     required String targetRole,
-    required CareerPreferencesModel? preferences,
   }) {
-    final searchable = '$title $description'.toLowerCase();
-    final matched =
-        skills.where((skill) => _containsSkill(searchable, skill)).toList();
-
-    final preferenceTerms = <String>{
-      targetRole,
-      if (preferences?.track.trim().isNotEmpty == true) preferences!.track,
-      if (preferences?.workType.trim().isNotEmpty == true)
-        preferences!.workType,
-    }.where((term) => term.trim().isNotEmpty).toList();
-
-    final preferenceMatches = preferenceTerms
-        .where((term) => _containsSkill(searchable, term))
+    final searchable = '$title $description';
+    final requiredSkills = LocalResumeAnalyzer.skillKeywords.entries
+        .where((entry) =>
+            entry.value.any((term) => _containsSkill(searchable, term)))
+        .map((entry) => entry.key)
+        .toList();
+    final normalizedCvSkills = _canonicalSkills(skills);
+    final matched = requiredSkills.where(normalizedCvSkills.contains).toList();
+    final missing = requiredSkills
+        .where((skill) => !normalizedCvSkills.contains(skill))
         .toList();
 
     final roleWords = targetRole
@@ -291,15 +360,29 @@ class JSearchJobsRepository {
     final titleLower = title.toLowerCase();
     final roleScore =
         roleWords.any((word) => titleLower.contains(word)) ? 40 : 0;
-    final skillScore =
-        skills.isEmpty ? 0 : (matched.length * 60 / skills.length).round();
-    final preferenceBonus = preferenceMatches.length * 5;
+    final skillScore = requiredSkills.isEmpty
+        ? 0
+        : (matched.length * 60 / requiredSkills.length).round();
 
     return (
-      score: (roleScore + skillScore + preferenceBonus).clamp(0, 100),
-      matchedSkills: {...matched, ...preferenceMatches}.toList(),
-      missingSkills: skills.where((skill) => !matched.contains(skill)).toList(),
+      score: (roleScore + skillScore).clamp(0, 100),
+      matchedSkills: matched,
+      missingSkills: missing,
     );
+  }
+
+  Set<String> _canonicalSkills(List<String> skills) {
+    // The AI may combine skills, such as "Flutter & Dart" or
+    // "REST API integration", so look for whole terms inside each one.
+    final normalized =
+        skills.map((skill) => skill.trim().toLowerCase()).toSet();
+    return LocalResumeAnalyzer.skillKeywords.entries
+        .where((entry) =>
+            normalized.contains(entry.key.toLowerCase()) ||
+            entry.value.any((term) =>
+                normalized.any((skill) => _containsSkill(skill, term))))
+        .map((entry) => entry.key)
+        .toSet();
   }
 
   String? _nonEmptyString(dynamic item) {
@@ -312,7 +395,11 @@ class JSearchJobsRepository {
   bool _containsSkill(String text, String skill) {
     final normalized = skill.trim().toLowerCase();
     if (normalized.isEmpty) return false;
-    return text.contains(normalized);
+    final pattern = RegExp(
+      '(?<![a-z0-9])${RegExp.escape(normalized)}(?![a-z0-9])',
+      caseSensitive: false,
+    );
+    return pattern.hasMatch(text);
   }
 
   void close() => _client.close();

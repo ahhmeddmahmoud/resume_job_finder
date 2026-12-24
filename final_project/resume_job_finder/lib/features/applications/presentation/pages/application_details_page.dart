@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,10 +7,11 @@ import '../../../../core/localization/app_strings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/brand_widgets.dart';
 import '../../../jobs/presentation/widgets/job_cards.dart';
+import '../../cubit/applications_cubit.dart';
 import '../../models/job_application_model.dart';
 import '../widgets/application_status_badge.dart';
 
-/// Application details without an application-stage tracker.
+/// Application details with an editable application stage.
 class ApplicationDetailsPage extends StatelessWidget {
   const ApplicationDetailsPage({
     super.key,
@@ -17,6 +19,13 @@ class ApplicationDetailsPage extends StatelessWidget {
   });
 
   final JobApplicationModel application;
+
+  JobApplicationModel _currentApplication(ApplicationsState state) {
+    return state.applications.firstWhere(
+      (item) => item.id == application.id,
+      orElse: () => application,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +80,11 @@ class ApplicationDetailsPage extends StatelessWidget {
                   children: [
                     Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: ApplicationStatusBadge(status: application.status),
+                      child: BlocBuilder<ApplicationsCubit, ApplicationsState>(
+                        builder: (context, state) => ApplicationStatusBadge(
+                          status: _currentApplication(state).status,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Text(
@@ -170,6 +183,65 @@ class ApplicationDetailsPage extends StatelessWidget {
                         ),
                       ),
                     ],
+                    const SizedBox(height: 22),
+                    SectionTitle(
+                      strings.tr('وصلت لفين؟', 'Where are you now?'),
+                    ),
+                    const SizedBox(height: 10),
+                    BlocConsumer<ApplicationsCubit, ApplicationsState>(
+                      listenWhen: (previous, current) =>
+                          previous.status != current.status &&
+                          current.status == ApplicationsStateStatus.error,
+                      listener: (context, state) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              state.errorMessage ??
+                                  strings.tr(
+                                    'تعذر تحديث حالة الطلب.',
+                                    'Could not update application status.',
+                                  ),
+                            ),
+                          ),
+                        );
+                      },
+                      builder: (context, state) {
+                        final current = _currentApplication(state);
+                        // "submitted" is the old name of "applied".
+                        final selected =
+                            current.status == ApplicationStatus.submitted
+                                ? ApplicationStatus.applied
+                                : current.status;
+                        return Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final status in ApplicationStatus.values)
+                              if (status != ApplicationStatus.submitted)
+                                ChoiceChip(
+                                  showCheckmark: false,
+                                  label: Text(
+                                    status.localizedLabel(
+                                      isArabic: strings.isArabic,
+                                    ),
+                                    style: TextStyle(
+                                      color: status == selected
+                                          ? Colors.white
+                                          : null,
+                                    ),
+                                  ),
+                                  selected: status == selected,
+                                  onSelected: (_) {
+                                    if (status == selected) return;
+                                    context
+                                        .read<ApplicationsCubit>()
+                                        .updateStatus(current, status);
+                                  },
+                                ),
+                          ],
+                        );
+                      },
+                    ),
                     const SizedBox(height: 24),
                     OutlinedButton(
                       onPressed: () => context.pop(),

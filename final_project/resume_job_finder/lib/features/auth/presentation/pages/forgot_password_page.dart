@@ -99,10 +99,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                         OutlinedButton.icon(
                           onPressed: () {
                             context.read<AuthCubit>().clearStatus();
-                            context.push(AppRoutes.resetPassword);
+                            context.go(AppRoutes.login);
                           },
-                          icon: const Icon(Icons.lock_reset_rounded),
-                          label: Text(strings.proceedToReset),
+                          icon: const Icon(Icons.login_rounded),
+                          label: Text(strings.backToLogin),
                         ),
                       ],
                     ],

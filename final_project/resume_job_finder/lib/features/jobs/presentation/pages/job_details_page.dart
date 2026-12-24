@@ -61,6 +61,18 @@ class JobDetailsPage extends StatelessWidget {
       );
       return;
     }
+    if (context.read<ApplicationsCubit>().state.status ==
+        ApplicationsStateStatus.alreadyApplied) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(strings.tr(
+            'قدّمت على الوظيفة دي قبل كده.',
+            'You already applied for this job.',
+          )),
+        ),
+      );
+      return;
+    }
     context.push(AppRoutes.applyConfirmation, extra: job);
   }
 
@@ -136,10 +148,9 @@ class JobDetailsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final strings = AppStrings.of(context);
-    final cvSkills = job.matchedSkills.isNotEmpty
-        ? job.matchedSkills
-        : (context.watch<ResumeMatchingCubit>().state.analysis?.matchedSkills ??
-            const []);
+    final hasAnalysis =
+        context.watch<ResumeMatchingCubit>().state.analysis != null;
+    final matchedSkills = job.matchedSkills;
     final locationLabel = job.isRemote &&
             (job.location.isEmpty || job.location.toLowerCase() == 'remote')
         ? strings.tr('عن بُعد', 'Remote')
@@ -190,24 +201,29 @@ class JobDetailsPage extends StatelessWidget {
                           const SizedBox(height: 20),
                           SectionTitle(
                             strings.tr(
-                              'المهارات الأساسية المطلوبة',
-                              'Required Core Skills',
+                              'مهاراتك المطلوبة هنا',
+                              'Your Skills That Match',
                             ),
                           ),
                           const SizedBox(height: 10),
-                          if (cvSkills.isEmpty)
+                          if (matchedSkills.isEmpty)
                             Text(
-                              strings.tr(
-                                'ارفع سيرتك الذاتية لعرض المهارات المتطابقة.',
-                                'Upload your resume to see matched skills.',
-                              ),
+                              hasAnalysis
+                                  ? strings.tr(
+                                      'الإعلان ما ذكرش مهارات موجودة في سيرتك.',
+                                      'The posting does not mention skills from your resume.',
+                                    )
+                                  : strings.tr(
+                                      'ارفع سيرتك الذاتية لعرض المهارات المتطابقة.',
+                                      'Upload your resume to see matched skills.',
+                                    ),
                             )
                           else
                             Wrap(
                               spacing: 8,
                               runSpacing: 8,
                               children: [
-                                for (final skill in cvSkills.take(6))
+                                for (final skill in matchedSkills.take(6))
                                   SkillChipBadge(label: skill, isMatched: true),
                               ],
                             ),
@@ -255,12 +271,17 @@ class JobDetailsPage extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
                 child: BlocBuilder<ApplicationsCubit, ApplicationsState>(
                   builder: (context, appState) {
+                    final alreadyApplied = appState.hasAppliedTo(job);
                     return GradientPrimaryButton(
-                      label: strings.tr('قدّم على الوظيفة', 'Apply Now'),
+                      label: alreadyApplied
+                          ? strings.tr('تم التقديم', 'Already Applied')
+                          : strings.tr('قدّم على الوظيفة', 'Apply Now'),
                       isAccent: true,
                       isLoading:
                           appState.status == ApplicationsStateStatus.submitting,
-                      onPressed: () => _handleApplyPressed(context, strings),
+                      onPressed: alreadyApplied
+                          ? null
+                          : () => _handleApplyPressed(context, strings),
                     );
                   },
                 ),

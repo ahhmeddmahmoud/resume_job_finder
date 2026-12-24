@@ -1,9 +1,9 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/localization/app_strings.dart';
-import '../../../../core/routing/app_routes.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_status_banner.dart';
 import '../../../../core/widgets/brand_widgets.dart';
@@ -21,11 +21,22 @@ class ResetPasswordPage extends StatefulWidget {
 
 class _ResetPasswordPageState extends State<ResetPasswordPage> {
   final _formKey = GlobalKey<FormState>();
+  final _currentPasswordController = TextEditingController();
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    // Drop the result of an earlier visit so the form always starts clean.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<AuthCubit>().clearStatus();
+    });
+  }
+
+  @override
   void dispose() {
+    _currentPasswordController.dispose();
     _newPasswordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -34,11 +45,12 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final strings = AppStrings.of(context);
-    context.read<AuthCubit>().resetPassword(
+    context.read<AuthCubit>().changePassword(
+          currentPassword: _currentPasswordController.text,
           newPassword: _newPasswordController.text,
           genericErrorMessage: strings.tr(
-            'كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل.',
-            'New password must be at least 6 characters.',
+            'تعذر تغيير كلمة المرور. حاول مرة أخرى.',
+            'Could not change the password. Please try again.',
           ),
         );
   }
@@ -46,6 +58,10 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
+    final requiresCurrentPassword = FirebaseAuth
+            .instance.currentUser?.providerData
+            .any((info) => info.providerId == EmailAuthProvider.PROVIDER_ID) ??
+        false;
 
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, state) {
@@ -77,6 +93,24 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                         AppStatusBanner(
                           message: strings.resetPasswordSuccess,
                           type: BannerType.success,
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      if (requiresCurrentPassword) ...[
+                        CustomTextField(
+                          controller: _currentPasswordController,
+                          label: strings.currentPasswordLabel,
+                          hint: strings.passwordHint,
+                          prefixIcon: Icons.lock_outline_rounded,
+                          isPassword: true,
+                          textInputAction: TextInputAction.next,
+                          enabled: !state.isLoading && !isSuccess,
+                          validator: (value) => (value == null || value.isEmpty)
+                              ? strings.tr(
+                                  'أدخل كلمة المرور الحالية.',
+                                  'Enter your current password.',
+                                )
+                              : null,
                         ),
                         const SizedBox(height: 16),
                       ],
@@ -114,10 +148,10 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                         )
                       else
                         PrimaryButton(
-                          label: strings.backToLogin,
+                          label: strings.tr('تمام', 'Done'),
                           onPressed: () {
                             context.read<AuthCubit>().clearStatus();
-                            context.go(AppRoutes.login);
+                            context.pop();
                           },
                         ),
                     ],

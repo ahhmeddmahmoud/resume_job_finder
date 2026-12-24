@@ -12,6 +12,8 @@ class AppStrings {
     return AppStrings._(code == 'ar');
   }
 
+  static AppStrings forLocaleCode(String code) => AppStrings._(code == 'ar');
+
   String tr(String ar, String en) => isArabic ? ar : en;
 
   // App
@@ -29,6 +31,11 @@ class AppStrings {
   String get loading => tr('جاري التحميل...', 'Loading...');
   String get backToLogin => tr('العودة لتسجيل الدخول', 'Back to Login');
   String get switchLanguage => tr('English', 'العربية');
+  String get tabHome => tr('الرئيسية', 'Home');
+  String get tabJobs => tr('الوظائف', 'Jobs');
+  String get tabSaved => tr('المحفوظة', 'Saved');
+  String get tabApplications => tr('طلباتي', 'Applications');
+  String get tabProfile => tr('حسابي', 'Profile');
 
   // Onboarding
   String get onboardingTitle1 => tr(
@@ -66,6 +73,8 @@ class AppStrings {
   String get emailLabel => tr('البريد الإلكتروني', 'Email Address');
   String get emailHint => tr('example@domain.com', 'example@domain.com');
   String get passwordLabel => tr('كلمة المرور', 'Password');
+  String get currentPasswordLabel =>
+      tr('كلمة المرور الحالية', 'Current Password');
   String get passwordHint => tr('اكتب كلمة المرور', 'Enter your password');
   String get forgotPassword => tr('نسيت كلمة المرور؟', 'Forgot Password?');
   String get loginButton => tr('تسجيل الدخول', 'Sign In');
@@ -112,7 +121,6 @@ class AppStrings {
         'تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.',
         'A password reset link has been sent to your email address.',
       );
-  String get proceedToReset => tr('تعيين كلمة مرور جديدة', 'Set New Password');
 
   String get resetPasswordTitle =>
       tr('تعيين كلمة مرور جديدة', 'Reset Password');
@@ -123,8 +131,8 @@ class AppStrings {
   String get newPasswordLabel => tr('كلمة المرور الجديدة', 'New Password');
   String get resetPasswordButton => tr('حفظ كلمة المرور', 'Save Password');
   String get resetPasswordSuccess => tr(
-        'تم تحديث كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.',
-        'Password updated successfully. You can now sign in.',
+        'تم تحديث كلمة المرور بنجاح.',
+        'Password updated successfully.',
       );
 
   // Career Preferences

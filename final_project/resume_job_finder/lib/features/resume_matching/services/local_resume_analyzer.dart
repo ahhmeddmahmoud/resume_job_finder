@@ -5,7 +5,7 @@ import '../models/resume_analysis_model.dart';
 class LocalResumeAnalyzer {
   const LocalResumeAnalyzer();
 
-  static const Map<String, List<String>> _skillKeywords = {
+  static const Map<String, List<String>> skillKeywords = {
     'Flutter': ['flutter'],
     'Dart': ['dart'],
     'BLoC / Cubit': ['bloc', 'cubit', 'flutter_bloc'],
@@ -24,6 +24,7 @@ class LocalResumeAnalyzer {
     'Node.js': ['node.js', 'nodejs', 'express', 'nestjs'],
     'Python': ['python', 'django', 'fastapi', 'flask'],
     'Java': ['java', 'spring', 'spring boot'],
+    'C++': ['c++'],
     'C# / .NET': ['c#', '.net', 'asp.net'],
     'Kotlin': ['kotlin', 'jetpack compose', 'android sdk'],
     'Swift': ['swift', 'swiftui', 'uikit', 'ios'],
@@ -126,8 +127,6 @@ class LocalResumeAnalyzer {
 
     final matchedSkills =
         coreSkills.where((skill) => extractedSkills.contains(skill)).toList();
-    final effectiveMatchedSkills =
-        matchedSkills.isNotEmpty ? matchedSkills : extractedSkills;
 
     final missingSkills = coreSkills
         .where((skill) => !extractedSkills.contains(skill))
@@ -143,9 +142,8 @@ class LocalResumeAnalyzer {
       preferences: preferences,
     );
 
-    final coreRatio = coreSkills.isEmpty
-        ? 0.5
-        : effectiveMatchedSkills.length / coreSkills.length;
+    final coreRatio =
+        coreSkills.isEmpty ? 0.5 : matchedSkills.length / coreSkills.length;
     final expBonus = experienceYears >= 3 ? 15 : (experienceYears >= 1 ? 8 : 4);
     final topJobScore =
         recommendedJobs.isNotEmpty ? recommendedJobs.first.matchPercentage : 45;
@@ -175,7 +173,7 @@ class LocalResumeAnalyzer {
       matchPercentage: overallMatchPercentage,
       summary: summary,
       skills: extractedSkills,
-      matchedSkills: effectiveMatchedSkills,
+      matchedSkills: matchedSkills,
       strengths: strengths,
       missingSkills: missingSkills.isNotEmpty
           ? missingSkills
@@ -189,7 +187,7 @@ class LocalResumeAnalyzer {
 
   List<String> _extractSkills(String lowerText) {
     final found = <String>[];
-    for (final entry in _skillKeywords.entries) {
+    for (final entry in skillKeywords.entries) {
       final hasMatch = entry.value.any((keyword) {
         final pattern = RegExp(
           '(?<![a-z0-9])${RegExp.escape(keyword)}(?![a-z0-9])',
@@ -298,7 +296,7 @@ class LocalResumeAnalyzer {
   }) {
     final city = preferences?.preferredCity ?? 'Cairo';
     final workType = preferences?.workType ?? 'Full-time';
-    final level = preferences?.experienceLevel ?? 'Junior';
+    final level = _englishExperienceLevel(preferences?.experienceLevel);
 
     final templates = <({
       String title,
@@ -463,5 +461,16 @@ class LocalResumeAnalyzer {
         .toList()
       ..sort((a, b) => b.matchPercentage.compareTo(a.matchPercentage));
     return relevant.take(5).toList();
+  }
+
+  String _englishExperienceLevel(String? value) {
+    final level = value?.trim().toLowerCase() ?? '';
+    if (level == 'متوسط' || level == 'mid-level' || level == 'mid level') {
+      return 'Mid-level';
+    }
+    if (level == 'متقدم' || level == 'senior' || level == 'advanced') {
+      return 'Senior';
+    }
+    return 'Junior';
   }
 }

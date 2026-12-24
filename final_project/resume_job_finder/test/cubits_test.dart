@@ -44,6 +44,15 @@ class _FakeAuthRepository implements AuthRepository {
   Future<void> sendPasswordResetEmail(String email) async {}
 
   @override
+  Future<void> deleteAccount({String? password}) async {}
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {}
+
+  @override
   Future<UserModel> signInWithEmail({
     required String email,
     required String password,

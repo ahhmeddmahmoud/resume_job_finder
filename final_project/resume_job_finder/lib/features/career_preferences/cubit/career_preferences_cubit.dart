@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/storage/local_storage_service.dart';
+import '../../../core/localization/app_strings.dart';
 import '../../auth/data/auth_repository.dart';
 import '../models/career_preferences_model.dart';
 import 'career_preferences_state.dart';
@@ -134,6 +135,7 @@ class CareerPreferencesCubit extends Cubit<CareerPreferencesState> {
       state.copyWith(
         status: CareerPreferencesStatus.loading,
         errorMessage: null,
+        clearErrorMessage: true,
       ),
     );
 
@@ -179,13 +181,15 @@ class CareerPreferencesCubit extends Cubit<CareerPreferencesState> {
       }
 
       emit(state.copyWith(status: CareerPreferencesStatus.saved));
-    } on FirebaseException catch (e) {
+    } on FirebaseException {
       if (isClosed) return;
       emit(
         state.copyWith(
           status: CareerPreferencesStatus.error,
-          errorMessage: e.message ??
-              'تعذر حفظ التفضيلات في السحابة، تحقق من اتصال الإنترنت.',
+          errorMessage: AppStrings.forLocaleCode(_storage.localeCode).tr(
+            'تعذر حفظ التفضيلات في السحابة، تحقق من اتصال الإنترنت.',
+            'Could not save preferences to the cloud. Check your connection.',
+          ),
         ),
       );
     } catch (_) {
@@ -193,7 +197,10 @@ class CareerPreferencesCubit extends Cubit<CareerPreferencesState> {
       emit(
         state.copyWith(
           status: CareerPreferencesStatus.error,
-          errorMessage: 'حدث خطأ أثناء حفظ التفضيلات، حاول مرة أخرى.',
+          errorMessage: AppStrings.forLocaleCode(_storage.localeCode).tr(
+            'حدث خطأ أثناء حفظ التفضيلات، حاول مرة أخرى.',
+            'Could not save preferences. Please try again.',
+          ),
         ),
       );
     }

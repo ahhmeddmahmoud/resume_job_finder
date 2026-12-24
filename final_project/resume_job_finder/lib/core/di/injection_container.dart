@@ -14,6 +14,7 @@ import '../../features/jobs/data/jsearch_jobs_repository.dart';
 import '../../features/jobs/data/jobs_repository.dart';
 import '../../features/onboarding/cubit/onboarding_cubit.dart';
 import '../../features/profile/cubit/profile_cubit.dart';
+import '../../features/profile_photo/data/profile_photo_local_data_source.dart';
 import '../../features/resume_matching/cubit/resume_matching_cubit.dart';
 import '../../features/resume_matching/data/resume_matching_repository.dart';
 import '../../features/resume_matching/services/gemini_resume_service.dart';
@@ -39,11 +40,16 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<FirebaseAuth>(() => FirebaseAuth.instance);
   sl.registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance);
   sl.registerLazySingleton<GoogleSignIn>(() => GoogleSignIn());
+  sl.registerLazySingleton<ProfilePhotoLocalDataSource>(
+    () => ProfilePhotoLocalDataSource(sl<SharedPreferences>()),
+  );
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepository(
       firebaseAuth: sl<FirebaseAuth>(),
       firestore: sl<FirebaseFirestore>(),
       googleSignIn: sl<GoogleSignIn>(),
+      storage: sl<LocalStorageService>(),
+      profilePhotoDataSource: sl<ProfilePhotoLocalDataSource>(),
     ),
   );
 
@@ -67,7 +73,7 @@ Future<void> initDependencies() async {
     ),
   );
   sl.registerLazySingleton<JSearchJobsRepository>(
-    () => JSearchJobsRepository(),
+    () => JSearchJobsRepository(searchCountryWhenEmpty: true),
   );
   sl.registerLazySingleton<JobsRepository>(
     () => JobsRepository(
@@ -99,16 +105,21 @@ Future<void> initDependencies() async {
       repository: sl<ResumeMatchingRepository>(),
       jobsRepository: sl<JSearchJobsRepository>(),
       firebaseAuth: sl<FirebaseAuth>(),
+      storage: sl<LocalStorageService>(),
     )..loadLatestAnalysis(),
   );
   sl.registerLazySingleton<SavedJobsCubit>(
-    () => SavedJobsCubit(sl<JobsRepository>(), sl<FirebaseAuth>())
-      ..loadSavedJobs(),
+    () => SavedJobsCubit(
+      sl<JobsRepository>(),
+      sl<FirebaseAuth>(),
+      sl<LocalStorageService>(),
+    )..loadSavedJobs(),
   );
   sl.registerLazySingleton<ApplicationsCubit>(
     () => ApplicationsCubit(
       sl<ApplicationsRepository>(),
       sl<FirebaseAuth>(),
+      sl<LocalStorageService>(),
     )..loadApplications(),
   );
 
@@ -132,6 +143,7 @@ Future<void> initDependencies() async {
     () => ProfileCubit(
       firebaseAuth: sl<FirebaseAuth>(),
       firestore: sl<FirebaseFirestore>(),
+      storage: sl<LocalStorageService>(),
     ),
   );
 }

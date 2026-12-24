@@ -48,7 +48,9 @@ class JobsRepository {
     if (ref == null) return;
     await ref.doc(jobDocId(job)).set({
       ...job.toJson(),
-      'savedAt': FieldValue.serverTimestamp(),
+      // A concrete timestamp is queryable immediately, without waiting for
+      // the serverTimestamp transform to resolve in the local snapshot.
+      'savedAt': Timestamp.fromDate(DateTime.now()),
     });
   }
 

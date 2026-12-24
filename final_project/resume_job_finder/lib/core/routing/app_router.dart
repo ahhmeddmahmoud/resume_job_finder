@@ -1,4 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/applications/models/job_application_model.dart';
@@ -31,6 +34,8 @@ import 'app_routes.dart';
 class AppRouter {
   AppRouter._();
 
+  static final _authRefresh = _AuthRefreshListenable();
+
   static const Set<String> _publicRoutes = {
     AppRoutes.splash,
     AppRoutes.onboarding,
@@ -41,12 +46,13 @@ class AppRouter {
 
   static final GoRouter router = GoRouter(
     initialLocation: AppRoutes.splash,
+    refreshListenable: _authRefresh,
     redirect: (context, state) {
       final location = state.matchedLocation;
       if (_publicRoutes.contains(location)) return null;
 
       final currentUser = FirebaseAuth.instance.currentUser;
-      if (currentUser == null && location != AppRoutes.resetPassword) {
+      if (currentUser == null) {
         return AppRoutes.login;
       }
       return null;
@@ -78,7 +84,9 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.careerPreferences,
-        builder: (context, state) => const CareerPreferencesPage(),
+        builder: (context, state) => CareerPreferencesPage(
+          isEditing: state.extra == true,
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -146,21 +154,26 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.jobDetails,
         builder: (context, state) {
-          final job = state.extra as JobMatchModel;
+          final job = state.extra;
+          if (job is! JobMatchModel) return const JobFinderPage();
           return JobDetailsPage(job: job);
         },
       ),
       GoRoute(
         path: AppRoutes.applyConfirmation,
         builder: (context, state) {
-          final job = state.extra as JobMatchModel;
+          final job = state.extra;
+          if (job is! JobMatchModel) return const JobFinderPage();
           return ApplyConfirmationPage(job: job);
         },
       ),
       GoRoute(
         path: AppRoutes.applicationDetails,
         builder: (context, state) {
-          final application = state.extra as JobApplicationModel;
+          final application = state.extra;
+          if (application is! JobApplicationModel) {
+            return const ApplicationsTrackerPage();
+          }
           return ApplicationDetailsPage(application: application);
         },
       ),
@@ -178,4 +191,20 @@ class AppRouter {
       ),
     ],
   );
+}
+
+class _AuthRefreshListenable extends ChangeNotifier {
+  _AuthRefreshListenable() {
+    _subscription = FirebaseAuth.instance.authStateChanges().listen((_) {
+      notifyListeners();
+    });
+  }
+
+  late final StreamSubscription<User?> _subscription;
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
+  }
 }

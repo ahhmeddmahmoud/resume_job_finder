@@ -57,8 +57,8 @@ class ApplyConfirmationPage extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   strings.tr(
-                    'سجّلنا طلبك. خطوة كمان لقدام.',
-                    'Your application is recorded. One more step forward.',
+                    'ضفنا الوظيفة لطلباتك. إحنا ما بعتناش طلب للشركة، فلو لسه ما قدّمتش استخدم رابط التقديم.',
+                    'The job is in your tracker. We did not send an application to the company, so use the application link if you have not applied yet.',
                   ),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(

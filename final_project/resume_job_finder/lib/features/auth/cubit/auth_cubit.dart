@@ -117,7 +117,24 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   void clearStatus() {
-    emit(state.copyWith(status: AuthStatus.initial, errorMessage: null));
+    emit(state.copyWith(
+        status: AuthStatus.initial,
+        errorMessage: null,
+        clearErrorMessage: true));
+  }
+
+  Future<void> updateUserName(String name) async {
+    final user = state.user;
+    if (user == null) return;
+    final updated = user.copyWith(name: name.trim());
+    await _storage.saveUserSession(
+      name: updated.name,
+      email: updated.email,
+      uid: updated.uid,
+    );
+    if (!isClosed && state.user?.uid == updated.uid) {
+      emit(state.copyWith(user: updated));
+    }
   }
 
   Future<void> login({
@@ -125,7 +142,10 @@ class AuthCubit extends Cubit<AuthState> {
     required String password,
     required String invalidCredentialsMessage,
   }) async {
-    emit(state.copyWith(status: AuthStatus.loading, errorMessage: null));
+    emit(state.copyWith(
+        status: AuthStatus.loading,
+        errorMessage: null,
+        clearErrorMessage: true));
     try {
       final user = await _authRepository.signInWithEmail(
         email: email,
@@ -145,7 +165,10 @@ class AuthCubit extends Cubit<AuthState> {
       emit(
         state.copyWith(
           status: AuthStatus.error,
-          errorMessage: AuthRepository.mapFirebaseAuthError(e),
+          errorMessage: AuthRepository.mapFirebaseAuthError(
+            e,
+            isArabic: _storage.localeCode == 'ar',
+          ),
         ),
       );
     } catch (_) {
@@ -160,16 +183,21 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<void> loginWithGoogle({
-    String genericErrorMessage =
-        'تعذر تسجيل الدخول عبر حساب Google. حاول مرة أخرى.',
+    required String genericErrorMessage,
   }) async {
-    emit(state.copyWith(status: AuthStatus.loading, errorMessage: null));
+    emit(state.copyWith(
+        status: AuthStatus.loading,
+        errorMessage: null,
+        clearErrorMessage: true));
     try {
       final user = await _authRepository.signInWithGoogle();
       if (isClosed) return;
 
       if (user == null) {
-        emit(state.copyWith(status: AuthStatus.initial, errorMessage: null));
+        emit(state.copyWith(
+            status: AuthStatus.initial,
+            errorMessage: null,
+            clearErrorMessage: true));
         return;
       }
 
@@ -187,7 +215,10 @@ class AuthCubit extends Cubit<AuthState> {
       emit(
         state.copyWith(
           status: AuthStatus.error,
-          errorMessage: AuthRepository.mapFirebaseAuthError(e),
+          errorMessage: AuthRepository.mapFirebaseAuthError(
+            e,
+            isArabic: _storage.localeCode == 'ar',
+          ),
         ),
       );
     } catch (_) {
@@ -207,7 +238,10 @@ class AuthCubit extends Cubit<AuthState> {
     required String password,
     required String genericErrorMessage,
   }) async {
-    emit(state.copyWith(status: AuthStatus.loading, errorMessage: null));
+    emit(state.copyWith(
+        status: AuthStatus.loading,
+        errorMessage: null,
+        clearErrorMessage: true));
     try {
       final user = await _authRepository.signUpWithEmail(
         fullName: fullName,
@@ -228,7 +262,10 @@ class AuthCubit extends Cubit<AuthState> {
       emit(
         state.copyWith(
           status: AuthStatus.error,
-          errorMessage: AuthRepository.mapFirebaseAuthError(e),
+          errorMessage: AuthRepository.mapFirebaseAuthError(
+            e,
+            isArabic: _storage.localeCode == 'ar',
+          ),
         ),
       );
     } catch (_) {
@@ -246,7 +283,10 @@ class AuthCubit extends Cubit<AuthState> {
     required String email,
     required String genericErrorMessage,
   }) async {
-    emit(state.copyWith(status: AuthStatus.loading, errorMessage: null));
+    emit(state.copyWith(
+        status: AuthStatus.loading,
+        errorMessage: null,
+        clearErrorMessage: true));
     try {
       final normalizedEmail = email.trim();
       await _authRepository.sendPasswordResetEmail(normalizedEmail);
@@ -257,6 +297,7 @@ class AuthCubit extends Cubit<AuthState> {
           status: AuthStatus.resetLinkSent,
           resetEmail: normalizedEmail,
           errorMessage: null,
+          clearErrorMessage: true,
         ),
       );
     } on FirebaseAuthException catch (e) {
@@ -264,7 +305,10 @@ class AuthCubit extends Cubit<AuthState> {
       emit(
         state.copyWith(
           status: AuthStatus.error,
-          errorMessage: AuthRepository.mapFirebaseAuthError(e),
+          errorMessage: AuthRepository.mapFirebaseAuthError(
+            e,
+            isArabic: _storage.localeCode == 'ar',
+          ),
         ),
       );
     } catch (_) {
@@ -278,29 +322,26 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<void> resetPassword({
+  Future<void> changePassword({
+    required String currentPassword,
     required String newPassword,
     required String genericErrorMessage,
   }) async {
-    emit(state.copyWith(status: AuthStatus.loading, errorMessage: null));
+    emit(state.copyWith(
+        status: AuthStatus.loading,
+        errorMessage: null,
+        clearErrorMessage: true));
     try {
-      final currentUser = _authRepository.currentUser;
-      if (currentUser == null) {
-        emit(
-          state.copyWith(
-            status: AuthStatus.error,
-            errorMessage:
-                'يرجى فتح رابط إعادة التعيين المرسل إلى بريدك الإلكتروني.',
-          ),
-        );
-        return;
-      }
-      await currentUser.updatePassword(newPassword);
+      await _authRepository.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
       if (isClosed) return;
       emit(
         state.copyWith(
           status: AuthStatus.passwordResetSuccess,
           errorMessage: null,
+          clearErrorMessage: true,
         ),
       );
     } on FirebaseAuthException catch (e) {
@@ -308,7 +349,10 @@ class AuthCubit extends Cubit<AuthState> {
       emit(
         state.copyWith(
           status: AuthStatus.error,
-          errorMessage: AuthRepository.mapFirebaseAuthError(e),
+          errorMessage: AuthRepository.mapFirebaseAuthError(
+            e,
+            isArabic: _storage.localeCode == 'ar',
+          ),
         ),
       );
     } catch (_) {
@@ -328,6 +372,41 @@ class AuthCubit extends Cubit<AuthState> {
     await _storage.clearUserSession();
     if (isClosed) return;
     emit(const AuthState(status: AuthStatus.loggedOut));
+  }
+
+  Future<bool> deleteAccount({
+    String? password,
+    required String genericErrorMessage,
+  }) async {
+    emit(state.copyWith(
+        status: AuthStatus.loading,
+        errorMessage: null,
+        clearErrorMessage: true));
+    try {
+      await _authRepository.deleteAccount(password: password);
+      _sessionSyncVersion++;
+      await _storage.clearUserSession();
+      if (isClosed) return false;
+      emit(const AuthState(status: AuthStatus.loggedOut));
+      return true;
+    } on FirebaseAuthException catch (e) {
+      if (isClosed) return false;
+      emit(state.copyWith(
+        status: AuthStatus.error,
+        errorMessage: AuthRepository.mapFirebaseAuthError(
+          e,
+          isArabic: _storage.localeCode == 'ar',
+        ),
+      ));
+      return false;
+    } catch (_) {
+      if (isClosed) return false;
+      emit(state.copyWith(
+        status: AuthStatus.error,
+        errorMessage: genericErrorMessage,
+      ));
+      return false;
+    }
   }
 
   Future<void> logout() => signOut();

@@ -15,6 +15,7 @@ JobMatch helps job seekers prepare for applications. Upload a PDF resume to revi
 - [Requirements](#requirements)
 - [Setup and Run](#setup-and-run)
 - [Firebase Setup](#firebase-setup)
+- [Android Release Signing](#android-release-signing)
 - [Service API Keys](#service-api-keys)
 - [Resume Processing and Privacy](#resume-processing-and-privacy)
 - [Data Sources and Limitations](#data-sources-and-limitations)
@@ -105,7 +106,7 @@ Screenshots from the app:
 | Resume analysis | Google Gemini API with a local fallback analyzer |
 | Job search | JSearch API through RapidAPI |
 | External links | url_launcher |
-| Localization and UI | Flutter gen-l10n, Google Fonts, and Shimmer |
+| Localization and UI | Shared Arabic/English AppStrings, Google Fonts, and Shimmer |
 
 ## Project Structure
 
@@ -132,7 +133,6 @@ lib/
 │   ├── resume_matching/   Resume upload, management, analysis, and results
 │   ├── settings/           Settings and privacy
 │   └── splash/             Startup and entry routing
-├── l10n/                   Arabic and English localization files
 ├── firebase_options.dart   Generated Firebase configuration
 └── main.dart               App initialization and state providers
 assets/                     Icons and visual assets
@@ -146,7 +146,7 @@ Feature code is grouped by purpose: `presentation` contains the screens, `cubit`
 
 ## Requirements
 
-- Flutter SDK with Dart `>=3.4.0 <4.0.0`.
+- Flutter SDK `>=3.47.0` with Dart `>=3.4.0 <4.0.0`.
 - Android Studio or Visual Studio Code with the Flutter and Dart extensions.
 - An Android device or emulator.
 - A Firebase project configured for Android.
@@ -182,7 +182,12 @@ Firebase initializes when the app starts. The checked-in `lib/firebase_options.d
 
 1. Create a Firebase project and add an Android app with the package ID `com.example.resume_job_finder`, or update the app ID to match your project.
 2. Enable Email/Password in Firebase Authentication. Configure Google Sign-In if you want to use it.
-3. Create a Cloud Firestore database and set rules so each user can access only their own data.
+3. Create a Cloud Firestore database and deploy the included user-scoped rules from this project directory:
+
+   ```powershell
+   firebase use YOUR_FIREBASE_PROJECT_ID
+   firebase deploy --only firestore:rules
+   ```
 4. Install and run the FlutterFire CLI to generate platform configuration:
 
    ```powershell
@@ -193,6 +198,19 @@ Firebase initializes when the app starts. The checked-in `lib/firebase_options.d
 5. Fetch packages and run the app on Android.
 
 For a new Firebase project, make sure the Android configuration and Google services file match the application ID. Generate platform settings before running on iOS, web, or desktop.
+
+## Android Release Signing
+
+Release builds use the Android upload key configured in `android/key.properties`. Create the file locally with these entries; keep the real passwords and keystore out of version control:
+
+```properties
+storePassword=<keystore password>
+keyPassword=<key password>
+keyAlias=<key alias>
+storeFile=upload-keystore.jks
+```
+
+Place the keystore at `android/upload-keystore.jks` or set `storeFile` to another path relative to the `android` directory. Both `key.properties` and keystore files are ignored by Git. Configure this file before creating a release build.
 
 ## Service API Keys
 

@@ -7,8 +7,9 @@ import 'package:resume_job_finder/features/jobs/presentation/widgets/jobs_loadin
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/gradient_primary_button.dart';
+import '../../../../core/widgets/app_status_banner.dart';
 import '../../../../core/widgets/brand_widgets.dart';
+import '../../../../core/widgets/gradient_primary_button.dart';
 import '../../../resume_matching/cubit/resume_matching_cubit.dart';
 import '../../../resume_matching/cubit/resume_matching_state.dart';
 import '../../../resume_matching/models/resume_analysis_model.dart';
@@ -124,6 +125,14 @@ class _JobFinderPageState extends State<JobFinderPage> {
                           ),
                         ),
                       ),
+                      if (cvState.errorMessage != null)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                          child: AppStatusBanner(
+                            message: cvState.errorMessage!,
+                            type: BannerType.info,
+                          ),
+                        ),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: TextField(

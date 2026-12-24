@@ -12,6 +12,7 @@ class ResumeMatchingState extends Equatable {
     this.progressPercent = 0,
     this.currentStepIndex = 0,
     this.errorMessage,
+    this.saveWarning = false,
   });
 
   final ResumeMatchingStatus status;
@@ -20,6 +21,7 @@ class ResumeMatchingState extends Equatable {
   final int progressPercent;
   final int currentStepIndex;
   final String? errorMessage;
+  final bool saveWarning;
 
   bool get isLoading => status == ResumeMatchingStatus.loading;
 
@@ -31,6 +33,8 @@ class ResumeMatchingState extends Equatable {
     int? progressPercent,
     int? currentStepIndex,
     String? errorMessage,
+    bool clearErrorMessage = false,
+    bool? saveWarning,
   }) {
     return ResumeMatchingState(
       status: status ?? this.status,
@@ -38,7 +42,9 @@ class ResumeMatchingState extends Equatable {
       loadingMessage: loadingMessage,
       progressPercent: progressPercent ?? this.progressPercent,
       currentStepIndex: currentStepIndex ?? this.currentStepIndex,
-      errorMessage: errorMessage,
+      errorMessage:
+          clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
+      saveWarning: saveWarning ?? this.saveWarning,
     );
   }
 
@@ -50,5 +56,6 @@ class ResumeMatchingState extends Equatable {
         progressPercent,
         currentStepIndex,
         errorMessage,
+        saveWarning,
       ];
 }

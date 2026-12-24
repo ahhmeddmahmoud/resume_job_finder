@@ -4,6 +4,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/localization/app_strings.dart';
+import '../../../core/storage/local_storage_service.dart';
 import '../../resume_matching/models/resume_analysis_model.dart';
 import '../data/jobs_repository.dart';
 
@@ -36,11 +38,13 @@ class SavedJobsState extends Equatable {
     SavedJobsStatus? status,
     List<JobMatchModel>? savedJobs,
     String? errorMessage,
+    bool clearErrorMessage = false,
   }) {
     return SavedJobsState(
       status: status ?? this.status,
       savedJobs: savedJobs ?? this.savedJobs,
-      errorMessage: errorMessage,
+      errorMessage:
+          clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
     );
   }
 
@@ -49,7 +53,7 @@ class SavedJobsState extends Equatable {
 }
 
 class SavedJobsCubit extends Cubit<SavedJobsState> {
-  SavedJobsCubit(this._repository, this._firebaseAuth)
+  SavedJobsCubit(this._repository, this._firebaseAuth, this._storage)
       : super(const SavedJobsState()) {
     _activeUid = _firebaseAuth.currentUser?.uid;
     _authSubscription = _firebaseAuth.authStateChanges().listen(_onAuthChanged);
@@ -57,6 +61,7 @@ class SavedJobsCubit extends Cubit<SavedJobsState> {
 
   final JobsRepository _repository;
   final FirebaseAuth _firebaseAuth;
+  final LocalStorageService _storage;
   StreamSubscription<User?>? _authSubscription;
   String? _activeUid;
 
@@ -81,7 +86,10 @@ class SavedJobsCubit extends Cubit<SavedJobsState> {
       return;
     }
     _activeUid = uid;
-    emit(state.copyWith(status: SavedJobsStatus.loading, errorMessage: null));
+    emit(state.copyWith(
+        status: SavedJobsStatus.loading,
+        errorMessage: null,
+        clearErrorMessage: true));
     try {
       final list = await _repository.getSavedJobs();
       if (isClosed || _firebaseAuth.currentUser?.uid != uid) return;
@@ -91,7 +99,10 @@ class SavedJobsCubit extends Cubit<SavedJobsState> {
       emit(
         state.copyWith(
           status: SavedJobsStatus.error,
-          errorMessage: 'تعذر تحميل الوظائف المحفوظة.',
+          errorMessage: AppStrings.forLocaleCode(_storage.localeCode).tr(
+            'تعذر تحميل الوظائف المحفوظة.',
+            'Could not load saved jobs.',
+          ),
         ),
       );
     }

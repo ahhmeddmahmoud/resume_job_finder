@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/app_localizations.dart';
+import '../localization/app_strings.dart';
 import '../theme/app_colors.dart';
 import 'brand_widgets.dart';
 
@@ -17,34 +17,34 @@ class MainShellScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final strings = AppStrings.of(context);
     final selectedIndex = navigationShell.currentIndex;
 
     final items = [
       (
         icon: Icons.home_outlined,
         activeIcon: Icons.home_rounded,
-        label: l10n.tabHome,
+        label: strings.tabHome,
       ),
       (
         icon: Icons.work_outline_rounded,
         activeIcon: Icons.work_rounded,
-        label: l10n.tabJobs,
+        label: strings.tabJobs,
       ),
       (
         icon: Icons.bookmark_border_rounded,
         activeIcon: Icons.bookmark_rounded,
-        label: l10n.tabSaved,
+        label: strings.tabSaved,
       ),
       (
         icon: Icons.assignment_outlined,
         activeIcon: Icons.assignment_rounded,
-        label: l10n.tabApplications,
+        label: strings.tabApplications,
       ),
       (
         icon: Icons.person_outline_rounded,
         activeIcon: Icons.person_rounded,
-        label: l10n.tabProfile,
+        label: strings.tabProfile,
       ),
     ];
 
@@ -64,22 +64,23 @@ class MainShellScaffold extends StatelessWidget {
             navigationBarColor: AppThemeColors.of(context).surface,
           ),
           child: _BrandNavBar(
-          children: [
-            for (var i = 0; i < items.length; i++)
-              Expanded(
-                child: _NavItem(
-                  icon:
-                      i == selectedIndex ? items[i].activeIcon : items[i].icon,
-                  label: items[i].label,
-                  isSelected: i == selectedIndex,
-                  onTap: () => navigationShell.goBranch(
-                    i,
-                    initialLocation: i == selectedIndex,
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Expanded(
+                  child: _NavItem(
+                    icon: i == selectedIndex
+                        ? items[i].activeIcon
+                        : items[i].icon,
+                    label: items[i].label,
+                    isSelected: i == selectedIndex,
+                    onTap: () => navigationShell.goBranch(
+                      i,
+                      initialLocation: i == selectedIndex,
+                    ),
                   ),
                 ),
-              ),
-          ],
-        ),
+            ],
+          ),
         ),
       ),
     );

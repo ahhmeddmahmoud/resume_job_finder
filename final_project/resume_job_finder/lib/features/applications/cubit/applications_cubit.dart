@@ -4,6 +4,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/localization/app_strings.dart';
+import '../../../core/storage/local_storage_service.dart';
 import '../../resume_matching/models/resume_analysis_model.dart';
 import '../data/applications_repository.dart';
 import '../models/job_application_model.dart';
@@ -14,6 +16,7 @@ enum ApplicationsStateStatus {
   loaded,
   submitting,
   submitted,
+  alreadyApplied,
   error
 }
 
@@ -37,6 +40,14 @@ class ApplicationsState extends Equatable {
     return applications.where((a) => a.status == selectedFilter).toList();
   }
 
+  bool hasAppliedTo(JobMatchModel job) => applications.any((application) {
+        if (job.id != null && application.jobId == job.id) return true;
+        return application.jobTitle == job.title &&
+            application.companyType == job.companyType &&
+            application.location == job.location &&
+            application.workType == job.workType;
+      });
+
   ApplicationsState copyWith({
     ApplicationsStateStatus? status,
     List<JobApplicationModel>? applications,
@@ -44,6 +55,7 @@ class ApplicationsState extends Equatable {
     bool clearFilter = false,
     JobApplicationModel? lastSubmitted,
     String? errorMessage,
+    bool clearErrorMessage = false,
   }) {
     return ApplicationsState(
       status: status ?? this.status,
@@ -51,7 +63,8 @@ class ApplicationsState extends Equatable {
       selectedFilter:
           clearFilter ? null : (selectedFilter ?? this.selectedFilter),
       lastSubmitted: lastSubmitted ?? this.lastSubmitted,
-      errorMessage: errorMessage,
+      errorMessage:
+          clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
     );
   }
 
@@ -66,7 +79,7 @@ class ApplicationsState extends Equatable {
 }
 
 class ApplicationsCubit extends Cubit<ApplicationsState> {
-  ApplicationsCubit(this._repository, this._firebaseAuth)
+  ApplicationsCubit(this._repository, this._firebaseAuth, this._storage)
       : super(const ApplicationsState()) {
     _activeUid = _firebaseAuth.currentUser?.uid;
     _authSubscription = _firebaseAuth.authStateChanges().listen(_onAuthChanged);
@@ -74,6 +87,7 @@ class ApplicationsCubit extends Cubit<ApplicationsState> {
 
   final ApplicationsRepository _repository;
   final FirebaseAuth _firebaseAuth;
+  final LocalStorageService _storage;
   StreamSubscription<User?>? _authSubscription;
   String? _activeUid;
 
@@ -102,6 +116,7 @@ class ApplicationsCubit extends Cubit<ApplicationsState> {
       state.copyWith(
         status: ApplicationsStateStatus.loading,
         errorMessage: null,
+        clearErrorMessage: true,
       ),
     );
     try {
@@ -118,7 +133,10 @@ class ApplicationsCubit extends Cubit<ApplicationsState> {
       emit(
         state.copyWith(
           status: ApplicationsStateStatus.error,
-          errorMessage: 'تعذر تحميل طلبات التوظيف.',
+          errorMessage: AppStrings.forLocaleCode(_storage.localeCode).tr(
+            'تعذر تحميل طلبات التوظيف.',
+            'Could not load applications.',
+          ),
         ),
       );
     }
@@ -133,6 +151,42 @@ class ApplicationsCubit extends Cubit<ApplicationsState> {
     );
   }
 
+  Future<void> updateStatus(
+    JobApplicationModel application,
+    ApplicationStatus status,
+  ) async {
+    final uid = _firebaseAuth.currentUser?.uid;
+    if (uid == null) return;
+    if (state.status == ApplicationsStateStatus.error) {
+      emit(state.copyWith(
+        status: ApplicationsStateStatus.loaded,
+        clearErrorMessage: true,
+      ));
+    }
+    try {
+      await _repository.updateStatus(application.id, status);
+      if (isClosed || _firebaseAuth.currentUser?.uid != uid) return;
+      final updated = state.applications
+          .map((item) =>
+              item.id == application.id ? item.copyWith(status: status) : item)
+          .toList();
+      emit(state.copyWith(
+        status: ApplicationsStateStatus.loaded,
+        applications: updated,
+        clearErrorMessage: true,
+      ));
+    } catch (_) {
+      if (isClosed || _firebaseAuth.currentUser?.uid != uid) return;
+      emit(state.copyWith(
+        status: ApplicationsStateStatus.error,
+        errorMessage: AppStrings.forLocaleCode(_storage.localeCode).tr(
+          'تعذر تحديث حالة الطلب.',
+          'Could not update application status.',
+        ),
+      ));
+    }
+  }
+
   Future<JobApplicationModel?> applyToJob(JobMatchModel job) async {
     final uid = _firebaseAuth.currentUser?.uid;
     if (uid == null) return null;
@@ -140,15 +194,21 @@ class ApplicationsCubit extends Cubit<ApplicationsState> {
       state.copyWith(
         status: ApplicationsStateStatus.submitting,
         errorMessage: null,
+        clearErrorMessage: true,
       ),
     );
     try {
-      final created = await _repository.submitApplication(job);
+      final result = await _repository.submitApplication(job);
       if (isClosed || _firebaseAuth.currentUser?.uid != uid) return null;
-      final updated = [created, ...state.applications];
+      final created = result.application;
+      final updated = state.applications.any((item) => item.id == created.id)
+          ? state.applications
+          : [created, ...state.applications];
       emit(
         state.copyWith(
-          status: ApplicationsStateStatus.submitted,
+          status: result.alreadyApplied
+              ? ApplicationsStateStatus.alreadyApplied
+              : ApplicationsStateStatus.submitted,
           applications: updated,
           lastSubmitted: created,
         ),
@@ -159,7 +219,10 @@ class ApplicationsCubit extends Cubit<ApplicationsState> {
       emit(
         state.copyWith(
           status: ApplicationsStateStatus.error,
-          errorMessage: 'تعذر إرسال طلب التوظيف. حاول مرة أخرى.',
+          errorMessage: AppStrings.forLocaleCode(_storage.localeCode).tr(
+            'تعذر إرسال طلب التوظيف. حاول مرة أخرى.',
+            'Could not record the application. Please try again.',
+          ),
         ),
       );
       return null;

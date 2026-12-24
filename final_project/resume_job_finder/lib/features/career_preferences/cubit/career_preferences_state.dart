@@ -31,6 +31,7 @@ class CareerPreferencesState extends Equatable {
     String? preferredCity,
     CareerPreferencesStatus? status,
     String? errorMessage,
+    bool clearErrorMessage = false,
   }) {
     return CareerPreferencesState(
       track: track ?? this.track,
@@ -39,7 +40,8 @@ class CareerPreferencesState extends Equatable {
       workType: workType ?? this.workType,
       preferredCity: preferredCity ?? this.preferredCity,
       status: status ?? this.status,
-      errorMessage: errorMessage,
+      errorMessage:
+          clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
     );
   }
 

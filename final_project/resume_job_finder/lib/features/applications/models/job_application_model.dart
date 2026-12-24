@@ -49,6 +49,7 @@ class JobApplicationModel extends Equatable {
     required this.status,
     required this.appliedAt,
     this.applyUrl,
+    this.jobId,
   });
 
   final String id;
@@ -60,6 +61,21 @@ class JobApplicationModel extends Equatable {
   final ApplicationStatus status;
   final DateTime appliedAt;
   final String? applyUrl;
+  final String? jobId;
+
+  JobApplicationModel copyWith({ApplicationStatus? status}) =>
+      JobApplicationModel(
+        id: id,
+        jobTitle: jobTitle,
+        companyType: companyType,
+        location: location,
+        workType: workType,
+        matchPercentage: matchPercentage,
+        status: status ?? this.status,
+        appliedAt: appliedAt,
+        applyUrl: applyUrl,
+        jobId: jobId,
+      );
 
   factory JobApplicationModel.fromMap(
     Map<String, dynamic> map, {
@@ -84,6 +100,7 @@ class JobApplicationModel extends Equatable {
       status: ApplicationStatus.fromString(map['status'] as String?),
       appliedAt: parsedDate,
       applyUrl: map['applyUrl'] as String?,
+      jobId: map['jobId'] as String?,
     );
   }
 
@@ -97,6 +114,7 @@ class JobApplicationModel extends Equatable {
       'status': status.name,
       'appliedAt': appliedAt.toIso8601String(),
       if (applyUrl != null) 'applyUrl': applyUrl,
+      if (jobId != null) 'jobId': jobId,
     };
   }
 
@@ -111,5 +129,6 @@ class JobApplicationModel extends Equatable {
         status,
         appliedAt,
         applyUrl,
+        jobId,
       ];
 }

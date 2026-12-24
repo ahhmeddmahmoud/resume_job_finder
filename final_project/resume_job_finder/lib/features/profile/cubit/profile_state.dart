@@ -40,6 +40,7 @@ class ProfileState extends Equatable {
     List<String>? preferredSkills,
     ResumeAnalysisModel? latestAnalysis,
     String? errorMessage,
+    bool clearErrorMessage = false,
   }) {
     return ProfileState(
       status: status ?? this.status,
@@ -50,7 +51,8 @@ class ProfileState extends Equatable {
       city: city ?? this.city,
       preferredSkills: preferredSkills ?? this.preferredSkills,
       latestAnalysis: latestAnalysis ?? this.latestAnalysis,
-      errorMessage: errorMessage,
+      errorMessage:
+          clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
     );
   }
 
