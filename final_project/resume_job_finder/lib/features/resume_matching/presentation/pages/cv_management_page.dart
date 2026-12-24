@@ -234,7 +234,7 @@ class CvManagementPage extends StatelessWidget {
                         'View Analysis Results',
                       ),
                       subtitle: strings.tr(
-                        'توافق ${analysis.matchPercentage}% • ${analysis.matchedSkills.length} مهارة',
+                        'توافق ${analysis.matchPercentage}% • المهارات: ${analysis.matchedSkills.length}',
                         '${analysis.matchPercentage}% Match • ${analysis.matchedSkills.length} Skills',
                       ),
                       onTap: () => context.push(AppRoutes.cvAnalysisResults),
@@ -260,15 +260,6 @@ class CvManagementPage extends StatelessWidget {
                         'Pick a new PDF file',
                       ),
                       onTap: () => _replaceCv(context),
-                    ),
-                    SectionTileCard(
-                      icon: Icons.summarize_outlined,
-                      title: strings.tr(
-                        'ملخص التقرير المحفوظ',
-                        'Saved Report Summary',
-                      ),
-                      subtitle: analysis.bestJobTitle,
-                      onTap: () => context.push(AppRoutes.cvAnalysisResults),
                     ),
                     SectionTileCard(
                       icon: Icons.delete_outline_rounded,

@@ -95,10 +95,18 @@ class JobCover extends StatelessWidget {
 
 /// Rising bars followed by the match percentage.
 class MatchLabel extends StatelessWidget {
-  const MatchLabel({super.key, required this.percentage, this.showWord = true});
+  const MatchLabel({
+    super.key,
+    required this.percentage,
+    this.showWord = true,
+    this.needsExperience = false,
+  });
 
   final int percentage;
   final bool showWord;
+
+  /// Says that the job asks for more experience than the person has.
+  final bool needsExperience;
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +129,9 @@ class MatchLabel extends StatelessWidget {
           const SizedBox(width: 6),
           Flexible(
             child: Text(
-              strings.tr('توافق', 'match'),
+              needsExperience
+                  ? strings.tr('محتاجة خبرة', 'needs experience')
+                  : strings.tr('توافق', 'match'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: AppColors.muted(context), fontSize: 12),
@@ -218,7 +228,10 @@ class JobRowCard extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 6),
-                    MatchLabel(percentage: job.matchPercentage),
+                    MatchLabel(
+                      percentage: job.matchPercentage,
+                      needsExperience: job.missingExperienceYears > 0,
+                    ),
                   ],
                 ),
               ),
@@ -425,7 +438,10 @@ class JobPosterCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    MatchLabel(percentage: job.matchPercentage),
+                    MatchLabel(
+                      percentage: job.matchPercentage,
+                      needsExperience: job.missingExperienceYears > 0,
+                    ),
                   ],
                 ),
               ),

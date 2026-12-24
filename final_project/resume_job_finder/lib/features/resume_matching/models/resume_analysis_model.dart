@@ -16,6 +16,8 @@ class JobMatchModel extends Equatable {
     this.applyUrl,
     this.isRemote = false,
     this.isRealJob = false,
+    this.requiredExperienceYears,
+    this.missingExperienceYears = 0,
   });
 
   final String? id;
@@ -32,6 +34,12 @@ class JobMatchModel extends Equatable {
   final String? applyUrl;
   final bool isRemote;
   final bool isRealJob;
+
+  /// Years the post asks for, or null when it does not say.
+  final int? requiredExperienceYears;
+
+  /// Years the person still needs; already taken off [matchPercentage].
+  final int missingExperienceYears;
 
   factory JobMatchModel.fromJson(Map<String, dynamic> json) {
     final rawPercentage = json['matchPercentage'];
@@ -54,6 +62,10 @@ class JobMatchModel extends Equatable {
       applyUrl: json['applyUrl'] as String?,
       isRemote: (json['isRemote'] as bool?) ?? false,
       isRealJob: (json['isRealJob'] as bool?) ?? false,
+      requiredExperienceYears:
+          (json['requiredExperienceYears'] as num?)?.round(),
+      missingExperienceYears:
+          (json['missingExperienceYears'] as num?)?.round() ?? 0,
     );
   }
 
@@ -73,6 +85,10 @@ class JobMatchModel extends Equatable {
       if (applyUrl != null) 'applyUrl': applyUrl,
       if (isRemote) 'isRemote': isRemote,
       if (isRealJob) 'isRealJob': isRealJob,
+      if (requiredExperienceYears != null)
+        'requiredExperienceYears': requiredExperienceYears,
+      if (missingExperienceYears > 0)
+        'missingExperienceYears': missingExperienceYears,
     };
   }
 
@@ -92,6 +108,8 @@ class JobMatchModel extends Equatable {
         applyUrl,
         isRemote,
         isRealJob,
+        requiredExperienceYears,
+        missingExperienceYears,
       ];
 }
 

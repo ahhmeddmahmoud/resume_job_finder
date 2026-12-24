@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -7,6 +8,7 @@ import '../../../core/config/jsearch_config.dart';
 import '../../career_preferences/models/career_preferences_model.dart';
 import '../../resume_matching/models/resume_analysis_model.dart';
 import '../../resume_matching/services/local_resume_analyzer.dart';
+import '../services/job_experience.dart';
 
 /// Loads real jobs from JSearch v5 and keeps results in memory for this session.
 class JSearchJobsRepository {
@@ -73,6 +75,10 @@ class JSearchJobsRepository {
                 raw,
                 skills: analysis.skills,
                 targetRole: analysis.bestJobTitle,
+                candidateYears: math.max(
+                  analysis.experienceYears,
+                  preferences?.experienceYears ?? 0,
+                ),
               ))
           .whereType<JobMatchModel>()
           .toList()
@@ -242,6 +248,7 @@ class JSearchJobsRepository {
     Map<String, dynamic> raw, {
     required List<String> skills,
     required String targetRole,
+    required int candidateYears,
   }) {
     final rawTitle = _nonEmptyString(raw['job_title']);
     if (rawTitle == null) return null;
@@ -266,13 +273,25 @@ class JSearchJobsRepository {
       targetRole: targetRole,
     );
 
+    final requiredYears = JobExperience.requiredYears(
+      title: title,
+      description: description,
+    );
+    final missingYears = JobExperience.missingYears(
+      required: requiredYears,
+      candidate: candidateYears,
+    );
+
     return JobMatchModel(
       id: _nonEmptyString(raw['job_id']) ?? _nonEmptyString(raw['job_uid']),
       title: title,
       companyType: company,
       location: location,
       workType: employmentType,
-      matchPercentage: match.score,
+      matchPercentage: JobExperience.adjustScore(
+        match.score,
+        missingYears: missingYears,
+      ),
       matchReason: '',
       missingSkills: match.missingSkills,
       matchedSkills: match.matchedSkills,
@@ -281,6 +300,8 @@ class JSearchJobsRepository {
       applyUrl: applyUrl,
       isRemote: remote,
       isRealJob: true,
+      requiredExperienceYears: requiredYears,
+      missingExperienceYears: missingYears,
     );
   }
 

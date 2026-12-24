@@ -236,4 +236,34 @@ void main() {
     expect(jobs.single.title, 'Flutter Developer');
     expect(jobs.single.location, 'Cairo');
   });
+
+  test('a senior job ranks below a junior job for a junior', () async {
+    final repository = JSearchJobsRepository(
+      apiKey: 'test-key',
+      client: MockClient((_) async => http.Response(
+            jsonEncode({
+              'data': [
+                {'job_id': 'senior', 'job_title': 'Senior Flutter Developer'},
+                {'job_id': 'junior', 'job_title': 'Junior Flutter Developer'},
+              ],
+            }),
+            200,
+          )),
+    );
+    addTearDown(repository.close);
+
+    final jobs = await repository.fetchJobs(
+      analysis: _analysis(),
+      preferences: _preferences,
+      fallbackJobs: const [_fallback],
+    );
+
+    // Two years of experience against about five for a senior role.
+    expect(jobs.map((job) => job.id), ['junior', 'senior']);
+    expect(jobs.first.matchPercentage, 100);
+    expect(jobs.first.missingExperienceYears, 0);
+    expect(jobs.last.matchPercentage, 70);
+    expect(jobs.last.requiredExperienceYears, 5);
+    expect(jobs.last.missingExperienceYears, 3);
+  });
 }

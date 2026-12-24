@@ -25,7 +25,20 @@ class JobDetailsPage extends StatelessWidget {
 
   final JobMatchModel job;
 
+  /// Job posts keep their own reading direction, whatever the app language is.
+  TextDirection _directionOf(String text) {
+    final arabic = RegExp(r'[\u0600-\u06FF]').allMatches(text).length;
+    final latin = RegExp(r'[A-Za-z]').allMatches(text).length;
+    return arabic >= latin ? TextDirection.rtl : TextDirection.ltr;
+  }
+
   String _matchTitle(AppStrings strings, int pct) {
+    if (job.missingExperienceYears > 0 && pct >= 50) {
+      return strings.tr(
+        'قريبة منك، بس محتاجة خبرة أكتر',
+        'Close, but it needs more experience',
+      );
+    }
     if (pct >= 80) {
       return strings.tr('الوظيفة دي ليك', 'This job is for you');
     }
@@ -253,6 +266,7 @@ class JobDetailsPage extends StatelessWidget {
                             const SizedBox(height: 10),
                             Text(
                               job.description!.trim(),
+                              textDirection: _directionOf(job.description!),
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 height: 1.7,
                               ),
@@ -396,6 +410,22 @@ class _MatchSummaryCard extends StatelessWidget {
   final JobMatchModel job;
   final String matchTitle;
 
+  String _matchReason(AppStrings strings) {
+    final requiredYears = job.requiredExperienceYears;
+    if (requiredYears != null && job.missingExperienceYears > 0) {
+      final years = strings.experienceYears(requiredYears);
+      return strings.tr(
+        'الوظيفة محتاجة خبرة حوالي $years، وعشان كده النسبة أقل.',
+        'It asks for about $years of experience, so the match is lower.',
+      );
+    }
+    if (job.matchReason.isNotEmpty) return job.matchReason;
+    return strings.tr(
+      'مطابقة بناءً على مهارات سيرتك وخبرتك.',
+      'Matched based on your resume skills and experience.',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
@@ -423,12 +453,7 @@ class _MatchSummaryCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  job.matchReason.isNotEmpty
-                      ? job.matchReason
-                      : strings.tr(
-                          'مطابقة بناءً على مهارات سيرتك الذاتية.',
-                          'Matched based on your resume skills.',
-                        ),
+                  _matchReason(strings),
                   style: const TextStyle(
                     color: AppColors.onBrandMuted,
                     fontSize: 13,
