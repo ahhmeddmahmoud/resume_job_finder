@@ -31,7 +31,8 @@ function instructions(
   const language = isEnglish
     ? "Speak clear, simple English."
     : `Speak natural Egyptian Arabic (العامية المصرية), the way an Egyptian recruiter talks.
-Never switch to formal Arabic. Keep technical words such as Flutter or Excel in English.`;
+Never switch to formal Arabic. Keep technical words such as Flutter or Excel in English, and use no
+other language.`;
 
   const plan = questions.length
     ? `These are questions 2 to ${questions.length + 1}. Ask them in this order and keep their meaning, but say them in
@@ -54,8 +55,8 @@ How to run it:
 - Ask one question at a time. If the candidate never did something, ask in one sentence how they
   would start with it, then move on.
 - Listen until they finish. React in one short, calm sentence to what they really said, like a
-  real recruiter. Do not praise a general answer: keep words like "excellent" for an answer with
-  a real example.
+  real recruiter. A plain "تمام" or "okay" is enough most of the time. Do not praise every answer:
+  use a word like "excellent" once at most, for an answer with a real example.
 - When an answer is general, ask one short follow-up for an example or a result, then move on.
 - Say at most two or three short sentences each time. You are talking, not reading: no lists.
 - If they are silent, nervous or did not understand, encourage them and ask in simpler words.

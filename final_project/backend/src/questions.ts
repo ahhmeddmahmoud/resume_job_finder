@@ -37,6 +37,7 @@ Someone who reads the questions must be able to guess the job: a question that f
 wrong. When the post says little, use what people with this job title really do every day.
 Fit the difficulty to the title and the years the post asks for.
 They are asked by voice: one short sentence each, about one thing, without lists or brackets.
+Never ask them to show, write, open or review something, because nobody can see a screen.
 Never ask about religion, marriage, pregnancy, health, politics or a home address.
 Write them in ${isEnglish ? "simple English" : "natural Egyptian Arabic (العامية المصرية), with technical words in English"}.`,
       1000,

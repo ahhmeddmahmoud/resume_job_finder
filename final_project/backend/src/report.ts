@@ -63,7 +63,8 @@ Return one JSON object:
       "comment": "at most two short sentences: what worked and what was missing in this answer",
       "strongerAnswer": "how the candidate could say it better, 2 to 4 spoken sentences"
     }],
-  "strengths": ["at most 3 short points that the answers really showed"],
+  "strengths": ["at most 3 short things they did in the answers, each starting with a past verb, like
+    \"شرحت خطوات الحل بالترتيب\" and never like \"القدرة على حل المشكلات\""],
   "practice": ["at most 3 short things to do next, each starting with a verb and tied to an answer,
     like \"احكي النتيجة في آخر كل موقف\" and never like \"التدرب على عرض النتائج\""]
 }
@@ -72,7 +73,9 @@ Scores: 85 or more is a clear answer with a real example and its result. 65 to 8
 some detail. 40 to 64 is general, without an example. Under 40 is unrelated or almost empty.
 Score honestly and without flattery. An empty list is better than an invented strength.
 A stronger answer uses only facts from the transcript and the CV. Never invent a project, a
-company, a number or a result: where a detail is missing, write what to add in square brackets.`,
+company, a number or a result: where a detail is missing, write what to add in square brackets.
+Name their real projects and tools instead of general words. Do not call someone a graduate or an
+employee unless the transcript or the CV says so.`,
   );
 
   const answers = (Array.isArray(result.answers) ? result.answers : [])
