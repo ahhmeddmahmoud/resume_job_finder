@@ -179,7 +179,7 @@ Return {"title": "..."}`,
   }
 }
 
-/** Positions of the matched skills. The model may answer with positions or with names. */
+/** Positions of the matched skills. Names are asked for, but some answers use positions. */
 function positions(matched: unknown[], skills: string[]): number[] {
   const names = skills.map((skill) => skill.toLowerCase());
   const found = matched.map((item) => {
@@ -205,7 +205,7 @@ async function compare(
     title: job.title,
     skills: requirements.get(job.id)!.skills,
   }));
-  const key = `fit2:${await hash([title.toLowerCase(), [...skills].sort(), list])}`;
+  const key = `fit3:${await hash([title.toLowerCase(), [...skills].sort(), list])}`;
   let answer = (await readCache<Json>(env.DB, [key])).get(key);
   if (!answer) {
     answer = await askGemini(
@@ -216,11 +216,13 @@ Jobs: ${JSON.stringify(list)}
 
 Return {"jobs": [{"i": number,
 "occupation": "same" | "related" | "different",
-"matched": [positions, from 0, in that job's skills that the candidate clearly has]}]}
+"matched": ["every skill of that job that the candidate has, copied exactly"]}]}
+Check the skills of each job one by one, the degree too.
 "same" is the same profession in any language or wording: "محاسب" and "Accountant".
 "related" is a nearby profession: "Accountant" and "Financial Analyst".
 Match by meaning, not by wording. A listed skill also covers an equivalent or narrower one:
-"Lesson planning" covers "Preparing lesson plans". Never match what the list does not support.
+"Lesson planning" covers "Preparing lesson plans", and "Bachelor of Science in Civil Engineering"
+covers "Civil Engineering degree". Never match what the list does not support.
 Ignore the level, such as junior or senior.`,
     );
     if (Array.isArray(answer.jobs)) await writeCache(env.DB, [[key, answer]], FIT_HOURS);
