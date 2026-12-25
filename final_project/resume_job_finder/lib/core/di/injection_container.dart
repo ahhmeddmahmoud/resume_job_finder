@@ -9,6 +9,10 @@ import '../../features/applications/data/applications_repository.dart';
 import '../../features/auth/cubit/auth_cubit.dart';
 import '../../features/auth/data/auth_repository.dart';
 import '../../features/career_preferences/cubit/career_preferences_cubit.dart';
+import '../../features/cv_builder/cubit/cv_builder_cubit.dart';
+import '../../features/cv_builder/data/cv_builder_repository.dart';
+import '../../features/interview/cubit/interview_cubit.dart';
+import '../../features/interview/data/interview_repository.dart';
 import '../../features/jobs/cubit/saved_jobs_cubit.dart';
 import '../../features/jobs/data/job_search_repository.dart';
 import '../../features/jobs/data/jobs_repository.dart';
@@ -78,6 +82,15 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<JobSearchRepository>(
     () => JobSearchRepository(sl<BackendClient>()),
   );
+  sl.registerLazySingleton<InterviewRepository>(
+    () => InterviewRepository(
+      sl<BackendClient>(),
+      sl<LocalStorageService>(),
+    ),
+  );
+  sl.registerLazySingleton<CvBuilderRepository>(
+    () => CvBuilderRepository(sl<BackendClient>(), sl<LocalStorageService>()),
+  );
   sl.registerLazySingleton<JobsRepository>(
     () => JobsRepository(
       firebaseAuth: sl<FirebaseAuth>(),
@@ -126,6 +139,10 @@ Future<void> initDependencies() async {
     )..loadApplications(),
   );
 
+  sl.registerLazySingleton<CvBuilderCubit>(
+    () => CvBuilderCubit(sl<CvBuilderRepository>()),
+  );
+
   // Screen-scoped Cubits
   sl.registerFactory<SplashCubit>(
     () => SplashCubit(
@@ -141,6 +158,9 @@ Future<void> initDependencies() async {
       sl<LocalStorageService>(),
       authRepository: sl<AuthRepository>(),
     ),
+  );
+  sl.registerFactory<InterviewCubit>(
+    () => InterviewCubit(sl<InterviewRepository>()),
   );
   sl.registerFactory<ProfileCubit>(
     () => ProfileCubit(

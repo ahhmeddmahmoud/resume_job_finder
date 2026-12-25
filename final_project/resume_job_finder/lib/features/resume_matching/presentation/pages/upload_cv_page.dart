@@ -111,17 +111,31 @@ class _UploadCvPageState extends State<UploadCvPage> {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                  child: GradientPrimaryButton(
-                    label: hasChosenFile
-                        ? strings.tr('حلّل سيرتي', 'Analyze My CV')
-                        : strings.tr(
-                            'اختار ملف PDF الأول',
-                            'Select a PDF File First',
+                  child: Column(
+                    children: [
+                      GradientPrimaryButton(
+                        label: hasChosenFile
+                            ? strings.tr('حلّل سيرتي', 'Analyze My CV')
+                            : strings.tr(
+                                'اختار ملف PDF الأول',
+                                'Select a PDF File First',
+                              ),
+                        isLoading: state.isLoading,
+                        onPressed: hasChosenFile
+                            ? () => context.push(AppRoutes.cvAnalysisLoading)
+                            : null,
+                      ),
+                      if (!hasChosenFile)
+                        TextButton(
+                          onPressed: () => context.push(AppRoutes.cvBuilder),
+                          child: Text(
+                            strings.tr(
+                              'ما عندكش CV؟ اعمل واحد',
+                              'No CV yet? Build one',
+                            ),
                           ),
-                    isLoading: state.isLoading,
-                    onPressed: hasChosenFile
-                        ? () => context.push(AppRoutes.cvAnalysisLoading)
-                        : null,
+                        ),
+                    ],
                   ),
                 ),
               ],

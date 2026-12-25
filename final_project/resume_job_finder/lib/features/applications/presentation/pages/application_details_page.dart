@@ -4,9 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/localization/app_strings.dart';
+import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/brand_widgets.dart';
+import '../../../../core/widgets/gradient_primary_button.dart';
+import '../../../jobs/cubit/saved_jobs_cubit.dart';
 import '../../../jobs/presentation/widgets/job_cards.dart';
+import '../../../resume_matching/cubit/resume_matching_cubit.dart';
+import '../../../resume_matching/models/resume_analysis_model.dart';
 import '../../cubit/applications_cubit.dart';
 import '../../models/job_application_model.dart';
 import '../widgets/application_logo.dart';
@@ -25,6 +30,28 @@ class ApplicationDetailsPage extends StatelessWidget {
     return state.applications.firstWhere(
       (item) => item.id == application.id,
       orElse: () => application,
+    );
+  }
+
+  /// The full job post when it is still at hand, because the interview
+  /// questions come from it, or what the application remembers.
+  JobMatchModel _findJob(BuildContext context) {
+    final analysis = context.read<ResumeMatchingCubit>().state.analysis;
+    final jobs = [
+      ...?analysis?.recommendedJobs,
+      ...context.read<SavedJobsCubit>().state.savedJobs,
+    ];
+    return jobs.firstWhere(
+      (job) => job.id != null && job.id == application.jobId,
+      orElse: () => JobMatchModel(
+        id: application.jobId,
+        title: application.jobTitle,
+        companyType: application.companyType,
+        location: application.location,
+        workType: application.workType,
+        matchPercentage: application.matchPercentage,
+        matchReason: '',
+      ),
     );
   }
 
@@ -242,6 +269,28 @@ class ApplicationDetailsPage extends StatelessWidget {
                         },
                       ),
                       const SizedBox(height: 24),
+                      BlocBuilder<ApplicationsCubit, ApplicationsState>(
+                        builder: (context, state) {
+                          final status = _currentApplication(state).status;
+                          if (status != ApplicationStatus.interview) {
+                            return const SizedBox.shrink();
+                          }
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: GradientPrimaryButton(
+                              label: strings.tr(
+                                'اتدرب على المقابلة بالصوت',
+                                'Practice the interview by voice',
+                              ),
+                              isAccent: true,
+                              onPressed: () => context.push(
+                                AppRoutes.interview,
+                                extra: _findJob(context),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                       OutlinedButton(
                         onPressed: () => context.pop(),
                         child: Text(

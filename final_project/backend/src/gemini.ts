@@ -27,8 +27,9 @@ export async function askGemini(
   apiKey: string,
   prompt: string,
   waitMs = 3000,
+  totalMs = TOTAL_MS,
 ): Promise<Record<string, unknown>> {
-  const deadline = Date.now() + TOTAL_MS;
+  const deadline = Date.now() + totalMs;
   let candidates = MODELS;
 
   for (let round = 0; round < 3 && candidates.length > 0; round++) {

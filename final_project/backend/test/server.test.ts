@@ -330,3 +330,141 @@ test("expired rows are ignored and deleted", async () => {
   const rows = await env.DB.prepare("SELECT key FROM cache").all();
   assert.equal(rows.results.length, 1);
 });
+
+test("starts an interview without giving the app the API key", async () => {
+  const pass = () => Response.json({ name: "auth_tokens/one-time" });
+  const questions = () => geminiAnswer({ questions: ["بتقفل الشهر إزاي؟"] });
+  gemini = [questions, pass, questions, pass];
+  const job = {
+    jobTitle: "Accountant",
+    jobDescription: "Monthly closing",
+    askedBefore: ["بتعمل تسوية البنك إزاي؟"],
+    language: "ar",
+  };
+  const { status, body } = await post("/v1/interview", job);
+  assert.equal(status, 200);
+  assert.match(body.url, /^wss:.*Constrained\?access_token=auth_tokens\/one-time$/);
+  assert.ok(!JSON.stringify(body).includes("gemini-test"));
+
+  assert.deepEqual(body.questions, ["بتقفل الشهر إزاي؟"]);
+  assert.match(calls.at(-2)!.body, /Monthly closing/);
+  assert.match(calls.at(-2)!.body, /تسوية البنك/);
+
+  const sent = JSON.parse(calls.at(-1)!.body);
+  assert.equal(sent.uses, 1);
+  assert.equal(sent.fieldMask, undefined);
+  const prompt = sent.bidiGenerateContentSetup.systemInstruction.parts[0].text;
+  assert.match(prompt, /Egyptian Arabic/);
+  assert.match(prompt, /Accountant/);
+  assert.match(prompt, /2\. بتقفل الشهر إزاي؟/);
+
+  assert.equal((await post("/v1/interview", job)).status, 200);
+  assert.equal((await post("/v1/interview", job)).body.error, "daily_limit");
+});
+
+test("says so when an interview cannot start", async () => {
+  assert.equal((await post("/v1/interview", {})).body.error, "job_missing");
+  const refused = () => new Response("no", { status: 429 });
+  gemini = Array(5).fill(refused);
+  const { status, body } = await post("/v1/interview", { jobTitle: "Nurse", language: "en" });
+  assert.deepEqual([status, body.error], [503, "ai_unavailable"]);
+});
+
+test("still interviews for the job when the questions could not be prepared", async () => {
+  const refused = () => new Response("no", { status: 429 });
+  gemini = [...Array(4).fill(refused), () => Response.json({ name: "auth_tokens/one-time" })];
+  const { status, body } = await post("/v1/interview", { jobTitle: "Nurse", language: "en" });
+  assert.equal(status, 200);
+  assert.deepEqual(body.questions, []);
+  assert.match(calls.at(-1)!.body, /fit only this job/);
+});
+
+test("reviews an interview and averages the scores itself", async () => {
+  const answer = { question: "Tell me about yourself", comment: "Clear", strongerAnswer: "I..." };
+  gemini = [
+    () =>
+      geminiAnswer({
+        score: 99,
+        answers: [
+          { ...answer, score: 60 },
+          { ...answer, score: 81 },
+          { ...answer, score: "high" },
+          null,
+        ],
+        strengths: ["Calm", "Calm"],
+        practice: ["Give results"],
+      }),
+  ];
+  const { status, body } = await post("/v1/interview/report", {
+    jobTitle: "Accountant",
+    language: "ar",
+    lines: [
+      { isUser: false, text: "عرفني بنفسك" },
+      { isUser: true, text: "أنا محاسب" },
+      { isUser: true, text: 5 },
+      null,
+    ],
+  });
+  assert.equal(status, 200);
+  assert.equal(body.score, 71);
+  assert.equal(body.answers.length, 2);
+  assert.deepEqual(body.strengths, ["Calm"]);
+  const prompt = JSON.parse(calls.at(-1)!.body).contents[0].parts[0].text;
+  assert.match(prompt, /Egyptian Arabic/);
+  assert.match(prompt, /"speaker":"candidate","text":"أنا محاسب"/);
+});
+
+test("does not score an interview without answers", async () => {
+  const silent = { lines: [{ isUser: false, text: "Hello" }] };
+  assert.equal((await post("/v1/interview/report", silent)).body.error, "no_answers");
+  assert.equal(count("generateContent"), 0);
+
+  gemini = [() => geminiAnswer({ answers: [] })];
+  const hello = { lines: [{ isUser: true, text: "Hello" }] };
+  const { status, body } = await post("/v1/interview/report", hello);
+  assert.deepEqual([status, body.error], [422, "no_answers"]);
+});
+
+test("copies a CV into the builder and drops broken parts", async () => {
+  gemini = [
+    () =>
+      geminiAnswer({
+        name: "Mona Adel",
+        experience: [
+          { title: "Accountant", place: "Al Nour", points: ["Closed accounts", 3] },
+          {},
+          null,
+        ],
+        skills: ["Excel", "Excel"],
+        languages: "Arabic",
+      }),
+    () => geminiAnswer({ notCv: true }),
+  ];
+  const resumeText = "Mona Adel, accountant at Al Nour. ".repeat(3);
+  const { status, body } = await post("/v1/cv/import", { resumeText });
+  assert.equal(status, 200);
+  assert.deepEqual(body.experience, [
+    { title: "Accountant", place: "Al Nour", dates: "", link: "", points: ["Closed accounts"] },
+  ]);
+  assert.deepEqual([body.skills, body.languages, body.email], [["Excel"], [], ""]);
+
+  assert.equal((await post("/v1/cv/import", { resumeText })).body.error, "not_a_cv");
+  assert.equal((await post("/v1/cv/import", {})).body.error, "cv_text_missing");
+});
+
+test("words what the person wrote, and needs something to word", async () => {
+  gemini = [() => geminiAnswer({ lines: ["Closed monthly accounts", ""] })];
+  const notes = "كنت بقفل الحسابات";
+  const good = await post("/v1/cv/wording", { part: "experience", title: "Accountant", notes });
+  assert.deepEqual(good.body, { lines: ["Closed monthly accounts"] });
+  assert.match(calls.at(-1)!.body, /كنت بقفل الحسابات/);
+
+  const wording = async (body: unknown) => (await post("/v1/cv/wording", body)).body.error;
+  assert.equal(await wording({ part: "experience" }), "notes_missing");
+  assert.equal(await wording({ part: "summary", cv: {} }), "notes_missing");
+  assert.equal(await wording({ part: "salary", notes }), "bad_part");
+
+  gemini = [() => geminiAnswer({ lines: [] })];
+  assert.equal(await wording({ part: "skills", notes }), "ai_unavailable");
+  assert.equal(await wording({ part: "skills", notes }), "daily_limit");
+});

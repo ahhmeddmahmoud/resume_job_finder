@@ -1,7 +1,10 @@
 import { analyzeCv } from "./analyze.ts";
 import { requireUser } from "./auth.ts";
+import { importCv, wordCv } from "./cv.ts";
 import { ApiError, type Env } from "./env.ts";
+import { startInterview } from "./interview.ts";
 import { findJobs } from "./jobs.ts";
+import { reviewInterview } from "./report.ts";
 import { countUse, deleteExpired } from "./store.ts";
 
 const MAX_BODY_BYTES = 200_000;
@@ -24,15 +27,35 @@ async function handle(request: Request, env: Env): Promise<unknown> {
   const { pathname } = new URL(request.url);
   if (request.method === "GET" && pathname === "/health") return { ok: true };
 
-  const isAnalysis = pathname === "/v1/analyze";
-  if (request.method !== "POST" || (!isAnalysis && pathname !== "/v1/jobs")) {
+  const routes = [
+    "/v1/analyze",
+    "/v1/cv/import",
+    "/v1/cv/wording",
+    "/v1/interview",
+    "/v1/interview/report",
+    "/v1/jobs",
+  ];
+  if (request.method !== "POST" || !routes.includes(pathname)) {
     throw new ApiError(404, "not_found");
   }
   const uid = await requireUser(request, env.FIREBASE_PROJECT_ID);
   const body = await readBody(request);
-  if (isAnalysis) {
+  if (pathname === "/v1/analyze") {
     await countUse(env.DB, uid, "analyze", Number(env.ANALYSES_PER_DAY));
     return analyzeCv(env, body);
+  }
+  if (pathname.startsWith("/v1/cv/")) {
+    await countUse(env.DB, uid, "cv", Number(env.CV_REQUESTS_PER_DAY));
+    return pathname === "/v1/cv/import" ? importCv(env, body) : wordCv(env, body);
+  }
+  if (pathname === "/v1/interview") {
+    await countUse(env.DB, uid, "interview", Number(env.INTERVIEWS_PER_DAY));
+    return startInterview(env, body);
+  }
+  if (pathname === "/v1/interview/report") {
+    // Twice the interviews, so a failed review can be asked for again.
+    await countUse(env.DB, uid, "report", Number(env.INTERVIEWS_PER_DAY) * 2);
+    return reviewInterview(env, body);
   }
   await countUse(env.DB, uid, "jobs", Number(env.JOB_SEARCHES_PER_DAY));
   return findJobs(env, body);

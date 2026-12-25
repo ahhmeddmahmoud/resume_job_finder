@@ -21,9 +21,14 @@ class AppRoutes {
   static const String cvManagement = '/cv-management';
   static const String cvAnalysisLoading = '/cv-analysis-loading';
   static const String cvAnalysisResults = '/cv-analysis-results';
+  static const String cvBuilder = '/cv-builder';
+  static const String cvPart = '/cv-builder/part';
+  static const String cvEntry = '/cv-builder/entry';
+  static const String cvTemplate = '/cv-builder/template';
 
   // Jobs & Applications Sub-routes
   static const String jobDetails = '/job-details';
+  static const String interview = '/interview';
   static const String applyConfirmation = '/apply-confirmation';
   static const String applicationDetails = '/application-details';
 

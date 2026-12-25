@@ -1,6 +1,6 @@
 # JobMatch — Resume and Job Matching App
 
-JobMatch helps job seekers prepare for applications. Upload a PDF resume to review its skills, find relevant jobs, save opportunities, and keep track of applications.
+JobMatch helps job seekers prepare for applications. Upload a PDF resume to review its skills, find relevant jobs, practise the interview by voice, build a CV for applicant tracking systems (ATS), and keep track of applications.
 
 > DEPI graduation project · Package: `resume_job_finder` · Version: `1.0.0+1`
 
@@ -72,6 +72,20 @@ Screenshots from the app:
 - Save jobs and remove them from the saved list.
 - Record job applications in the app and track statuses such as Applied, Under Review, Interview, Accepted, and Rejected.
 
+### Interview practice
+
+- Hold a live voice interview with an AI interviewer, in Egyptian Arabic or English.
+- Get questions written from the job post and the resume, different from the last ones.
+- See a score for each answer, what to practise, and a stronger way to say it.
+- Read what was said during the call.
+
+### CV builder
+
+- Start from an existing PDF or from scratch, and write in Arabic or English.
+- Ask the AI for English wording. It uses only what the user wrote and leaves `[number]` where a detail is missing.
+- Choose one of three single-column templates with standard headings and real text, made for ATS.
+- Add project links, see what is left to fix, and download the CV as a PDF.
+
 ### Settings and interface
 
 - Arabic and English localization.
@@ -87,7 +101,9 @@ Screenshots from the app:
 4. Select a PDF resume.
 5. Review the analysis and matching jobs.
 6. Open a job, save it, or follow its application link.
-7. Track recorded applications in the Applications tab.
+7. Practise the interview for a job by voice and read the report.
+8. Build a CV and download it as a PDF.
+9. Track recorded applications in the Applications tab.
 
 ## Technology Stack
 
@@ -104,6 +120,7 @@ Screenshots from the app:
 | Backend | Cloudflare Worker in [`../backend`](../backend/README.md) |
 | Resume analysis | Google Gemini API, called by the backend |
 | Job search | JSearch API through RapidAPI, called by the backend |
+| Voice interview | Gemini Live API over WebSocket, `record`, and `flutter_pcm_sound` |
 | External links | url_launcher |
 | Localization and UI | Shared Arabic/English AppStrings, Google Fonts, and Shimmer |
 
@@ -125,7 +142,9 @@ lib/
 │   ├── applications/       Job application tracker
 │   ├── auth/               Sign-up, sign-in, and password reset
 │   ├── career_preferences/ Career preferences
+│   ├── cv_builder/         CV parts, templates, and PDF export
 │   ├── home/               User dashboard
+│   ├── interview/          Voice interview and its report
 │   ├── jobs/               Search, details, and saved jobs
 │   ├── onboarding/         Introductory screens
 │   ├── profile/            User profile
@@ -208,7 +227,7 @@ Place the keystore at `android/upload-keystore.jks` or set `storeFile` to anothe
 
 The Gemini and JSearch keys are stored as secrets on the server, never in the app or in Git. See the [backend README](../backend/README.md) for how to set them and deploy.
 
-The server accepts requests only from signed-in users of the Firebase project, and limits how many analyses and searches each user can run per day.
+The server accepts requests only from signed-in users of the Firebase project, and limits how many analyses, searches, interviews, and CV requests each user can make per day.
 
 ## Resume Processing and Privacy
 
@@ -216,12 +235,16 @@ The server accepts requests only from signed-in users of the Firebase project, a
 - The **extracted text** is sent to the JobMatch server, which passes it to the Gemini API and does not store it.
 - The PDF itself is not uploaded to Firestore. The app stores the analysis, filename, preferences, saved jobs, and application records under the user's account.
 - Profile photos are stored locally on the device.
+- In a practice interview, the voice goes from the phone straight to Google Gemini, with a pass from the server that works once. The recording is not saved. The written words go through the server once, for the report, and are not stored there. The report is shown once and is not saved.
+- A CV made in the CV builder is stored only on the phone and is removed on sign-out. The text that the user asks the AI to word goes through the server to Gemini.
+- On the free tier of the Gemini API, Google may use this data to improve its products.
 
 ## Data Sources and Limitations
 
 - Resume analysis and job listings require an internet connection and available Gemini and JSearch services.
 - The job match is an estimate: Gemini reads the job post, and the server calculates the points as described in the backend README. A job is shown without a percentage when there is nothing to compare.
 - The app opens an external application link when one is available. Application statuses are recorded in the app and are not synced with employers.
+- Interview scores are an AI estimate for practice. The CV templates follow common ATS advice, but no template can guarantee that every system reads a CV correctly.
 - Account deletion is available in Settings. Check the Firestore rules and deletion behavior when configuring your own Firebase project.
 
 ## Tests

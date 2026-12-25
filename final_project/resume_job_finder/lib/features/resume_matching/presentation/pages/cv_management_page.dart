@@ -114,12 +114,21 @@ class CvManagementPage extends StatelessWidget {
               message: state.status == ResumeMatchingStatus.error
                   ? state.errorMessage
                   : null,
-              action: PrimaryButton(
-                label: strings.tr(
-                  'رفع سيرة ذاتية (PDF)',
-                  'Upload Resume (PDF)',
-                ),
-                onPressed: () => context.push(AppRoutes.uploadCv),
+              action: Column(
+                children: [
+                  PrimaryButton(
+                    label: strings.tr(
+                      'رفع سيرة ذاتية (PDF)',
+                      'Upload Resume (PDF)',
+                    ),
+                    onPressed: () => context.push(AppRoutes.uploadCv),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton(
+                    onPressed: () => context.push(AppRoutes.cvBuilder),
+                    child: Text(strings.tr('اعمل CV جديد', 'Build a new CV')),
+                  ),
+                ],
               ),
             ),
           );
@@ -241,6 +250,15 @@ class CvManagementPage extends StatelessWidget {
                           ),
                           onTap: () =>
                               context.push(AppRoutes.cvAnalysisResults),
+                        ),
+                        SectionTileCard(
+                          icon: Icons.edit_document,
+                          title: strings.tr('اعمل CV جديد', 'Build a new CV'),
+                          subtitle: strings.tr(
+                            'قوالب مناسبة لأنظمة ATS، وتنزّله PDF',
+                            'ATS-friendly templates, saved as PDF',
+                          ),
+                          onTap: () => context.push(AppRoutes.cvBuilder),
                         ),
                         SectionTileCard(
                           icon: Icons.refresh_rounded,

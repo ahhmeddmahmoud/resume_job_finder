@@ -14,6 +14,8 @@ class LocalStorageService {
   static const String _keyUserEmail = 'user_email';
   static const String _keyUserUid = 'user_uid';
   static const String _keyCareerPreferences = 'career_preferences';
+  static const String _keyInterviewQuestions = 'interview_questions';
+  static const String _keyCvDocument = 'cv_document';
   static const String _keyLocaleCode = 'locale_code';
   static const String _keyThemeMode = 'theme_mode';
 
@@ -46,11 +48,16 @@ class LocalStorageService {
     await _prefs.remove(_keyUserName);
     await _prefs.remove(_keyUserEmail);
     await _prefs.remove(_keyUserUid);
+    await _prefs.remove(_keyInterviewQuestions);
+    await clearCvDocumentJson();
     await clearCareerPreferencesJson();
   }
 
-  Map<String, dynamic>? getCareerPreferencesJson() {
-    final raw = _prefs.getString(_keyCareerPreferences);
+  Map<String, dynamic>? getCareerPreferencesJson() =>
+      _readJson(_keyCareerPreferences);
+
+  Map<String, dynamic>? _readJson(String key) {
+    final raw = _prefs.getString(key);
     if (raw == null || raw.isEmpty) return null;
     try {
       final decoded = jsonDecode(raw);
@@ -66,6 +73,24 @@ class LocalStorageService {
 
   Future<bool> clearCareerPreferencesJson() =>
       _prefs.remove(_keyCareerPreferences);
+
+  /// The CV written in the CV builder.
+  Map<String, dynamic>? get cvDocumentJson => _readJson(_keyCvDocument);
+
+  Future<bool> saveCvDocumentJson(Map<String, dynamic> json) =>
+      _prefs.setString(_keyCvDocument, jsonEncode(json));
+
+  Future<bool> clearCvDocumentJson() => _prefs.remove(_keyCvDocument);
+
+  /// The latest practice interview questions, so that new ones are different.
+  List<String> get interviewQuestions =>
+      _prefs.getStringList(_keyInterviewQuestions) ?? const [];
+
+  Future<bool> addInterviewQuestions(List<String> questions) {
+    final all = [...interviewQuestions, ...questions];
+    final extra = all.length > 20 ? all.length - 20 : 0;
+    return _prefs.setStringList(_keyInterviewQuestions, all.sublist(extra));
+  }
 
   String get localeCode => _prefs.getString(_keyLocaleCode) ?? 'ar';
 
