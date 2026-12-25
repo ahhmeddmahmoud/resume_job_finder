@@ -145,9 +145,8 @@ class _CvTemplatePageState extends State<CvTemplatePage> {
   /// Skills that the CV analysis found missing and that are still not there.
   Iterable<String> _commonSkillsMissingFrom(CvDocument cv) {
     final analysis = context.read<ResumeMatchingCubit>().state.analysis;
-    final skills = cv.skills.join('\n').toLowerCase();
     return (analysis?.missingSkills ?? const <String>[])
-        .where((skill) => !skills.contains(skill.toLowerCase()))
+        .where((skill) => !cv.mentionsSkill(skill))
         .take(3);
   }
 }

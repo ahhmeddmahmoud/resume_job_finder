@@ -98,6 +98,12 @@ void main() {
     expect(pdf.text, contains('Languages'));
   });
 
+  test('a skill is found when it is written in another way', () {
+    final cv = _cv.copyWith(skills: ['BLoC / Cubit', 'Git']);
+    expect(cv.mentionsSkill('State Management (Bloc/Provider)'), isTrue);
+    expect(cv.mentionsSkill('Unit Testing'), isFalse);
+  });
+
   test('the CV says what must be fixed before the download', () {
     expect(_cv.issues, isEmpty);
     expect(

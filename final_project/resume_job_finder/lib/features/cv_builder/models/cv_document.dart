@@ -139,6 +139,16 @@ class CvDocument extends Equatable {
         _ => entriesOf(part).any((entry) => entry.title.isNotEmpty),
       };
 
+  /// Whether [skill] shares a word with the skills of the CV, so that "Bloc" is
+  /// found in "BLoC / Cubit". A missed match is worse here than a loose one.
+  bool mentionsSkill(String skill) {
+    Set<String> words(String text) => RegExp(r'[a-z0-9+#]{2,}')
+        .allMatches(text.toLowerCase())
+        .map((match) => match[0]!)
+        .toSet();
+    return words(skill).intersection(words(skills.join(' '))).isNotEmpty;
+  }
+
   /// What must be fixed before the CV can be downloaded, and where.
   List<(CvIssue, CvPart)> get issues => [
         if (name.isEmpty) (CvIssue.nameMissing, CvPart.basics),
