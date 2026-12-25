@@ -24,6 +24,7 @@ class ApplyConfirmationPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final strings = AppStrings.of(context);
+    final company = companyName(job.companyType);
     final userName =
         context.watch<AuthCubit>().state.user?.name.split(' ').first ??
             strings.tr('بطل', 'there');
@@ -31,41 +32,36 @@ class ApplyConfirmationPage extends StatelessWidget {
     return Scaffold(
       body: BrandScrollPage(
         children: [
-          BrandHeader(
-            withSheetCap: true,
-            child: Column(
-              children: [
-                if (context.canPop())
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: BrandIconButton(
-                      icon: Icons.arrow_back_ios_new_rounded,
-                      tooltip: strings.tr('رجوع', 'Back'),
-                      onPressed: () => context.pop(),
+          const BrandTopBar(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: BrandPanel(
+              child: Column(
+                children: [
+                  const PersonInCircle(
+                      image: BrandImages.personHappy, size: 176),
+                  const SizedBox(height: 18),
+                  Text(
+                    strings.tr('برافو يا $userName!', 'Well done, $userName!'),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                const PersonInCircle(image: BrandImages.personHappy, size: 196),
-                const SizedBox(height: 18),
-                Text(
-                  strings.tr('برافو يا $userName!', 'Well done, $userName!'),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
+                  const SizedBox(height: 6),
+                  Text(
+                    strings.tr(
+                      'ضفنا الوظيفة لطلباتك. إحنا ما بعتناش طلب للشركة، فلو لسه ما قدّمتش استخدم رابط التقديم.',
+                      'The job is in your tracker. We did not send an application to the company, so use the application link if you have not applied yet.',
+                    ),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.onBrandMuted,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  strings.tr(
-                    'ضفنا الوظيفة لطلباتك. إحنا ما بعتناش طلب للشركة، فلو لسه ما قدّمتش استخدم رابط التقديم.',
-                    'The job is in your tracker. We did not send an application to the company, so use the application link if you have not applied yet.',
-                  ),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.onBrandMuted,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           BrandPageBody(
@@ -78,16 +74,10 @@ class ApplyConfirmationPage extends StatelessWidget {
                     padding: const EdgeInsets.all(12),
                     child: Row(
                       children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(16),
-                          child: SizedBox(
-                            width: 72,
-                            height: 72,
-                            child: JobCover(
-                              title: job.title,
-                              logoUrl: job.logoUrl,
-                            ),
-                          ),
+                        CompanyTile(
+                          name: company.isEmpty ? job.title : company,
+                          logoUrl: job.logoUrl,
+                          size: 54,
                         ),
                         const SizedBox(width: 14),
                         Expanded(
@@ -121,7 +111,7 @@ class ApplyConfirmationPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 GradientPrimaryButton(
-                  label: strings.tr('متابعة طلباتي', 'Track My Applications'),
+                  label: strings.tr('شوف طلباتي', 'See my applications'),
                   isAccent: true,
                   onPressed: () => context.go(AppRoutes.applications),
                 ),
@@ -129,7 +119,7 @@ class ApplyConfirmationPage extends StatelessWidget {
                 OutlinedButton(
                   onPressed: () => context.go(AppRoutes.jobs),
                   child: Text(
-                    strings.tr('استكشاف وظائف أخرى', 'Explore More Jobs'),
+                    strings.tr('شوف وظايف تانية', 'See more jobs'),
                   ),
                 ),
               ],

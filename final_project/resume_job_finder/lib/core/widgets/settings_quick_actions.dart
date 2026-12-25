@@ -9,7 +9,7 @@ import '../settings/app_settings_state.dart';
 class SettingsQuickActions extends StatelessWidget {
   const SettingsQuickActions({super.key, this.color});
 
-  /// Overrides the text and icon color, e.g. white on a violet header.
+  /// Overrides the text and icon color, e.g. white on a navy screen.
   final Color? color;
 
   @override

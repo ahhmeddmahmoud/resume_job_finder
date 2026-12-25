@@ -18,6 +18,8 @@ class UserAvatar extends StatelessWidget {
     this.size = 44,
     this.cacheVersion = 0,
     this.onTap,
+    this.initialBackground,
+    this.initialColor,
   });
 
   final String? photoPath;
@@ -25,6 +27,10 @@ class UserAvatar extends StatelessWidget {
   final double size;
   final int cacheVersion;
   final VoidCallback? onTap;
+
+  /// Colors of the first letter shown when there is no photo.
+  final Color? initialBackground;
+  final Color? initialColor;
 
   @override
   Widget build(BuildContext context) {
@@ -47,8 +53,8 @@ class UserAvatar extends StatelessWidget {
           errorBuilder: (_, __, ___) => _FallbackAvatar(
             size: size,
             initial: initial,
-            bgColor: themeColors.chipBackground,
-            fgColor: themeColors.primary,
+            bgColor: initialBackground ?? themeColors.chipBackground,
+            fgColor: initialColor ?? themeColors.primary,
           ),
         ),
       );
@@ -56,8 +62,8 @@ class UserAvatar extends StatelessWidget {
       content = _FallbackAvatar(
         size: size,
         initial: initial,
-        bgColor: themeColors.chipBackground,
-        fgColor: themeColors.primary,
+        bgColor: initialBackground ?? themeColors.chipBackground,
+        fgColor: initialColor ?? themeColors.primary,
       );
     }
 

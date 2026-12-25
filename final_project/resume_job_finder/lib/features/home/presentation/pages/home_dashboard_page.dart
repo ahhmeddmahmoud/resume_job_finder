@@ -185,140 +185,65 @@ class _ScoreCard extends StatelessWidget {
     final data = analysis;
     final focus = data == null ? '' : _focusLine(strings, data);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final personWidth = (constraints.maxWidth * 0.55).clamp(150.0, 210.0);
-        final personHeight = personWidth * 1.18;
-
-        return Stack(
-          children: [
-            Positioned.fill(
-              top: 48,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(30),
-                child: ColoredBox(
-                  color: AppColors.panel(context),
-                  child: Stack(
-                    children: [
-                      PositionedDirectional(
-                        end: -30,
-                        bottom: -64,
-                        child: Container(
-                          width: personWidth + 20,
-                          height: personWidth + 20,
-                          decoration: BoxDecoration(
-                            color: AppColors.isDark(context)
-                                ? const Color(0xFF27437A)
-                                : AppColors.primaryDeep,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+    return PersonPanel(
+      image: BrandImages.personReady,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            data == null
+                ? strings.tr('ابدأ من سيرتك', 'Start with your CV')
+                : strings.tr('قوة سيرتك', 'CV strength'),
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: data == null ? 20 : 15,
+              fontWeight: data == null ? FontWeight.w700 : FontWeight.w500,
+              height: 1.5,
+            ),
+          ),
+          if (data != null)
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                '${data.matchPercentage}%',
+                textDirection: TextDirection.ltr,
+                style: const TextStyle(
+                  color: AppColors.accent,
+                  fontSize: 58,
+                  fontWeight: FontWeight.w800,
+                  height: 1.15,
                 ),
               ),
             ),
-            PositionedDirectional(
-              end: 0,
-              bottom: 0,
-              width: personWidth,
-              height: personHeight,
-              child: ExcludeSemantics(
-                child: ClipRRect(
-                  borderRadius: const BorderRadiusDirectional.only(
-                    bottomEnd: Radius.circular(30),
-                  ),
-                  child: Stack(
-                    children: [
-                      PositionedDirectional(
-                        end: -personWidth * 0.12,
-                        bottom: 0,
-                        child: Image.asset(
-                          BrandImages.personReady,
-                          height: personHeight,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+          if (data == null || focus.isNotEmpty)
             Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                20,
-                66,
-                personWidth - 6,
-                18,
-              ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: personHeight - 76),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      data == null
-                          ? strings.tr('ابدأ من سيرتك', 'Start with your CV')
-                          : strings.tr('قوة سيرتك', 'CV strength'),
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: data == null ? 20 : 15,
-                        fontWeight:
-                            data == null ? FontWeight.w700 : FontWeight.w500,
-                        height: 1.5,
-                      ),
-                    ),
-                    if (data != null)
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(
-                          '${data.matchPercentage}%',
-                          textDirection: TextDirection.ltr,
-                          style: const TextStyle(
-                            color: AppColors.accent,
-                            fontSize: 58,
-                            fontWeight: FontWeight.w800,
-                            height: 1.15,
-                          ),
-                        ),
-                      ),
-                    if (data == null || focus.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          data == null
-                              ? strings.tr(
-                                  'وشوف الوظايف الأقرب ليك',
-                                  'and see your closest jobs',
-                                )
-                              : focus,
-                          style: const TextStyle(
-                            color: AppColors.onBrandMuted,
-                            fontSize: 13,
-                            height: 1.6,
-                          ),
-                        ),
-                      ),
-                    const SizedBox(height: 10),
-                    _CoralButton(
-                      label: data == null
-                          ? strings.tr('ارفع سيرتك', 'Upload CV')
-                          : strings.tr('شوف التحليل', 'See analysis'),
-                      onPressed: () => context.push(
-                        data == null
-                            ? AppRoutes.uploadCv
-                            : AppRoutes.cvAnalysisResults,
-                      ),
-                    ),
-                  ],
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                data == null
+                    ? strings.tr(
+                        'وشوف الوظايف الأقرب ليك',
+                        'and see your closest jobs',
+                      )
+                    : focus,
+                style: const TextStyle(
+                  color: AppColors.onBrandMuted,
+                  fontSize: 13,
+                  height: 1.6,
                 ),
               ),
             ),
-          ],
-        );
-      },
+          const SizedBox(height: 10),
+          _CoralButton(
+            label: data == null
+                ? strings.tr('ارفع سيرتك', 'Upload CV')
+                : strings.tr('شوف التحليل', 'See analysis'),
+            onPressed: () => context.push(
+              data == null ? AppRoutes.uploadCv : AppRoutes.cvAnalysisResults,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

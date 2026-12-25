@@ -26,50 +26,27 @@ class JobsLoadingSkeleton extends StatelessWidget {
     return Shimmer.fromColors(
       baseColor: base,
       highlightColor: highlight,
-      child: ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: 5,
-        itemBuilder: (context, index) => Card(
-          margin: const EdgeInsets.only(bottom: 12),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 86,
-                      height: 86,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          box(height: 16),
-                          const SizedBox(height: 6),
-                          box(width: 120, height: 12),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    box(width: 70, height: 24, radius: 12),
-                    const SizedBox(width: 8),
-                    box(width: 90, height: 24, radius: 12),
-                  ],
-                ),
-              ],
+      child: ListView.separated(
+        padding: const EdgeInsets.all(20),
+        itemCount: 7,
+        separatorBuilder: (context, index) => const SizedBox(height: 28),
+        itemBuilder: (context, index) => Row(
+          children: [
+            box(width: 50, height: 50, radius: 14),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  box(height: 15),
+                  const SizedBox(height: 8),
+                  box(width: 130, height: 12),
+                ],
+              ),
             ),
-          ),
+            const SizedBox(width: 24),
+            box(width: 38, height: 38),
+          ],
         ),
       ),
     );

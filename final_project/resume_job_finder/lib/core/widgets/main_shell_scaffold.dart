@@ -59,10 +59,7 @@ class MainShellScaffold extends StatelessWidget {
         extendBody: true,
         body: navigationShell,
         bottomNavigationBar: AnnotatedRegion<SystemUiOverlayStyle>(
-          value: brandOverlayStyle(
-            context,
-            navigationBarColor: Theme.of(context).scaffoldBackgroundColor,
-          ),
+          value: plainOverlayStyle(context),
           child: _BrandNavBar(
             children: [
               for (var i = 0; i < items.length; i++)

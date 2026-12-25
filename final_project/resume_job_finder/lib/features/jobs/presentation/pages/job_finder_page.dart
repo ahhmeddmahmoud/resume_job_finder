@@ -61,7 +61,7 @@ class _JobFinderPageState extends State<JobFinderPage> {
       if (needMore > 0 && needMore < jobs.length)
         (
           key: _experienceFilter,
-          label: strings.tr('مناسبة لخبرتك', 'Fits your experience'),
+          label: strings.tr('تناسب خبرتك', 'Fits your experience'),
         ),
       if (jobs.any(_isRemote))
         (key: _remoteFilter, label: strings.tr('عن بُعد', 'Remote')),
@@ -109,8 +109,7 @@ class _JobFinderPageState extends State<JobFinderPage> {
 
     return Scaffold(
       body: AnnotatedRegion<SystemUiOverlayStyle>(
-        value:
-            theme.appBarTheme.systemOverlayStyle ?? SystemUiOverlayStyle.dark,
+        value: plainOverlayStyle(context),
         child: SafeArea(
           bottom: false,
           child: BlocBuilder<ResumeMatchingCubit, ResumeMatchingState>(
@@ -124,12 +123,12 @@ class _JobFinderPageState extends State<JobFinderPage> {
                 return BrandEmptyState(
                   image: BrandImages.personMobile,
                   title: strings.tr(
-                    'مفيش وظائف دلوقتي',
+                    'مفيش وظايف دلوقتي',
                     'No Jobs Right Now',
                   ),
                   message: cvState.errorMessage ??
                       strings.tr(
-                        'ما لقيناش وظائف منشورة قريبة منك. جرّب مدينة أو مسمى تاني من التفضيلات.',
+                        'ما لقيناش وظايف منشورة قريبة منك. جرّب مدينة أو مسمى تاني من التفضيلات.',
                         'No jobs are posted near you. Try another city or job title in your preferences.',
                       ),
                   action: GradientPrimaryButton(
@@ -143,15 +142,15 @@ class _JobFinderPageState extends State<JobFinderPage> {
                 return BrandEmptyState(
                   image: BrandImages.personMobile,
                   title: strings.tr(
-                    'لا توجد وظائف مطابقة بعد',
+                    'لسه مفيش وظايف هنا',
                     'No Matching Jobs Yet',
                   ),
                   message: strings.tr(
-                    'ارفع سيرتك الذاتية (PDF) ليعرض التطبيق الوظائف المناسبة مرتبة حسب نسبة التوافق.',
+                    'ارفع سيرتك، وهنرتبلك الوظايف من الأقرب ليك.',
                     'Upload your PDF resume to view jobs sorted by match percentage.',
                   ),
                   action: GradientPrimaryButton(
-                    label: strings.tr('رفع السيرة الذاتية', 'Upload Resume'),
+                    label: strings.tr('ارفع سيرتك', 'Upload CV'),
                     onPressed: () => context.push(AppRoutes.uploadCv),
                   ),
                 );
@@ -180,11 +179,11 @@ class _JobFinderPageState extends State<JobFinderPage> {
                         padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
                         child: Text(
                           strings.tr(
-                            'فين خطوتك الجاية؟',
-                            'Where is your next step?',
+                            'وظايف قريبة منك',
+                            'Jobs close to you',
                           ),
                           style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -203,8 +202,8 @@ class _JobFinderPageState extends State<JobFinderPage> {
                           onChanged: (_) => setState(() {}),
                           decoration: InputDecoration(
                             hintText: strings.tr(
-                              'ابحث عن وظيفة أو شركة...',
-                              'Search job title or company...',
+                              'وظيفة أو شركة',
+                              'Job title or company',
                             ),
                             prefixIcon: const Icon(Icons.search_rounded),
                           ),
@@ -240,43 +239,29 @@ class _JobFinderPageState extends State<JobFinderPage> {
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
+                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 10),
                         child: Text(
-                          hasScores
-                              ? strings.tr(
-                                  'مرتبة حسب أعلى توافق (${filteredJobs.length})',
-                                  'Sorted by highest match (${filteredJobs.length})',
-                                )
-                              : strings.tr(
-                                  'ما لحقناش نحسب توافقك. اسحب لتحت وجرّب تاني.',
-                                  'We could not calculate your match. Pull down to try again.',
-                                ),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.brandInk(context),
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding:
-                            const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 8),
-                        child: Text(
-                          liveJobCount > 0
-                              ? strings.tr(
-                                  'المصدر: وظائف جلبها JSearch ($liveJobCount)',
-                                  'Source: jobs fetched from JSearch ($liveJobCount)',
-                                )
-                              : strings.tr(
-                                  'المصدر: وظائف محلية تجريبية؛ البحث المباشر غير متاح حاليًا.',
-                                  'Source: local sample jobs; live search is currently unavailable.',
-                                ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: liveJobCount > 0
-                                ? AppThemeColors.of(context).success
-                                : AppThemeColors.of(context).warning,
-                            fontWeight: FontWeight.w600,
+                          [
+                            hasScores
+                                ? strings.tr(
+                                    'عدد الوظايف ${filteredJobs.length}، الأقرب ليك الأول',
+                                    '${filteredJobs.length}, highest match first',
+                                  )
+                                : strings.tr(
+                                    'ما لحقناش نحسب توافقك. اسحب لتحت وجرّب تاني',
+                                    'We could not calculate your match. Pull down to try again',
+                                  ),
+                            liveJobCount > 0
+                                ? strings.tr('المصدر JSearch', 'from JSearch')
+                                : strings.tr(
+                                    'وظايف تجريبية، البحث المباشر مش متاح',
+                                    'sample jobs, live search is unavailable',
+                                  ),
+                          ].join(strings.tr('، ', ', ')),
+                          style: TextStyle(
+                            color: AppColors.muted(context),
+                            fontSize: 13,
+                            height: 1.6,
                           ),
                         ),
                       ),
@@ -285,7 +270,7 @@ class _JobFinderPageState extends State<JobFinderPage> {
                             ? Center(
                                 child: Text(
                                   strings.tr(
-                                    'لا توجد نتائج مطابقة لبحثك.',
+                                    'مفيش نتيجة بالاسم ده.',
                                     'No jobs match your search.',
                                   ),
                                   style: theme.textTheme.bodyMedium,
@@ -302,7 +287,7 @@ class _JobFinderPageState extends State<JobFinderPage> {
                                     20,
                                     4,
                                     20,
-                                    112,
+                                    124,
                                   ),
                                   itemCount: filteredJobs.length,
                                   itemBuilder: (context, index) {

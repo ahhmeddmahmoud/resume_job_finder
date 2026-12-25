@@ -19,12 +19,12 @@ class CvAnalysisResultsPage extends StatelessWidget {
 
   String _ratingHeadline(AppStrings strings, int pct) {
     if (pct >= 85) {
-      return strings.tr('برافو!\nتوافق ممتاز', 'Bravo!\nExcellent match');
+      return strings.tr('سيرة قوية', 'A strong CV');
     }
     if (pct >= 65) {
-      return strings.tr('برافو!\nبداية قوية', 'Bravo!\nStrong start');
+      return strings.tr('أساس كويس', 'A good base');
     }
-    return strings.tr('يلا نكبّر\nفرصتك', 'Let us grow\nyour chances');
+    return strings.tr('لسه فيها شغل', 'It needs some work');
   }
 
   @override
@@ -37,16 +37,16 @@ class CvAnalysisResultsPage extends StatelessWidget {
         if (analysis == null) {
           return Scaffold(
             appBar: AppHeaderBar(
-              title: strings.tr('تحليل السيرة الذاتية', 'Resume Analysis'),
+              title: strings.tr('تحليل سيرتك', 'Your CV analysis'),
             ),
             body: BrandEmptyState(
               image: BrandImages.personMobile,
               title: strings.tr(
-                'لا توجد نتائج تحليل متاحة حاليًا.',
+                'لسه مفيش تحليل لسيرتك',
                 'No analysis results available yet.',
               ),
               action: GradientPrimaryButton(
-                label: strings.tr('رفع سيرة ذاتية', 'Upload Resume'),
+                label: strings.tr('ارفع سيرتك', 'Upload CV'),
                 onPressed: () => context.push(AppRoutes.uploadCv),
               ),
             ),
@@ -76,77 +76,41 @@ class CvAnalysisResultsPage extends StatelessWidget {
         return Scaffold(
           body: BrandScrollPage(
             children: [
-              BrandHeader(
-                image: pct >= 65
-                    ? BrandImages.personHappy
-                    : BrandImages.personFocused,
-                imageHeight: 262,
-                imageEnd: -46,
-                minHeight: 316,
-                withSheetCap: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        if (context.canPop()) ...[
-                          BrandIconButton(
-                            icon: Icons.arrow_back_ios_new_rounded,
-                            tooltip: strings.tr('رجوع', 'Back'),
-                            onPressed: () => context.pop(),
-                          ),
-                          const SizedBox(width: 12),
-                        ],
-                        Expanded(
-                          child: Text(
-                            strings.tr(
-                              'تحليل السيرة الذاتية',
-                              'Resume Analysis',
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
-                            ),
+              BrandTopBar(
+                title: strings.tr('تحليل سيرتك', 'Your CV analysis'),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: PersonPanel(
+                  image: BrandImages.personFocused,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          '$pct%',
+                          textDirection: TextDirection.ltr,
+                          style: const TextStyle(
+                            color: AppColors.accent,
+                            fontSize: 60,
+                            fontWeight: FontWeight.w800,
+                            height: 1.15,
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 180),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Text(
-                              '$pct%',
-                              textDirection: TextDirection.ltr,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 62,
-                                fontWeight: FontWeight.w800,
-                                height: 1.2,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            _ratingHeadline(strings, pct),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                              height: 1.45,
-                            ),
-                          ),
-                        ],
                       ),
-                    ),
-                  ],
+                      Text(
+                        _ratingHeadline(strings, pct),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          height: 1.6,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               BrandPageBody(
@@ -154,7 +118,12 @@ class CvAnalysisResultsPage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      '${analysis.isLocalFallback ? 'Local Analyzer' : 'Gemini AI'} • ${analysis.fileName}',
+                      analysis.isLocalFallback
+                          ? strings.tr(
+                              '${analysis.fileName}، تحليل مبسّط',
+                              '${analysis.fileName}, basic analysis',
+                            )
+                          : analysis.fileName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -179,7 +148,7 @@ class CvAnalysisResultsPage extends StatelessWidget {
                     ],
                     if (analysis.summary.trim().isNotEmpty) ...[
                       SectionTitle(
-                        strings.tr('سيرتك في سطرين', 'Your CV in Short'),
+                        strings.tr('سيرتك في سطرين', 'Your CV in short'),
                       ),
                       const SizedBox(height: 10),
                       Text(
@@ -189,7 +158,7 @@ class CvAnalysisResultsPage extends StatelessWidget {
                       const SizedBox(height: 22),
                     ],
                     if (analysis.matchedSkills.isNotEmpty) ...[
-                      SectionTitle(strings.tr('مهاراتك', 'Your Skills')),
+                      SectionTitle(strings.tr('موجود في سيرتك', 'In your CV')),
                       const SizedBox(height: 10),
                       Wrap(
                         spacing: 8,
@@ -202,7 +171,7 @@ class CvAnalysisResultsPage extends StatelessWidget {
                       const SizedBox(height: 22),
                     ],
                     if (analysis.strengths.isNotEmpty) ...[
-                      SectionTitle(strings.tr('نقط قوتك', 'Your Strengths')),
+                      SectionTitle(strings.tr('نقط قوتك', 'Your strengths')),
                       const SizedBox(height: 10),
                       for (final strength in analysis.strengths)
                         _StrengthRow(text: strength),
@@ -210,7 +179,7 @@ class CvAnalysisResultsPage extends StatelessWidget {
                     ],
                     if (analysis.missingSkills.isNotEmpty) ...[
                       SectionTitle(
-                        strings.tr('خطوتك الجاية', 'Your Next Step'),
+                        strings.tr('يزوّدوا فرصتك', 'Worth learning next'),
                       ),
                       const SizedBox(height: 10),
                       Wrap(
@@ -225,9 +194,10 @@ class CvAnalysisResultsPage extends StatelessWidget {
                     const SizedBox(height: 28),
                     GradientPrimaryButton(
                       label: strings.tr(
-                        'عرض الوظائف المناسبة',
-                        'View Matching Jobs',
+                        'شوف الوظايف المناسبة',
+                        'See matching jobs',
                       ),
+                      isAccent: true,
                       onPressed: () => context.go(AppRoutes.jobs),
                     ),
                   ],
@@ -277,10 +247,12 @@ class _ScoreStairs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sorted = [...scores]..sort((a, b) => a.percent.compareTo(b.percent));
-    const colors = [
-      Color(0xFFD3DEF0),
-      Color(0xFF8FA9D3),
-      AppColors.primaryDark,
+    final colors = [
+      AppColors.isDark(context)
+          ? const Color(0xFF2C4064)
+          : const Color(0xFFD3DEF0),
+      const Color(0xFF8FA9D3),
+      AppColors.isDark(context) ? AppColors.primaryDark : AppColors.primary,
       AppColors.accent,
     ];
 

@@ -294,8 +294,8 @@ class _OnboardingIllustration extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           strings.tr(
-                            'القاهرة • دوام كامل',
-                            'Cairo • Full-time',
+                            'القاهرة، دوام كامل',
+                            'Cairo, full-time',
                           ),
                           style: const TextStyle(
                             color: AppColors.lightTextSecondary,

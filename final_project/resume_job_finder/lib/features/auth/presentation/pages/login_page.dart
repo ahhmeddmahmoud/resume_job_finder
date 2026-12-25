@@ -65,36 +65,33 @@ class _LoginPageState extends State<LoginPage> {
         return Scaffold(
           body: BrandScrollPage(
             children: [
-              BrandHeader(
-                image: BrandImages.personMobile,
-                imageHeight: 220,
-                imageEnd: -44,
-                minHeight: 270,
-                withSheetCap: true,
-                padding: const EdgeInsetsDirectional.fromSTEB(24, 12, 12, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 8, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        BrandLogo(),
-                        SettingsQuickActions(color: Colors.white),
-                      ],
+                    BrandLogo(
+                      size: 44,
+                      onTile: !AppColors.isDark(context),
+                      color: AppThemeColors.of(context).textPrimary,
                     ),
-                    const SizedBox(height: 26),
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 146),
-                      child: Text(
-                        strings.loginTitle,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          height: 1.5,
-                        ),
-                      ),
-                    ),
+                    const SettingsQuickActions(),
                   ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: PersonPanel(
+                  image: BrandImages.personMobile,
+                  child: Text(
+                    strings.loginTitle,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      height: 1.6,
+                    ),
+                  ),
                 ),
               ),
               BrandPageBody(

@@ -247,7 +247,7 @@ class _LoadingStep extends StatelessWidget {
               isDone
                   ? Icons.check_circle_rounded
                   : isActive
-                      ? Icons.auto_awesome_rounded
+                      ? Icons.hourglass_top_rounded
                       : Icons.radio_button_unchecked_rounded,
               size: 21,
               color: isReached ? AppColors.accent : AppColors.onBrandMuted,

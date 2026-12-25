@@ -2,7 +2,37 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 
-/// Rounded card row with leading icon box, title, subtitle, and trailing chevron.
+/// Related [SectionTileCard] rows in one card, separated by thin lines.
+class SectionTileGroup extends StatelessWidget {
+  const SectionTileGroup({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (index, child) in children.indexed) ...[
+            if (index > 0)
+              Divider(
+                height: 1,
+                thickness: 1,
+                indent: 54,
+                color: AppThemeColors.of(context).border,
+              ),
+            child,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Row with leading icon, title, subtitle, and trailing chevron.
 class SectionTileCard extends StatelessWidget {
   const SectionTileCard({
     super.key,
@@ -26,25 +56,16 @@ class SectionTileCard extends StatelessWidget {
     final theme = Theme.of(context);
     final color = iconColor ?? AppColors.brandInk(context);
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
+    return Material(
+      type: MaterialType.transparency,
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: Icon(icon, color: color, size: 22),
-              ),
-              const SizedBox(width: 12),
+              Icon(icon, color: color, size: 24),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

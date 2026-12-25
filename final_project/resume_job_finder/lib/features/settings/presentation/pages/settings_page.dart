@@ -83,7 +83,13 @@ class SettingsPage extends StatelessWidget {
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         subtitle: Text(isArabic ? 'العربية' : 'English'),
-                        trailing: FilledButton.tonal(
+                        trailing: FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor:
+                                AppThemeColors.of(context).chipBackground,
+                            foregroundColor:
+                                AppThemeColors.of(context).chipForeground,
+                          ),
                           onPressed: () =>
                               context.read<AppSettingsCubit>().toggleLanguage(),
                           child: Text(isArabic ? 'English' : 'العربية'),
@@ -93,29 +99,33 @@ class SettingsPage extends StatelessWidget {
                     const SizedBox(height: 18),
                     SectionTitle(strings.tr('التفضيلات', 'Preferences')),
                     const SizedBox(height: 10),
-                    SectionTileCard(
-                      icon: Icons.shield_outlined,
-                      title: strings.tr(
-                        'الخصوصية والأمان',
-                        'Privacy & Security',
-                      ),
-                      subtitle: strings.tr(
-                        'إدارة بياناتك وحماية الحساب',
-                        'Manage your data and account protection',
-                      ),
-                      onTap: () => context.push(AppRoutes.privacySecurity),
-                    ),
-                    if (hasPassword)
-                      SectionTileCard(
-                        icon: Icons.lock_outline_rounded,
-                        title:
-                            strings.tr('تغيير كلمة المرور', 'Change Password'),
-                        subtitle: strings.tr(
-                          'تحديث كلمة مرور الحساب',
-                          'Update your account password',
+                    SectionTileGroup(
+                      children: [
+                        SectionTileCard(
+                          icon: Icons.shield_outlined,
+                          title: strings.tr(
+                            'الخصوصية والأمان',
+                            'Privacy & Security',
+                          ),
+                          subtitle: strings.tr(
+                            'إدارة بياناتك وحماية الحساب',
+                            'Manage your data and account protection',
+                          ),
+                          onTap: () => context.push(AppRoutes.privacySecurity),
                         ),
-                        onTap: () => context.push(AppRoutes.resetPassword),
-                      ),
+                        if (hasPassword)
+                          SectionTileCard(
+                            icon: Icons.lock_outline_rounded,
+                            title: strings.tr(
+                                'تغيير كلمة المرور', 'Change Password'),
+                            subtitle: strings.tr(
+                              'تحديث كلمة مرور الحساب',
+                              'Update your account password',
+                            ),
+                            onTap: () => context.push(AppRoutes.resetPassword),
+                          ),
+                      ],
+                    ),
                     const SizedBox(height: 20),
                     _SignOutButton(
                       label: strings.tr('تسجيل الخروج', 'Sign Out'),

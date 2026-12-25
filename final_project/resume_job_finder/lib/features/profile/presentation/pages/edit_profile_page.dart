@@ -91,49 +91,29 @@ class _EditProfileViewState extends State<_EditProfileView> {
 
           return BrandScrollPage(
             children: [
-              BrandHeader(
-                withSheetCap: true,
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        BrandIconButton(
-                          icon: Icons.arrow_back_ios_new_rounded,
-                          tooltip: strings.tr('رجوع', 'Back'),
-                          onPressed: () => context.pop(),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            strings.tr('تعديل الملف الشخصي', 'Edit Profile'),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    BlocBuilder<ProfilePhotoCubit, ProfilePhotoState>(
-                      builder: (context, photoState) => DecoratedBox(
-                        decoration: const BoxDecoration(
-                          color: AppColors.accent,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: UserAvatar(
-                            photoPath: photoState.photoPath,
-                            displayName: state.fullName,
-                            size: 88,
-                            cacheVersion: photoState.version,
-                          ),
+              BrandTopBar(
+                title: strings.tr('تعديل الملف الشخصي', 'Edit profile'),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 20),
+                child: Center(
+                  child: BlocBuilder<ProfilePhotoCubit, ProfilePhotoState>(
+                    builder: (context, photoState) => DecoratedBox(
+                      decoration: const BoxDecoration(
+                        color: AppColors.accent,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: UserAvatar(
+                          photoPath: photoState.photoPath,
+                          displayName: state.fullName,
+                          size: 88,
+                          cacheVersion: photoState.version,
                         ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
               BrandPageBody(

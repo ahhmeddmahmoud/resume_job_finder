@@ -131,6 +131,15 @@ class AppTheme {
           elevation: 0,
         ),
       ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppThemeColors.light.primary,
+          textStyle: GoogleFonts.alexandria(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.lightTextPrimary,
@@ -148,10 +157,10 @@ class AppTheme {
       cardTheme: CardThemeData(
         color: AppColors.lightSurface,
         surfaceTintColor: Colors.transparent,
-        elevation: 3,
-        shadowColor: AppColors.primary.withValues(alpha: 0.16),
+        elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
+          side: const BorderSide(color: AppColors.lightBorder),
         ),
       ),
       chipTheme: ChipThemeData(
@@ -314,6 +323,15 @@ class AppTheme {
           elevation: 0,
         ),
       ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppThemeColors.dark.primary,
+          textStyle: GoogleFonts.alexandria(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.darkTextPrimary,
@@ -334,6 +352,7 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
+          side: const BorderSide(color: AppColors.darkBorder),
         ),
       ),
       chipTheme: ChipThemeData(

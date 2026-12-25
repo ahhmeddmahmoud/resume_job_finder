@@ -25,43 +25,43 @@ class AppStrings {
   String get backToLogin => tr('العودة لتسجيل الدخول', 'Back to Login');
   String get switchLanguage => tr('English', 'العربية');
   String get tabHome => tr('الرئيسية', 'Home');
-  String get tabJobs => tr('الوظائف', 'Jobs');
+  String get tabJobs => tr('الوظايف', 'Jobs');
   String get tabSaved => tr('المحفوظة', 'Saved');
   String get tabApplications => tr('طلباتي', 'Applications');
   String get tabProfile => tr('حسابي', 'Profile');
 
   // Onboarding
   String get onboardingTitle1 => tr(
-        'شغل أحلامك أقرب بخطوة',
-        'Your Dream Job Is One Step Closer',
+        'اعرف مكانك قبل ما تقدّم',
+        'Know where you stand before you apply',
       );
   String get onboardingDesc1 => tr(
-        'ارفع سيرتك الذاتية بسهولة ودع النظام يحلل خبراتك ومشروعاتك بدقة.',
-        'Upload your resume easily and let the system analyze your experience and projects accurately.',
+        'ارفع سيرتك، وشوف هي قريبة قد إيه من الوظايف المفتوحة دلوقتي.',
+        'Upload your CV and see how close it is to the jobs open right now.',
       );
   String get onboardingTitle2 => tr(
-        'اعرف نقاط قوتك ومهاراتك',
-        'Know Your Strengths and Skills',
+        'شوف اللي عندك واللي ناقصك',
+        'See what you have and what is missing',
       );
   String get onboardingDesc2 => tr(
-        'اكتشف المهارات المطلوبة في سوق العمل وسد الفجوات المهنية بثقة.',
-        'Discover in-demand market skills and bridge your career gaps with confidence.',
+        'بنقارن سيرتك بكل وظيفة، ونقولك المهارات الموجودة واللي محتاج تتعلمها.',
+        'We compare your CV with each job and show the skills you have and the ones to learn.',
       );
   String get onboardingTitle3 => tr(
-        'وظيفتك المناسبة أقرب مما تتخيل',
-        'Your Right Job Is Closer Than You Think',
+        'ابدأ بالأقرب ليك',
+        'Start with the closest jobs',
       );
   String get onboardingDesc3 => tr(
-        'احصل على ترشيحات وظائف مخصصة تناسب تخصصك ومستوى خبرتك ومدينتك.',
-        'Get personalized job recommendations matching your track, experience, and preferred city.',
+        'الوظايف مرتبة من الأعلى توافقًا، حسب مجالك وخبرتك ومدينتك.',
+        'Jobs are sorted by match, based on your field, experience and city.',
       );
 
   // Auth - Login
   String get loginTitle =>
       tr('وحشتنا!\nكمّل خطوتك', 'Welcome back!\nTake the next step');
   String get loginSubtitle => tr(
-        'سجّل دخولك للمتابعة إلى فرصك الوظيفية',
-        'Sign in to continue to your career opportunities',
+        'سجّل دخولك وكمّل من مكان ما وقفت',
+        'Sign in and pick up where you left off',
       );
   String get emailLabel => tr('البريد الإلكتروني', 'Email Address');
   String get emailHint => tr('example@domain.com', 'example@domain.com');
@@ -74,14 +74,14 @@ class AppStrings {
   String get orContinueWith => tr('أو', 'or');
   String get continueWithGoogle =>
       tr('الدخول بحساب Google', 'Sign in with Google');
-  String get noAccount => tr('ليس لديك حساب؟', "Don't have an account?");
+  String get noAccount => tr('معندكش حساب؟', "Don't have an account?");
   String get createAccount => tr('إنشاء حساب', 'Create Account');
 
   // Auth - Sign Up
   String get signUpTitle => tr('إنشاء حساب جديد', 'Create Account');
   String get signUpSubtitle => tr(
-        'أنشئ حسابك لتخصيص تفضيلاتك المهنية والوظيفية',
-        'Create your account to personalize your career preferences',
+        'حساب واحد يحفظ سيرتك وتفضيلاتك وطلباتك',
+        'One account for your CV, preferences and applications',
       );
   String get fullNameLabel => tr('الاسم الكامل', 'Full Name');
   String get fullNameHint => tr('أحمد محمد علي', 'Ahmed Mohamed Ali');
@@ -92,29 +92,28 @@ class AppStrings {
         'I agree to the Terms & Conditions and Privacy Policy',
       );
   String get termsRequiredError => tr(
-        'يجب الموافقة على الشروط والأحكام للمتابعة.',
+        'وافق على الشروط والأحكام الأول عشان تكمّل.',
         'You must accept the Terms & Conditions to continue.',
       );
-  String get alreadyHaveAccount =>
-      tr('لديك حساب بالفعل؟', 'Already have an account?');
+  String get alreadyHaveAccount => tr('عندك حساب؟', 'Already have an account?');
 
   // Auth - Forgot & Reset Password
   String get forgotPasswordTitle =>
       tr('استرجاع كلمة المرور', 'Forgot Password');
   String get forgotPasswordSubtitle => tr(
-        'أدخل بريدك الإلكتروني المسجل وسنرسل لك رابط إعادة التعيين.',
+        'اكتب الإيميل اللي سجّلت بيه، وهنبعتلك رابط تغيّر بيه كلمة المرور.',
         'Enter your registered email and we will send you a reset link.',
       );
   String get sendResetLink => tr('إرسال رابط الاسترجاع', 'Send Reset Link');
   String get resetLinkSentSuccess => tr(
-        'تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.',
+        'بعتنالك رابط تغيير كلمة المرور على الإيميل.',
         'A password reset link has been sent to your email address.',
       );
 
   String get resetPasswordTitle =>
       tr('تعيين كلمة مرور جديدة', 'Reset Password');
   String get resetPasswordSubtitle => tr(
-        'اختر كلمة مرور قوية لحماية حسابك.',
+        'اختار كلمة مرور قوية تحمي حسابك.',
         'Choose a strong password to protect your account.',
       );
   String get newPasswordLabel => tr('كلمة المرور الجديدة', 'New Password');
@@ -127,7 +126,7 @@ class AppStrings {
   // Career Preferences
   String get preferencesTitle => tr('التفضيلات المهنية', 'Career Preferences');
   String get preferencesSubtitle => tr(
-        'اختر مجالك وخبرتك لنرشح لك الوظائف الأنسب.',
+        'اختار مجالك وخبرتك عشان نرشّحلك الوظايف الأنسب.',
         'Select your field and experience for better job matches.',
       );
   String get trackLabel => tr('مجالك', 'Your Field');
@@ -154,7 +153,7 @@ class AppStrings {
   }
 
   String get preferencesValidationError => tr(
-        'يرجى استكمال جميع التفضيلات المطلوبة قبل المتابعة.',
+        'كمّل كل الاختيارات المطلوبة الأول.',
         'Please complete all required preferences before continuing.',
       );
 

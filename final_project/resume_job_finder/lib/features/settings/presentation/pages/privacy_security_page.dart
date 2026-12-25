@@ -137,54 +137,63 @@ class PrivacySecurityPage extends StatelessWidget {
               children: [
                 SectionTitle(strings.tr('أمان الحساب', 'Account Security')),
                 const SizedBox(height: 10),
-                if (hasPassword)
-                  SectionTileCard(
-                    icon: Icons.lock_outline_rounded,
-                    title: strings.tr('تغيير كلمة المرور', 'Change Password'),
-                    subtitle: strings.tr(
-                      'تحديث كلمة مرور الحساب',
-                      'Update your account password',
-                    ),
-                    onTap: () => context.push(AppRoutes.resetPassword),
-                  ),
-                SectionTileCard(
-                  icon: Icons.security_rounded,
-                  title: strings.tr('حماية الحساب', 'Account Protection'),
-                  subtitle: strings.tr(
-                    'مفعل عبر Firebase Authentication',
-                    'Protected via Firebase Authentication',
-                  ),
-                  onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        strings.tr(
-                          'حسابك محمي عبر Firebase Authentication.',
-                          'Your account is secured via Firebase Authentication.',
+                SectionTileGroup(
+                  children: [
+                    if (hasPassword)
+                      SectionTileCard(
+                        icon: Icons.lock_outline_rounded,
+                        title:
+                            strings.tr('تغيير كلمة المرور', 'Change Password'),
+                        subtitle: strings.tr(
+                          'تحديث كلمة مرور الحساب',
+                          'Update your account password',
+                        ),
+                        onTap: () => context.push(AppRoutes.resetPassword),
+                      ),
+                    SectionTileCard(
+                      icon: Icons.security_rounded,
+                      title: strings.tr('حماية الحساب', 'Account Protection'),
+                      subtitle: strings.tr(
+                        'مفعل عبر Firebase Authentication',
+                        'Protected via Firebase Authentication',
+                      ),
+                      onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            strings.tr(
+                              'حسابك محمي عبر Firebase Authentication.',
+                              'Your account is secured via Firebase Authentication.',
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
                 const SizedBox(height: 18),
                 SectionTitle(strings.tr('بياناتك الشخصية', 'Personal Data')),
                 const SizedBox(height: 10),
-                SectionTileCard(
-                  icon: Icons.description_outlined,
-                  title: strings.tr('بيانات السيرة الذاتية', 'Resume Data'),
-                  subtitle: strings.tr(
-                    'عرض أو حذف ملف السيرة المحفوظ',
-                    'View or delete your saved resume',
-                  ),
-                  onTap: () => context.push(AppRoutes.cvManagement),
-                ),
-                SectionTileCard(
-                  icon: Icons.privacy_tip_outlined,
-                  title: strings.tr('سياسة الخصوصية', 'Privacy Policy'),
-                  subtitle: strings.tr(
-                    'اطلع على سياسة استخدام البيانات',
-                    'Read how your data is used',
-                  ),
-                  onTap: () => _showPrivacyPolicy(context),
+                SectionTileGroup(
+                  children: [
+                    SectionTileCard(
+                      icon: Icons.description_outlined,
+                      title: strings.tr('بيانات السيرة الذاتية', 'Resume Data'),
+                      subtitle: strings.tr(
+                        'عرض أو حذف ملف السيرة المحفوظ',
+                        'View or delete your saved resume',
+                      ),
+                      onTap: () => context.push(AppRoutes.cvManagement),
+                    ),
+                    SectionTileCard(
+                      icon: Icons.privacy_tip_outlined,
+                      title: strings.tr('سياسة الخصوصية', 'Privacy Policy'),
+                      subtitle: strings.tr(
+                        'اطلع على سياسة استخدام البيانات',
+                        'Read how your data is used',
+                      ),
+                      onTap: () => _showPrivacyPolicy(context),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 20),
                 TextButton(

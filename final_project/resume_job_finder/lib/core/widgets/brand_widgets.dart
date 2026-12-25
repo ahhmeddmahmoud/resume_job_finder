@@ -17,9 +17,16 @@ class BrandImages {
   static const String personExcited = 'assets/images/person_excited.webp';
   static const String personMobile = 'assets/images/person_mobile.webp';
 
-  static const String jobTeam = 'assets/images/job_team.jpg';
-  static const String jobFocus = 'assets/images/job_focus.jpg';
-  static const String jobLaptop = 'assets/images/job_laptop.jpg';
+  /// Height and end offset of a person, relative to the space it stands in.
+  /// The photos have different shapes, so each one needs its own values.
+  static ({double height, double end}) placement(String image) {
+    return switch (image) {
+      personFocused => (height: 0.95, end: -0.05),
+      personHappy => (height: 1.0, end: -0.03),
+      personMobile || personExcited => (height: 1.13, end: -0.02),
+      _ => (height: 1.18, end: -0.12),
+    };
+  }
 }
 
 /// System bars for screens that are navy from top to bottom.
@@ -30,24 +37,6 @@ const SystemUiOverlayStyle brandFullScreenOverlayStyle = SystemUiOverlayStyle(
   systemNavigationBarColor: AppColors.primary,
   systemNavigationBarIconBrightness: Brightness.light,
 );
-
-/// System bars for screens with a navy or photo header above a normal page.
-///
-/// [navigationBarColor] defaults to the page background.
-SystemUiOverlayStyle brandOverlayStyle(
-  BuildContext context, {
-  Color? navigationBarColor,
-}) {
-  return SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    statusBarBrightness: Brightness.dark,
-    systemNavigationBarColor:
-        navigationBarColor ?? Theme.of(context).scaffoldBackgroundColor,
-    systemNavigationBarIconBrightness:
-        AppColors.isDark(context) ? Brightness.light : Brightness.dark,
-  );
-}
 
 /// System bars for screens that start with the plain page background.
 SystemUiOverlayStyle plainOverlayStyle(BuildContext context) {
@@ -119,33 +108,51 @@ class MatchBars extends StatelessWidget {
 
 /// JobMatch logo: a CV and the right person found through a lens.
 ///
-/// Made for navy backgrounds, optionally followed by the app name.
+/// The sheet is white, so on a light page the mark sits on a navy tile.
+/// Optionally followed by the app name, white unless [color] is given.
 class BrandLogo extends StatelessWidget {
   const BrandLogo({
     super.key,
     this.size = 44,
     this.showName = true,
     this.color = Colors.white,
+    this.onTile = false,
   });
 
   final double size;
   final bool showName;
   final Color color;
+  final bool onTile;
 
   @override
   Widget build(BuildContext context) {
+    final markSize = onTile ? size * 0.74 : size;
+    final mark = Image.asset(
+      BrandImages.logoMark,
+      width: markSize,
+      height: markSize,
+      filterQuality: FilterQuality.medium,
+      excludeFromSemantics: true,
+    );
+
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset(
-            BrandImages.logoMark,
-            width: size,
-            height: size,
-            filterQuality: FilterQuality.medium,
-            excludeFromSemantics: true,
-          ),
+          if (onTile)
+            Container(
+              width: size,
+              height: size,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(size * 0.28),
+              ),
+              child: mark,
+            )
+          else
+            mark,
           if (showName) ...[
             SizedBox(width: size * 0.2),
             Text(
@@ -164,150 +171,216 @@ class BrandLogo extends StatelessWidget {
   }
 }
 
-/// Navy header with a cut-out person standing on the trailing side.
-///
-/// The text in [child] decides the height, so long names and larger system
-/// fonts never get cut. [withSheetCap] draws the rounded top of the sheet
-/// that follows; otherwise the header has rounded bottom corners.
-class BrandHeader extends StatelessWidget {
-  const BrandHeader({
-    super.key,
-    required this.child,
-    this.image,
-    this.imageHeight = 220,
-    this.imageEnd = -30,
-    this.minHeight = 0,
-    this.withSheetCap = false,
-    this.padding = const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 24),
-  });
+/// Row above a header: back button when there is a page to go back to, title
+/// and an optional action.
+class BrandTopBar extends StatelessWidget {
+  const BrandTopBar({super.key, this.title, this.trailing});
 
-  final Widget child;
-  final String? image;
-  final double imageHeight;
-  final double imageEnd;
-  final double minHeight;
-  final bool withSheetCap;
-  final EdgeInsetsDirectional padding;
+  final String? title;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    final topInset = MediaQuery.paddingOf(context).top;
-
-    return Container(
-      width: double.infinity,
-      constraints: BoxConstraints(minHeight: minHeight + topInset),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: withSheetCap
-            ? null
-            : const BorderRadius.vertical(bottom: Radius.circular(34)),
-      ),
-      child: Stack(
-        children: [
-          if (image != null) ...[
-            PositionedDirectional(
-              end: 0,
-              bottom: 0,
-              child: Container(
-                width: imageHeight * 0.58,
-                height: imageHeight * 0.8,
-                decoration: const BoxDecoration(
-                  color: AppColors.accent,
-                  borderRadius: BorderRadiusDirectional.only(
-                    topStart: Radius.circular(36),
-                  ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          children: [
+            if (context.canPop()) ...[
+              BrandIconButton(
+                icon: Icons.arrow_back_ios_new_rounded,
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () => context.pop(),
+              ),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: Text(
+                title ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-            PositionedDirectional(
-              end: imageEnd,
-              bottom: 0,
-              child: ExcludeSemantics(
-                child: Image.asset(image!, height: imageHeight),
-              ),
-            ),
+            if (trailing != null) trailing!,
           ],
-          Padding(
-            padding: padding.add(
-              EdgeInsets.only(top: topInset, bottom: withSheetCap ? 28 : 0),
-            ),
-            child: child,
-          ),
-          if (withSheetCap)
-            const Positioned(left: 0, right: 0, bottom: -1, child: SheetCap()),
-        ],
+        ),
       ),
     );
   }
 }
 
-/// [BrandHeader] with a back button, title and subtitle for secondary pages.
+/// Navy card with rounded corners and a lighter circle in its lower corner.
+class BrandPanel extends StatelessWidget {
+  const BrandPanel({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(20),
+    this.circleSize = 220,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final double circleSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(30),
+      child: ColoredBox(
+        color: AppColors.panel(context),
+        child: Stack(
+          children: [
+            PositionedDirectional(
+              end: -30,
+              bottom: -64,
+              child: Container(
+                width: circleSize,
+                height: circleSize,
+                decoration: BoxDecoration(
+                  color: AppColors.isDark(context)
+                      ? const Color(0xFF27437A)
+                      : AppColors.primaryDeep,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+            SizedBox(
+              width: double.infinity,
+              child: Padding(padding: padding, child: child),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// [BrandPanel] with a person rising above its top edge.
+///
+/// The text in [child] can make the panel taller, so larger system fonts never
+/// get cut.
+class PersonPanel extends StatelessWidget {
+  const PersonPanel({super.key, required this.image, required this.child});
+
+  final String image;
+  final Widget child;
+
+  static const double _rise = 48;
+
+  @override
+  Widget build(BuildContext context) {
+    final placement = BrandImages.placement(image);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final personWidth = (constraints.maxWidth * 0.55).clamp(150.0, 210.0);
+        final personHeight = personWidth * placement.height;
+
+        return Stack(
+          children: [
+            Positioned.fill(
+              top: _rise,
+              child: BrandPanel(
+                padding: EdgeInsets.zero,
+                circleSize: personWidth + 20,
+                child: const SizedBox.shrink(),
+              ),
+            ),
+            PositionedDirectional(
+              end: 0,
+              bottom: 0,
+              width: personWidth,
+              height: personHeight,
+              child: ExcludeSemantics(
+                child: ClipRRect(
+                  borderRadius: const BorderRadiusDirectional.only(
+                    bottomEnd: Radius.circular(30),
+                  ),
+                  child: Stack(
+                    children: [
+                      PositionedDirectional(
+                        end: personWidth * placement.end,
+                        bottom: 0,
+                        child: Image.asset(image, height: personHeight),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                20,
+                _rise + 18,
+                personWidth - 6,
+                18,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: personHeight - 76),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [child],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Top of a secondary page: back button and a panel with title and subtitle.
 class BrandPageHeader extends StatelessWidget {
   const BrandPageHeader({
     super.key,
     required this.title,
+    required this.image,
     this.subtitle,
-    this.image,
     this.trailing,
   });
 
   final String title;
+  final String image;
   final String? subtitle;
-  final String? image;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final canPop = context.canPop();
-
-    return BrandHeader(
-      image: image,
-      imageHeight: 190,
-      imageEnd: -34,
-      minHeight: image != null ? 232 : 0,
-      withSheetCap: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (canPop || trailing != null) ...[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                if (canPop)
-                  BrandIconButton(
-                    icon: Icons.arrow_back_ios_new_rounded,
-                    tooltip:
-                        MaterialLocalizations.of(context).backButtonTooltip,
-                    onPressed: () => context.pop(),
-                  )
-                else
-                  const SizedBox(width: 48),
-                if (trailing != null) trailing!,
-              ],
-            ),
-            const SizedBox(height: 16),
-          ],
-          Padding(
-            padding: EdgeInsetsDirectional.only(end: image != null ? 140 : 0),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (context.canPop() || trailing != null)
+          BrandTopBar(trailing: trailing),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: PersonPanel(
+            image: image,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: textTheme.titleLarge?.copyWith(
+                  style: const TextStyle(
                     color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    height: 1.45,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    height: 1.5,
                   ),
                 ),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Text(
                     subtitle!,
-                    style: textTheme.bodyMedium?.copyWith(
+                    style: const TextStyle(
                       color: AppColors.onBrandMuted,
+                      fontSize: 13,
                       height: 1.65,
                     ),
                   ),
@@ -315,8 +388,8 @@ class BrandPageHeader extends StatelessWidget {
               ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -332,31 +405,14 @@ class BrandPageBody extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 4, 24, 28),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
         child: child,
       ),
     );
   }
 }
 
-/// Rounded top edge of the content sheet below a navy or photo header.
-class SheetCap extends StatelessWidget {
-  const SheetCap({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 30,
-      decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(34)),
-      ),
-    );
-  }
-}
-
-/// Scrollable page that starts with a [BrandHeader]. A navy strip stays
-/// behind the status bar so its icons remain readable while scrolling.
+/// Scrollable page on the plain background.
 class BrandScrollPage extends StatelessWidget {
   const BrandScrollPage({super.key, required this.children});
 
@@ -365,31 +421,21 @@ class BrandScrollPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: brandOverlayStyle(context),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: children,
-              ),
-            ),
+      value: plainOverlayStyle(context),
+      child: SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
           ),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: MediaQuery.paddingOf(context).top,
-            child: const ColoredBox(color: AppColors.primary),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-/// Rounded square icon button used on top of navy and photo headers.
+/// Rounded square icon button with a thin border.
 class BrandIconButton extends StatelessWidget {
   const BrandIconButton({
     super.key,
@@ -407,14 +453,17 @@ class BrandIconButton extends StatelessWidget {
     final colors = AppThemeColors.of(context);
     return Material(
       color: colors.surface,
-      borderRadius: BorderRadius.circular(16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colors.border),
+      ),
       child: SizedBox(
         width: 48,
         height: 48,
         child: IconButton(
           tooltip: tooltip,
           onPressed: onPressed,
-          icon: Icon(icon, size: 22, color: colors.primary),
+          icon: Icon(icon, size: 22, color: colors.textPrimary),
         ),
       ),
     );

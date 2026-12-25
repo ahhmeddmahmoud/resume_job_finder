@@ -59,9 +59,9 @@ flutter_launcher_icons:
   image_path: "assets/icon/jobmatch_icon.png"
 
 flutter_native_splash:
-  color: "#5A22E8"
+  color: "#14294D"
   image: "assets/icon/jobmatch_icon_foreground.png"
   android_12:
-    color: "#5A22E8"
+    color: "#14294D"
     image: "assets/icon/jobmatch_icon_foreground.png"
-    icon_background_color: "#5A22E8"
+    icon_background_color: "#14294D"

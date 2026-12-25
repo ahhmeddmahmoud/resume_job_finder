@@ -104,7 +104,7 @@ class _CareerPreferencesViewState extends State<_CareerPreferencesView> {
                 title: strings.preferencesTitle,
                 subtitle: strings.preferencesSubtitle,
                 image: BrandImages.personReady,
-                trailing: const SettingsQuickActions(color: Colors.white),
+                trailing: const SettingsQuickActions(),
               ),
               BrandPageBody(
                 child: Column(

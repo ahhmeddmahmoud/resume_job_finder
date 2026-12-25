@@ -186,8 +186,8 @@ class CvManagementPage extends StatelessWidget {
                                   const SizedBox(height: 4),
                                   Text(
                                     strings.tr(
-                                      'PDF • تاريخ التحليل: $dateStr',
-                                      'PDF • Analyzed: $dateStr',
+                                      'اتحللت يوم $dateStr',
+                                      'Analyzed on $dateStr',
                                     ),
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: theme.colorScheme.onSurface
@@ -212,7 +212,7 @@ class CvManagementPage extends StatelessWidget {
                                       style: TextStyle(
                                         color:
                                             AppThemeColors.of(context).success,
-                                        fontSize: 11.5,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
@@ -227,49 +227,55 @@ class CvManagementPage extends StatelessWidget {
                     const SizedBox(height: 20),
                     SectionTitle(strings.tr('إدارة الملف', 'File Actions')),
                     const SizedBox(height: 10),
-                    SectionTileCard(
-                      icon: Icons.analytics_outlined,
-                      title: strings.tr(
-                        'عرض نتيجة التحليل',
-                        'View Analysis Results',
-                      ),
-                      subtitle: strings.tr(
-                        'توافق ${analysis.matchPercentage}% • المهارات: ${analysis.matchedSkills.length}',
-                        '${analysis.matchPercentage}% Match • ${analysis.matchedSkills.length} Skills',
-                      ),
-                      onTap: () => context.push(AppRoutes.cvAnalysisResults),
-                    ),
-                    SectionTileCard(
-                      icon: Icons.refresh_rounded,
-                      title:
-                          strings.tr('إعادة تحليل السيرة', 'Re-analyze Resume'),
-                      subtitle: strings.tr(
-                        'هنطلب منك ملف PDF تاني لو قفلت التطبيق',
-                        'You will pick the PDF again if the app was closed',
-                      ),
-                      onTap: () => _reanalyzeCv(context),
-                    ),
-                    SectionTileCard(
-                      icon: Icons.upload_file_rounded,
-                      title: strings.tr(
-                        'استبدال السيرة الذاتية',
-                        'Replace Resume',
-                      ),
-                      subtitle: strings.tr(
-                        'اختيار ملف PDF جديد',
-                        'Pick a new PDF file',
-                      ),
-                      onTap: () => _replaceCv(context),
-                    ),
-                    SectionTileCard(
-                      icon: Icons.delete_outline_rounded,
-                      iconColor: AppThemeColors.of(context).danger,
-                      title: strings.tr('حذف السيرة الذاتية', 'Delete Resume'),
-                      subtitle: strings.tr(
-                        'إزالة بيانات التحليل من الحساب',
-                        'Remove saved analysis data from your account',
-                      ),
-                      onTap: () => _confirmDelete(context),
+                    SectionTileGroup(
+                      children: [
+                        SectionTileCard(
+                          icon: Icons.analytics_outlined,
+                          title: strings.tr(
+                            'عرض نتيجة التحليل',
+                            'View Analysis Results',
+                          ),
+                          subtitle: strings.tr(
+                            'قوتها ${analysis.matchPercentage}%، وفيها ${analysis.matchedSkills.length} مهارة',
+                            '${analysis.matchPercentage}% strength, ${analysis.matchedSkills.length} skills',
+                          ),
+                          onTap: () =>
+                              context.push(AppRoutes.cvAnalysisResults),
+                        ),
+                        SectionTileCard(
+                          icon: Icons.refresh_rounded,
+                          title: strings.tr(
+                              'إعادة تحليل السيرة', 'Re-analyze Resume'),
+                          subtitle: strings.tr(
+                            'هنطلب منك ملف PDF تاني لو قفلت التطبيق',
+                            'You will pick the PDF again if the app was closed',
+                          ),
+                          onTap: () => _reanalyzeCv(context),
+                        ),
+                        SectionTileCard(
+                          icon: Icons.upload_file_rounded,
+                          title: strings.tr(
+                            'استبدال السيرة الذاتية',
+                            'Replace Resume',
+                          ),
+                          subtitle: strings.tr(
+                            'اختيار ملف PDF جديد',
+                            'Pick a new PDF file',
+                          ),
+                          onTap: () => _replaceCv(context),
+                        ),
+                        SectionTileCard(
+                          icon: Icons.delete_outline_rounded,
+                          iconColor: AppThemeColors.of(context).danger,
+                          title:
+                              strings.tr('حذف السيرة الذاتية', 'Delete Resume'),
+                          subtitle: strings.tr(
+                            'إزالة بيانات التحليل من الحساب',
+                            'Remove saved analysis data from your account',
+                          ),
+                          onTap: () => _confirmDelete(context),
+                        ),
+                      ],
                     ),
                   ],
                 ),

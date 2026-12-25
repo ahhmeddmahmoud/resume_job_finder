@@ -115,7 +115,7 @@ class _UploadCvPageState extends State<UploadCvPage> {
                     label: hasChosenFile
                         ? strings.tr('حلّل سيرتي', 'Analyze My CV')
                         : strings.tr(
-                            'اختر ملف PDF أولاً',
+                            'اختار ملف PDF الأول',
                             'Select a PDF File First',
                           ),
                     isLoading: state.isLoading,
@@ -147,8 +147,8 @@ class _PickFileCard extends StatelessWidget {
     final hasFile = fileName != null;
 
     return Material(
-      color: AppColors.primary,
-      borderRadius: BorderRadius.circular(32),
+      color: AppColors.panel(context),
+      borderRadius: BorderRadius.circular(30),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -159,7 +159,7 @@ class _PickFileCard extends StatelessWidget {
               PersonInCircle(
                 image: hasFile
                     ? BrandImages.personHappy
-                    : BrandImages.personExcited,
+                    : BrandImages.personMobile,
                 size: 168,
               ),
               const SizedBox(height: 14),
@@ -196,7 +196,7 @@ class _PickFileCard extends StatelessWidget {
                           Text(
                             fileName ??
                                 strings.tr(
-                                  'اختر ملف سيرتك',
+                                  'اختار ملف سيرتك',
                                   'Choose your CV file',
                                 ),
                             maxLines: 1,
@@ -209,7 +209,7 @@ class _PickFileCard extends StatelessWidget {
                           Text(
                             hasFile
                                 ? strings.tr(
-                                    'تم اختيار الملف. اضغط لو عايز تغيّره.',
+                                    'الملف جاهز. دوس لو عايز تغيّره.',
                                     'File selected. Tap to replace it.',
                                   )
                                 : strings.tr(

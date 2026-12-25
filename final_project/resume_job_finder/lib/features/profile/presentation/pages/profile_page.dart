@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,9 +9,10 @@ import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/brand_widgets.dart';
 import '../../../../core/widgets/section_tile_card.dart';
-import '../../../applications/cubit/applications_cubit.dart';
 import '../../../auth/cubit/auth_cubit.dart';
 import '../../../auth/cubit/auth_state.dart';
+import '../../../career_preferences/models/career_fields.dart';
+import '../../../jobs/presentation/widgets/job_cards.dart';
 import '../../../profile_photo/cubit/profile_photo_cubit.dart';
 import '../../../profile_photo/presentation/widgets/user_avatar.dart';
 import '../../../resume_matching/cubit/resume_matching_cubit.dart';
@@ -48,6 +50,18 @@ class _ProfileViewState extends State<_ProfileView> {
       _loadedUid = uid;
       context.read<ProfilePhotoCubit>().loadPhoto(uid);
     }
+  }
+
+  /// Field and city in the app language, or the email when no field is saved.
+  String _aboutLine(AppStrings strings, ProfileState state) {
+    var role = state.targetRole;
+    for (final field in careerFields) {
+      if (field.name == role) role = localizeCareerField(strings, field);
+    }
+    return [
+      role.isNotEmpty ? role : state.email,
+      if (state.city.isNotEmpty) localizeWorkType(strings, state.city),
+    ].join(strings.tr('، ', ', '));
   }
 
   @override
@@ -97,270 +111,376 @@ class _ProfileViewState extends State<_ProfileView> {
             final cvAnalysis =
                 context.watch<ResumeMatchingCubit>().state.analysis ??
                     state.latestAnalysis;
-            final appsCount =
-                context.watch<ApplicationsCubit>().state.applications.length;
-            final skillsCount = cvAnalysis?.matchedSkills.length ?? 0;
-            final matchPct = cvAnalysis?.matchPercentage ?? 0;
 
-            return BrandScrollPage(
-              children: [
-                BrandHeader(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    20,
-                    18,
-                    20,
-                    58,
-                  ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: Column(
-                      children: [
-                        BlocBuilder<ProfilePhotoCubit, ProfilePhotoState>(
-                          builder: (context, photoState) {
-                            return InkWell(
-                              borderRadius: BorderRadius.circular(52),
-                              onTap: photoState.isSaving || uid.isEmpty
-                                  ? null
-                                  : () => showProfilePhotoOptionsSheet(
-                                        context,
-                                        uid: uid,
-                                        hasPhoto: photoState.hasPhoto,
-                                      ),
-                              child: SizedBox(
-                                width: 100,
-                                height: 100,
-                                child: Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    UserAvatar(
-                                      photoPath: photoState.photoPath,
-                                      displayName: state.fullName,
-                                      size: 96,
-                                      cacheVersion: photoState.version,
-                                    ),
-                                    if (photoState.isSaving)
-                                      Container(
-                                        width: 96,
-                                        height: 96,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: Colors.black
-                                              .withValues(alpha: 0.45),
-                                        ),
-                                        child: const Center(
-                                          child: SizedBox(
-                                            width: 24,
-                                            height: 24,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2.5,
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    PositionedDirectional(
-                                      bottom: 0,
-                                      end: 0,
-                                      child: Container(
-                                        width: 32,
-                                        height: 32,
-                                        decoration: BoxDecoration(
-                                          color: AppColors.accent,
-                                          shape: BoxShape.circle,
-                                          border: Border.all(
-                                            color: AppColors.primary,
-                                            width: 2.5,
-                                          ),
-                                        ),
-                                        child: const Icon(
-                                          Icons.camera_alt_rounded,
-                                          size: 16,
-                                          color: AppColors.ink,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          state.fullName.isNotEmpty
-                              ? state.fullName
-                              : strings.tr('مستخدم DEPI', 'DEPI User'),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          [
-                            state.targetRole.isNotEmpty
-                                ? state.targetRole
-                                : state.email,
-                            if (state.city.isNotEmpty) state.city,
-                          ].join(' • '),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: AppColors.onBrandMuted,
-                          ),
-                        ),
-                      ],
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: plainOverlayStyle(context),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(bottom: 124),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _Cover(
+                      child: _ProfilePhoto(uid: uid, name: state.fullName),
                     ),
-                  ),
-                ),
-                Transform.translate(
-                  offset: const Offset(0, -38),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 16,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.accent,
-                        borderRadius: BorderRadius.circular(26),
-                      ),
-                      child: Row(
+                    const SizedBox(height: 10),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Column(
                         children: [
-                          _ProfileStat(
-                            value: cvAnalysis != null ? '$matchPct%' : '--',
-                            label: strings.tr('توافق', 'Match'),
+                          Text(
+                            state.fullName.isNotEmpty &&
+                                    state.fullName != 'DEPI User'
+                                ? state.fullName
+                                : strings.tr('حسابك', 'Your account'),
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontSize: 23,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                          _ProfileStat(
-                            value: '$skillsCount',
-                            label: strings.tr('مهارات', 'Skills'),
-                          ),
-                          _ProfileStat(
-                            value: '$appsCount',
-                            label: strings.tr('طلبات', 'Applied'),
+                          const SizedBox(height: 2),
+                          Text(
+                            _aboutLine(strings, state),
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: AppColors.muted(context),
+                            ),
                           ),
                         ],
                       ),
                     ),
-                  ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+                      child: _CvCard(percentage: cvAnalysis?.matchPercentage),
+                    ),
+                    ..._rows(context, strings, cvAnalysis?.fileName),
+                  ],
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 112),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        strings.tr('إدارة الحساب', 'Account Management'),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      SectionTileCard(
-                        icon: Icons.edit_outlined,
-                        title: strings.tr('تعديل الملف الشخصي', 'Edit Profile'),
-                        subtitle: strings.tr(
-                          'الاسم الظاهر في حسابك',
-                          'The name shown on your account',
-                        ),
-                        onTap: () async {
-                          await context.push(AppRoutes.editProfile);
-                          if (context.mounted) {
-                            context.read<ProfileCubit>().loadProfile();
-                          }
-                        },
-                      ),
-                      SectionTileCard(
-                        icon: Icons.tune_rounded,
-                        title: strings.tr(
-                          'التفضيلات المهنية',
-                          'Career Preferences',
-                        ),
-                        subtitle: strings.tr(
-                          'التخصص والخبرة والمدينة',
-                          'Track, experience and city',
-                        ),
-                        onTap: () async {
-                          await context.push(
-                            AppRoutes.careerPreferences,
-                            extra: true,
-                          );
-                          if (context.mounted) {
-                            context.read<ProfileCubit>().loadProfile();
-                          }
-                        },
-                      ),
-                      SectionTileCard(
-                        icon: Icons.description_outlined,
-                        title: strings.tr('السيرة الذاتية', 'My Resume'),
-                        subtitle: cvAnalysis != null
-                            ? cvAnalysis.fileName
-                            : strings.tr(
-                                'إدارة أو رفع ملف PDF',
-                                'Manage or upload a PDF file',
-                              ),
-                        onTap: () => context.push(AppRoutes.cvManagement),
-                      ),
-                      SectionTileCard(
-                        icon: Icons.bookmark_border_rounded,
-                        title: strings.tr('الوظائف المحفوظة', 'Saved Jobs'),
-                        subtitle: strings.tr(
-                          'عرض الوظائف التي قمت بحفظها',
-                          'View jobs you saved for later',
-                        ),
-                        onTap: () => context.go(AppRoutes.savedJobs),
-                      ),
-                      SectionTileCard(
-                        icon: Icons.settings_outlined,
-                        title: strings.tr('الإعدادات', 'Settings'),
-                        subtitle: strings.tr(
-                          'المظهر، اللغة، الخصوصية، الخروج',
-                          'Theme, language, privacy, sign out',
-                        ),
-                        onTap: () => context.push(AppRoutes.settings),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+              ),
             );
           },
         ),
       ),
     );
   }
+
+  List<Widget> _rows(
+    BuildContext context,
+    AppStrings strings,
+    String? cvFileName,
+  ) {
+    final iconColor = AppColors.brandInk(context);
+
+    Future<void> openAndReload(String route, {Object? extra}) async {
+      await context.push(route, extra: extra);
+      if (context.mounted) context.read<ProfileCubit>().loadProfile();
+    }
+
+    final rows = [
+      SectionTileCard(
+        icon: Icons.tune_rounded,
+        iconColor: iconColor,
+        title: strings.tr('بتدوّر على إيه؟', 'What you are looking for'),
+        subtitle: strings.tr(
+          'التخصص والخبرة والمدينة',
+          'Field, experience and city',
+        ),
+        onTap: () => openAndReload(AppRoutes.careerPreferences, extra: true),
+      ),
+      SectionTileCard(
+        icon: Icons.description_outlined,
+        iconColor: iconColor,
+        title: strings.tr('ملف سيرتك', 'Your CV file'),
+        subtitle: cvFileName ??
+            strings.tr('لسه ما رفعتش ملف', 'No file uploaded yet'),
+        onTap: () => context.push(AppRoutes.cvManagement),
+      ),
+      SectionTileCard(
+        icon: Icons.person_outline_rounded,
+        iconColor: iconColor,
+        title: strings.tr('الاسم والصورة', 'Name and photo'),
+        subtitle: strings.tr(
+          'اللي بيظهر في حسابك',
+          'What shows on your account',
+        ),
+        onTap: () => openAndReload(AppRoutes.editProfile),
+      ),
+      SectionTileCard(
+        icon: Icons.settings_outlined,
+        iconColor: iconColor,
+        title: strings.tr('الإعدادات', 'Settings'),
+        subtitle: strings.tr(
+          'اللغة والمظهر والخصوصية والخروج',
+          'Language, theme, privacy, sign out',
+        ),
+        onTap: () => context.push(AppRoutes.settings),
+      ),
+    ];
+
+    return [
+      for (final (index, row) in rows.indexed) ...[
+        if (index > 0)
+          Divider(
+            height: 1,
+            thickness: 1,
+            indent: 22,
+            endIndent: 22,
+            color: AppThemeColors.of(context).border,
+          ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: row,
+        ),
+      ],
+    ];
+  }
 }
 
-class _ProfileStat extends StatelessWidget {
-  const _ProfileStat({required this.value, required this.label});
+/// Light blue cover with the photo standing over its lower edge.
+class _Cover extends StatelessWidget {
+  const _Cover({required this.child});
 
-  final String value;
-  final String label;
+  final Widget child;
+
+  /// How much of the photo hangs below the cover.
+  static const double _overhang = 50;
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        children: [
-          Text(
-            value,
-            textDirection: TextDirection.ltr,
-            style: const TextStyle(
-              color: AppColors.ink,
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
+    final isDark = AppColors.isDark(context);
+    final background =
+        isDark ? AppColors.panel(context) : const Color(0xFFDCE7F6);
+    final circle = isDark ? const Color(0xFF27437A) : const Color(0xFFC9DAF1);
+
+    return Stack(
+      children: [
+        Positioned.fill(
+          bottom: _overhang,
+          child: ClipRRect(
+            borderRadius: const BorderRadius.vertical(
+              bottom: Radius.circular(40),
+            ),
+            child: ColoredBox(
+              color: background,
+              child: Stack(
+                children: [
+                  PositionedDirectional(
+                    end: -50,
+                    top: -40,
+                    child: _Circle(size: 210, color: circle),
+                  ),
+                  PositionedDirectional(
+                    start: -34,
+                    bottom: -30,
+                    child: _Circle(size: 120, color: circle),
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: AppColors.ink, fontSize: 12),
+        ),
+        Padding(
+          padding: EdgeInsets.only(
+            top: MediaQuery.paddingOf(context).top + 48,
+          ),
+          child: Center(child: child),
+        ),
+      ],
+    );
+  }
+}
+
+class _Circle extends StatelessWidget {
+  const _Circle({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
+  }
+}
+
+/// CV strength with a way to its analysis, or to the upload when there is none.
+class _CvCard extends StatelessWidget {
+  const _CvCard({required this.percentage});
+
+  final int? percentage;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    final colors = AppThemeColors.of(context);
+    final score = percentage;
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  strings.tr('قوة سيرتك', 'CV strength'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: colors.textSecondary, fontSize: 13),
+                ),
+                const SizedBox(height: 2),
+                if (score == null)
+                  Text(
+                    strings.tr('لسه مش معروفة', 'Not known yet'),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  )
+                else
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '$score%',
+                      textDirection: TextDirection.ltr,
+                      style: TextStyle(
+                        color: colors.primary,
+                        fontSize: 29,
+                        fontWeight: FontWeight.w800,
+                        height: 1.3,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (score != null) ...[
+            MatchBars(
+              percentage: score,
+              height: 42,
+              activeColor: colors.primary,
+            ),
+            const SizedBox(width: 14),
+          ] else
+            const SizedBox(width: 10),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.isDark(context)
+                  ? AppColors.primaryDark
+                  : AppColors.primary,
+              foregroundColor: Colors.white,
+              minimumSize: const Size(0, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+              ),
+              textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            onPressed: () => context.push(
+              score == null ? AppRoutes.uploadCv : AppRoutes.cvAnalysisResults,
+            ),
+            child: Text(
+              score == null
+                  ? strings.tr('ارفع سيرتك', 'Upload CV')
+                  : strings.tr('شوف التحليل', 'See analysis'),
+            ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The user's photo; tapping it opens the photo options.
+class _ProfilePhoto extends StatelessWidget {
+  const _ProfilePhoto({required this.uid, required this.name});
+
+  final String uid;
+  final String name;
+
+  static const double _size = 100;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    final colors = AppThemeColors.of(context);
+
+    return BlocBuilder<ProfilePhotoCubit, ProfilePhotoState>(
+      builder: (context, photoState) {
+        return Semantics(
+          button: true,
+          label: strings.tr('تغيير الصورة الشخصية', 'Change profile photo'),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: photoState.isSaving || uid.isEmpty
+                ? null
+                : () => showProfilePhotoOptionsSheet(
+                      context,
+                      uid: uid,
+                      hasPhoto: photoState.hasPhoto,
+                    ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // The ring separates the photo from the cover behind it.
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).scaffoldBackgroundColor,
+                    shape: BoxShape.circle,
+                  ),
+                  child: UserAvatar(
+                    photoPath: photoState.photoPath,
+                    displayName: name,
+                    size: _size,
+                    cacheVersion: photoState.version,
+                    initialBackground: AppColors.isDark(context)
+                        ? AppColors.primaryDark
+                        : AppColors.primary,
+                    initialColor: Colors.white,
+                  ),
+                ),
+                if (photoState.isSaving)
+                  const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(strokeWidth: 2.5),
+                  ),
+                PositionedDirectional(
+                  bottom: 0,
+                  end: 0,
+                  child: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: colors.border),
+                    ),
+                    child: Icon(
+                      Icons.photo_camera_outlined,
+                      size: 19,
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
