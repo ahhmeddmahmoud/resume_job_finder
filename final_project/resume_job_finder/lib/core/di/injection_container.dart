@@ -9,6 +9,8 @@ import '../../features/applications/data/applications_repository.dart';
 import '../../features/auth/cubit/auth_cubit.dart';
 import '../../features/auth/data/auth_repository.dart';
 import '../../features/career_preferences/cubit/career_preferences_cubit.dart';
+import '../../features/cv_builder/cubit/cv_builder_cubit.dart';
+import '../../features/cv_builder/data/cv_builder_repository.dart';
 import '../../features/interview/cubit/interview_cubit.dart';
 import '../../features/interview/data/interview_repository.dart';
 import '../../features/jobs/cubit/saved_jobs_cubit.dart';
@@ -86,6 +88,9 @@ Future<void> initDependencies() async {
       sl<LocalStorageService>(),
     ),
   );
+  sl.registerLazySingleton<CvBuilderRepository>(
+    () => CvBuilderRepository(sl<BackendClient>(), sl<LocalStorageService>()),
+  );
   sl.registerLazySingleton<JobsRepository>(
     () => JobsRepository(
       firebaseAuth: sl<FirebaseAuth>(),
@@ -132,6 +137,10 @@ Future<void> initDependencies() async {
       sl<FirebaseAuth>(),
       sl<LocalStorageService>(),
     )..loadApplications(),
+  );
+
+  sl.registerLazySingleton<CvBuilderCubit>(
+    () => CvBuilderCubit(sl<CvBuilderRepository>()),
   );
 
   // Screen-scoped Cubits

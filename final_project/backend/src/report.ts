@@ -47,6 +47,7 @@ ${JSON.stringify({ job, cv, transcript })}
 
 The transcript comes from speech recognition, so it has spelling mistakes, and technical words may
 be written in Arabic letters. Judge the meaning, never the spelling, the accent or the grammar.
+You cannot hear the call, so say nothing about speed, tone, pauses or confidence.
 Write technical words in English, such as Riverpod or Excel.
 
 Write in ${language}, speaking to the candidate directly, also in the short points. In Arabic,
@@ -63,7 +64,8 @@ Return one JSON object:
       "strongerAnswer": "how the candidate could say it better, 2 to 4 spoken sentences"
     }],
   "strengths": ["at most 3 short points that the answers really showed"],
-  "practice": ["at most 3 short, specific things to practise"]
+  "practice": ["at most 3 short things to do next, each starting with a verb and tied to an answer,
+    like \"احكي النتيجة في آخر كل موقف\" and never like \"التدرب على عرض النتائج\""]
 }
 
 Scores: 85 or more is a clear answer with a real example and its result. 65 to 84 is relevant with

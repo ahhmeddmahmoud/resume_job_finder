@@ -45,6 +45,9 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
   PickedPdfResult? _lastPickedPdf;
   String? get selectedFileName => _lastPickedPdf?.fileName;
 
+  /// Text of the PDF, only until the app closes.
+  String? get selectedText => _lastPickedPdf?.extractedText;
+
   AppStrings get _strings => AppStrings.forLocaleCode(_storage.localeCode);
 
   String _tr(String ar, String en) => _strings.tr(ar, en);

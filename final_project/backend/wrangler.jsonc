@@ -10,7 +10,8 @@
 		"FIREBASE_PROJECT_ID": "jobmatch-app-91d6b",
 		"ANALYSES_PER_DAY": "10",
 		"JOB_SEARCHES_PER_DAY": "30",
-		"INTERVIEWS_PER_DAY": "10"
+		"INTERVIEWS_PER_DAY": "10",
+		"CV_REQUESTS_PER_DAY": "40"
 	},
 	// Deletes expired rows once a day.
 	"triggers": {

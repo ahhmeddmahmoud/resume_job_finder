@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart' show Widget;
 
 import '../../features/applications/models/job_application_model.dart';
 import '../../features/applications/presentation/pages/application_details_page.dart';
@@ -13,6 +14,11 @@ import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/reset_password_page.dart';
 import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/career_preferences/presentation/pages/career_preferences_page.dart';
+import '../../features/cv_builder/cubit/cv_builder_cubit.dart';
+import '../../features/cv_builder/models/cv_document.dart';
+import '../../features/cv_builder/presentation/pages/cv_builder_page.dart';
+import '../../features/cv_builder/presentation/pages/cv_part_page.dart';
+import '../../features/cv_builder/presentation/pages/cv_template_page.dart';
 import '../../features/home/presentation/pages/home_dashboard_page.dart';
 import '../../features/interview/cubit/interview_cubit.dart';
 import '../../features/interview/presentation/pages/interview_page.dart';
@@ -156,6 +162,33 @@ class AppRouter {
         builder: (context, state) => const CvAnalysisResultsPage(),
       ),
       GoRoute(
+        path: AppRoutes.cvBuilder,
+        builder: (context, state) => _withCvBuilder(const CvBuilderPage()),
+      ),
+      GoRoute(
+        path: AppRoutes.cvPart,
+        builder: (context, state) {
+          final part = state.extra;
+          return _withCvBuilder(
+            part is CvPart ? CvPartPage(part: part) : const CvBuilderPage(),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.cvEntry,
+        builder: (context, state) => _withCvBuilder(
+          switch (state.extra) {
+            (part: final CvPart part, index: final int? index) =>
+              CvEntryPage(part: part, index: index),
+            _ => const CvBuilderPage(),
+          },
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.cvTemplate,
+        builder: (context, state) => _withCvBuilder(const CvTemplatePage()),
+      ),
+      GoRoute(
         path: AppRoutes.jobDetails,
         builder: (context, state) {
           final job = state.extra;
@@ -207,6 +240,10 @@ class AppRouter {
     ],
   );
 }
+
+/// The CV builder pages share one cubit, so each one sees the latest CV.
+Widget _withCvBuilder(Widget page) => BlocProvider<CvBuilderCubit>.value(
+    value: sl<CvBuilderCubit>(), child: page);
 
 class _AuthRefreshListenable extends ChangeNotifier {
   _AuthRefreshListenable() {

@@ -6,6 +6,7 @@ export interface Env {
   ANALYSES_PER_DAY: string;
   JOB_SEARCHES_PER_DAY: string;
   INTERVIEWS_PER_DAY: string;
+  CV_REQUESTS_PER_DAY: string;
 }
 
 /** An error whose code is safe to show to the app. */

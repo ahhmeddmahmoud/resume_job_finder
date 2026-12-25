@@ -31,6 +31,7 @@ export function testEnv(): Env {
     ANALYSES_PER_DAY: "2",
     JOB_SEARCHES_PER_DAY: "5",
     INTERVIEWS_PER_DAY: "2",
+    CV_REQUESTS_PER_DAY: "5",
   };
 }
 

@@ -1,5 +1,6 @@
 import { analyzeCv } from "./analyze.ts";
 import { requireUser } from "./auth.ts";
+import { importCv, wordCv } from "./cv.ts";
 import { ApiError, type Env } from "./env.ts";
 import { startInterview } from "./interview.ts";
 import { findJobs } from "./jobs.ts";
@@ -26,7 +27,14 @@ async function handle(request: Request, env: Env): Promise<unknown> {
   const { pathname } = new URL(request.url);
   if (request.method === "GET" && pathname === "/health") return { ok: true };
 
-  const routes = ["/v1/analyze", "/v1/jobs", "/v1/interview", "/v1/interview/report"];
+  const routes = [
+    "/v1/analyze",
+    "/v1/cv/import",
+    "/v1/cv/wording",
+    "/v1/interview",
+    "/v1/interview/report",
+    "/v1/jobs",
+  ];
   if (request.method !== "POST" || !routes.includes(pathname)) {
     throw new ApiError(404, "not_found");
   }
@@ -35,6 +43,10 @@ async function handle(request: Request, env: Env): Promise<unknown> {
   if (pathname === "/v1/analyze") {
     await countUse(env.DB, uid, "analyze", Number(env.ANALYSES_PER_DAY));
     return analyzeCv(env, body);
+  }
+  if (pathname.startsWith("/v1/cv/")) {
+    await countUse(env.DB, uid, "cv", Number(env.CV_REQUESTS_PER_DAY));
+    return pathname === "/v1/cv/import" ? importCv(env, body) : wordCv(env, body);
   }
   if (pathname === "/v1/interview") {
     await countUse(env.DB, uid, "interview", Number(env.INTERVIEWS_PER_DAY));

@@ -1,0 +1,94 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:resume_job_finder/features/cv_builder/models/cv_document.dart';
+import 'package:resume_job_finder/features/cv_builder/services/cv_pdf.dart';
+import 'package:syncfusion_flutter_pdf/pdf.dart';
+
+const _cv = CvDocument(
+  name: 'Mona Adel',
+  jobTitle: 'Accountant',
+  email: 'mona@example.com',
+  phone: '0100 000 0000',
+  summary: 'Accountant with two years of experience.',
+  experience: [
+    CvEntry(
+      title: 'Senior Accountant',
+      place: 'Al Nour Trading, Cairo',
+      dates: 'Mar 2024 \u2013 Present',
+      points: ['Closed the accounts of three branches'],
+    ),
+  ],
+  education: [CvEntry(title: 'B.Com.', place: 'Cairo University')],
+  skills: ['Excel', 'VAT'],
+  languages: ['Arabic (native)'],
+);
+
+/// Reads a PDF the way an applicant tracking system does.
+({String text, int pages}) _read(List<int> bytes) {
+  final document = PdfDocument(inputBytes: bytes);
+  final result = (
+    text: PdfTextExtractor(document).extractText(),
+    pages: document.pages.count,
+  );
+  document.dispose();
+  return result;
+}
+
+void main() {
+  test('a CV survives being saved and loaded', () {
+    expect(CvDocument.fromJson(_cv.toJson()), _cv);
+    expect(CvDocument.fromJson(const {}), const CvDocument());
+  });
+
+  test('every template gives one page with readable text in order', () {
+    for (final template in CvTemplate.values) {
+      final pdf = _read(buildCvPdf(_cv.copyWith(template: template)));
+      expect(pdf.pages, 1);
+      for (final expected in [
+        'Mona Adel',
+        'mona@example.com',
+        'Senior Accountant',
+        'Mar 2024 - Present',
+        'Closed the accounts of three branches',
+        'Excel, VAT',
+      ]) {
+        expect(pdf.text, contains(expected), reason: template.name);
+      }
+      expect(
+        pdf.text.indexOf('Education') < pdf.text.indexOf('Senior Accountant'),
+        template == CvTemplate.firstStep,
+      );
+    }
+  });
+
+  test('a long CV continues on the next page and loses nothing', () {
+    final points = [for (var i = 1; i <= 90; i++) 'Finished task number $i'];
+    final pdf = _read(
+      buildCvPdf(
+        _cv.withEntries(
+          CvPart.experience,
+          [CvEntry(title: 'Engineer', points: points)],
+        ),
+      ),
+    );
+    expect(pdf.pages, greaterThan(1));
+    expect(pdf.text, contains('Finished task number 1'));
+    expect(pdf.text, contains('Finished task number 90'));
+    expect(pdf.text, contains('Languages'));
+  });
+
+  test('the CV says what must be fixed before the download', () {
+    expect(_cv.issues, isEmpty);
+    expect(
+      const CvDocument().issues.map((issue) => issue.$1),
+      [CvIssue.nameMissing, CvIssue.contactMissing, CvIssue.empty],
+    );
+    expect(
+      _cv.copyWith(skills: ['محاسبة']).issues,
+      [(CvIssue.arabicText, CvPart.skills)],
+    );
+    expect(
+      _cv.copyWith(summary: 'Led [number] people.').issues,
+      [(CvIssue.unfilledBrackets, CvPart.summary)],
+    );
+  });
+}

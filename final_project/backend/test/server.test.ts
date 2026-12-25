@@ -424,3 +424,47 @@ test("does not score an interview without answers", async () => {
   const { status, body } = await post("/v1/interview/report", hello);
   assert.deepEqual([status, body.error], [422, "no_answers"]);
 });
+
+test("copies a CV into the builder and drops broken parts", async () => {
+  gemini = [
+    () =>
+      geminiAnswer({
+        name: "Mona Adel",
+        experience: [
+          { title: "Accountant", place: "Al Nour", points: ["Closed accounts", 3] },
+          {},
+          null,
+        ],
+        skills: ["Excel", "Excel"],
+        languages: "Arabic",
+      }),
+    () => geminiAnswer({ notCv: true }),
+  ];
+  const resumeText = "Mona Adel, accountant at Al Nour. ".repeat(3);
+  const { status, body } = await post("/v1/cv/import", { resumeText });
+  assert.equal(status, 200);
+  assert.deepEqual(body.experience, [
+    { title: "Accountant", place: "Al Nour", dates: "", points: ["Closed accounts"] },
+  ]);
+  assert.deepEqual([body.skills, body.languages, body.email], [["Excel"], [], ""]);
+
+  assert.equal((await post("/v1/cv/import", { resumeText })).body.error, "not_a_cv");
+  assert.equal((await post("/v1/cv/import", {})).body.error, "cv_text_missing");
+});
+
+test("words what the person wrote, and needs something to word", async () => {
+  gemini = [() => geminiAnswer({ lines: ["Closed monthly accounts", ""] })];
+  const notes = "كنت بقفل الحسابات";
+  const good = await post("/v1/cv/wording", { part: "experience", title: "Accountant", notes });
+  assert.deepEqual(good.body, { lines: ["Closed monthly accounts"] });
+  assert.match(calls.at(-1)!.body, /كنت بقفل الحسابات/);
+
+  const wording = async (body: unknown) => (await post("/v1/cv/wording", body)).body.error;
+  assert.equal(await wording({ part: "experience" }), "notes_missing");
+  assert.equal(await wording({ part: "summary", cv: {} }), "notes_missing");
+  assert.equal(await wording({ part: "salary", notes }), "bad_part");
+
+  gemini = [() => geminiAnswer({ lines: [] })];
+  assert.equal(await wording({ part: "skills", notes }), "ai_unavailable");
+  assert.equal(await wording({ part: "skills", notes }), "daily_limit");
+});

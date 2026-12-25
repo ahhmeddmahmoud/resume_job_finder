@@ -7,6 +7,8 @@ and searches are shared between users. Firebase still handles accounts and saved
 |---|---|---|
 | `GET /health` | | `{ "ok": true }` |
 | `POST /v1/analyze` | `resumeText`, `language`, `field`, `experienceLevel`, `experienceYears` | CV analysis |
+| `POST /v1/cv/import` | `resumeText` | The CV split into the parts of the CV builder, in English |
+| `POST /v1/cv/wording` | `part`, `title`, `place`, `notes`, `avoid`, or `cv` for the summary | English CV lines for what the person wrote |
 | `POST /v1/jobs` | `title`, `profession`, `city`, `skills`, `experienceYears` | Real jobs with their match |
 | `POST /v1/interview` | `jobTitle`, `company`, `jobDescription`, `cvSummary`, `skills`, `missingSkills`, `requiredExperienceYears`, `askedBefore`, `language` | A one-time pass to a Gemini Live voice call, and its questions |
 | `POST /v1/interview/report` | `lines` (`isUser`, `text`) and the same fields as above | A score and a stronger answer for each question |
@@ -44,7 +46,7 @@ After that, `npm run deploy` is enough. Run `npm test` and `npm run check` befor
 
 ## Privacy
 
-The CV text is sent to Gemini and is never stored or logged. The database keeps job posts,
+The CV text, uploaded or typed in the CV builder, is sent to Gemini and is never stored or logged. The database keeps job posts,
 comparison results without a user id, and the number of requests per user for a week.
 
 The interview questions are written from the job post, and the app sends the last ones back in
