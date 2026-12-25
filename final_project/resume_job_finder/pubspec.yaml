@@ -36,6 +36,15 @@ dependencies:
   cloud_firestore: ^5.5.0
   google_sign_in: ^6.2.2
 
+  # Voice Interview
+  record: ^7.2.0
+  # The version on pub.dev cannot play as a phone call yet, so this is fixed to
+  # a commit from the package's own repository.
+  flutter_pcm_sound:
+    git:
+      url: https://github.com/chipweinberger/flutter_pcm_sound.git
+      ref: 985fa9ad05a596d1f82d2f8c8e85a0acc74d090e
+
   # CV File Picking, PDF Text Extraction, JobMatch Server
   file_picker: ^8.1.4
   syncfusion_flutter_pdf: ^35.2.13

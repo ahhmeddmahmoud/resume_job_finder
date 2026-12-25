@@ -236,7 +236,7 @@ class JobDetailsPage extends StatelessWidget {
                                 strings.tr('موجود في سيرتك', 'In your CV'),
                               ),
                               for (final skill in job.matchedSkills)
-                                _RequirementRow(label: skill, isMet: true),
+                                CheckRow(label: skill, isMet: true),
                             ],
                             if (job.missingSkills.isNotEmpty) ...[
                               const SizedBox(height: 20),
@@ -244,8 +244,22 @@ class JobDetailsPage extends StatelessWidget {
                                 strings.tr('ناقصك', 'Missing from your CV'),
                               ),
                               for (final skill in job.missingSkills)
-                                _RequirementRow(label: skill, isMet: false),
+                                CheckRow(label: skill, isMet: false),
                             ],
+                            const SizedBox(height: 22),
+                            OutlinedButton.icon(
+                              onPressed: () => context.push(
+                                AppRoutes.interview,
+                                extra: job,
+                              ),
+                              icon: const Icon(Icons.mic_rounded, size: 20),
+                              label: Text(
+                                strings.tr(
+                                  'اتدرب على المقابلة بالصوت',
+                                  'Practice the interview by voice',
+                                ),
+                              ),
+                            ),
                             if (description.isNotEmpty) ...[
                               const SizedBox(height: 22),
                               SectionTitle(
@@ -405,63 +419,6 @@ class _JobPanel extends StatelessWidget {
               color: AppColors.onBrandMuted,
               fontSize: 13,
               height: 1.65,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// One thing the job asks for, met or missing.
-class _RequirementRow extends StatelessWidget {
-  const _RequirementRow({required this.label, required this.isMet});
-
-  final String label;
-  final bool isMet;
-
-  static final _arabic = RegExp(r'[\u0600-\u06FF]');
-
-  @override
-  Widget build(BuildContext context) {
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
-    return Container(
-      constraints: const BoxConstraints(minHeight: 46),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: AppThemeColors.of(context).border),
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 24,
-            height: 24,
-            decoration: BoxDecoration(
-              color: isMet ? AppColors.panel(context) : AppColors.accent,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              isMet ? Icons.check_rounded : Icons.add_rounded,
-              size: 17,
-              color: isMet ? Colors.white : AppColors.primary,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              label,
-              // Keeps "C++" from turning into "++C" on Arabic screens.
-              textDirection: _arabic.hasMatch(label)
-                  ? TextDirection.rtl
-                  : TextDirection.ltr,
-              textAlign: isRtl ? TextAlign.right : TextAlign.left,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
-                height: 1.5,
-              ),
             ),
           ),
         ],

@@ -487,6 +487,65 @@ class SectionTitle extends StatelessWidget {
   }
 }
 
+/// Reads text by its own language, not by the language of the screen.
+TextDirection textDirectionOf(String text) =>
+    RegExp(r'[\u0600-\u06FF]').hasMatch(text)
+        ? TextDirection.rtl
+        : TextDirection.ltr;
+
+/// A point with a check when it is met, or a plus when it still needs work.
+class CheckRow extends StatelessWidget {
+  const CheckRow({super.key, required this.label, required this.isMet});
+
+  final String label;
+  final bool isMet;
+
+  @override
+  Widget build(BuildContext context) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 46),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: AppThemeColors.of(context).border),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(
+              color: isMet ? AppColors.panel(context) : AppColors.accent,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(
+              isMet ? Icons.check_rounded : Icons.add_rounded,
+              size: 17,
+              color: isMet ? Colors.white : AppColors.primary,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              label,
+              // Keeps "C++" from turning into "++C" on Arabic screens.
+              textDirection: textDirectionOf(label),
+              textAlign: isRtl ? TextAlign.right : TextAlign.left,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Empty state with a brand photo inside a coral circle.
 class BrandEmptyState extends StatelessWidget {
   const BrandEmptyState({

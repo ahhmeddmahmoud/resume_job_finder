@@ -5,6 +5,7 @@ export interface Env {
   FIREBASE_PROJECT_ID: string;
   ANALYSES_PER_DAY: string;
   JOB_SEARCHES_PER_DAY: string;
+  INTERVIEWS_PER_DAY: string;
 }
 
 /** An error whose code is safe to show to the app. */

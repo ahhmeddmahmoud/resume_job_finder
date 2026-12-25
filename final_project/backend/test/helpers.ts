@@ -30,6 +30,7 @@ export function testEnv(): Env {
     FIREBASE_PROJECT_ID: PROJECT,
     ANALYSES_PER_DAY: "2",
     JOB_SEARCHES_PER_DAY: "5",
+    INTERVIEWS_PER_DAY: "2",
   };
 }
 

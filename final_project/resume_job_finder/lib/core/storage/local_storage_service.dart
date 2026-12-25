@@ -14,6 +14,7 @@ class LocalStorageService {
   static const String _keyUserEmail = 'user_email';
   static const String _keyUserUid = 'user_uid';
   static const String _keyCareerPreferences = 'career_preferences';
+  static const String _keyInterviewQuestions = 'interview_questions';
   static const String _keyLocaleCode = 'locale_code';
   static const String _keyThemeMode = 'theme_mode';
 
@@ -46,6 +47,7 @@ class LocalStorageService {
     await _prefs.remove(_keyUserName);
     await _prefs.remove(_keyUserEmail);
     await _prefs.remove(_keyUserUid);
+    await _prefs.remove(_keyInterviewQuestions);
     await clearCareerPreferencesJson();
   }
 
@@ -66,6 +68,16 @@ class LocalStorageService {
 
   Future<bool> clearCareerPreferencesJson() =>
       _prefs.remove(_keyCareerPreferences);
+
+  /// The latest practice interview questions, so that new ones are different.
+  List<String> get interviewQuestions =>
+      _prefs.getStringList(_keyInterviewQuestions) ?? const [];
+
+  Future<bool> addInterviewQuestions(List<String> questions) {
+    final all = [...interviewQuestions, ...questions];
+    final extra = all.length > 20 ? all.length - 20 : 0;
+    return _prefs.setStringList(_keyInterviewQuestions, all.sublist(extra));
+  }
 
   String get localeCode => _prefs.getString(_keyLocaleCode) ?? 'ar';
 

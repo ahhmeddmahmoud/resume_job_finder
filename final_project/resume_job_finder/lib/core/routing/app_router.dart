@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/applications/models/job_application_model.dart';
@@ -13,6 +14,8 @@ import '../../features/auth/presentation/pages/reset_password_page.dart';
 import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/career_preferences/presentation/pages/career_preferences_page.dart';
 import '../../features/home/presentation/pages/home_dashboard_page.dart';
+import '../../features/interview/cubit/interview_cubit.dart';
+import '../../features/interview/presentation/pages/interview_page.dart';
 import '../../features/jobs/presentation/pages/apply_confirmation_page.dart';
 import '../../features/jobs/presentation/pages/job_details_page.dart';
 import '../../features/jobs/presentation/pages/job_finder_page.dart';
@@ -28,6 +31,7 @@ import '../../features/resume_matching/presentation/pages/upload_cv_page.dart';
 import '../../features/settings/presentation/pages/privacy_security_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
+import '../di/injection_container.dart';
 import '../widgets/main_shell_scaffold.dart';
 import 'app_routes.dart';
 
@@ -157,6 +161,17 @@ class AppRouter {
           final job = state.extra;
           if (job is! JobMatchModel) return const JobFinderPage();
           return JobDetailsPage(job: job);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.interview,
+        builder: (context, state) {
+          final job = state.extra;
+          if (job is! JobMatchModel) return const JobFinderPage();
+          return BlocProvider(
+            create: (_) => sl<InterviewCubit>(),
+            child: InterviewPage(job: job),
+          );
         },
       ),
       GoRoute(

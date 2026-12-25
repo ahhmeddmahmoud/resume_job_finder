@@ -24,6 +24,7 @@ class AppRoutes {
 
   // Jobs & Applications Sub-routes
   static const String jobDetails = '/job-details';
+  static const String interview = '/interview';
   static const String applyConfirmation = '/apply-confirmation';
   static const String applicationDetails = '/application-details';
 
