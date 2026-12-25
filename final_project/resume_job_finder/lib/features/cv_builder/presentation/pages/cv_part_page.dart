@@ -349,6 +349,7 @@ class _CvEntryPageState extends State<CvEntryPage> {
   late final _title = TextEditingController(text: _entry.title);
   late final _place = TextEditingController(text: _entry.place);
   late final _dates = TextEditingController(text: _entry.dates);
+  late final _link = TextEditingController(text: _entry.link);
   late final _points = TextEditingController(text: _entry.points.join('\n'));
 
   @override
@@ -356,6 +357,7 @@ class _CvEntryPageState extends State<CvEntryPage> {
     _title.dispose();
     _place.dispose();
     _dates.dispose();
+    _link.dispose();
     _points.dispose();
     super.dispose();
   }
@@ -365,6 +367,7 @@ class _CvEntryPageState extends State<CvEntryPage> {
       title: _title.text.trim(),
       place: _place.text.trim(),
       dates: _dates.text.trim(),
+      link: _link.text.trim(),
       points: _linesOf(_points),
     );
     if (entry != _entry) _cubit.saveEntry(widget.part, widget.index, entry);
@@ -372,7 +375,7 @@ class _CvEntryPageState extends State<CvEntryPage> {
 
   /// An entry with nothing in it is removed when the page closes.
   void _delete() {
-    for (final controller in [_title, _place, _dates, _points]) {
+    for (final controller in [_title, _place, _dates, _link, _points]) {
       controller.clear();
     }
     context.pop();
@@ -437,6 +440,18 @@ class _CvEntryPageState extends State<CvEntryPage> {
                 ? '2019 - 2023'
                 : 'Mar 2024 - Present',
           ),
+          if (widget.part == CvPart.projects) ...[
+            const SizedBox(height: 14),
+            CustomTextField(
+              controller: _link,
+              label: strings.tr(
+                'لينك المشروع (اختياري)',
+                'Project link (optional)',
+              ),
+              hint: 'github.com/name/project',
+              keyboardType: TextInputType.url,
+            ),
+          ],
           const SizedBox(height: 22),
           CvWordingField(
             controller: _points,

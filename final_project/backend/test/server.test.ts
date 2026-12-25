@@ -444,7 +444,7 @@ test("copies a CV into the builder and drops broken parts", async () => {
   const { status, body } = await post("/v1/cv/import", { resumeText });
   assert.equal(status, 200);
   assert.deepEqual(body.experience, [
-    { title: "Accountant", place: "Al Nour", dates: "", points: ["Closed accounts"] },
+    { title: "Accountant", place: "Al Nour", dates: "", link: "", points: ["Closed accounts"] },
   ]);
   assert.deepEqual([body.skills, body.languages, body.email], [["Excel"], [], ""]);
 

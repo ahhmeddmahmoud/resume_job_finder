@@ -18,8 +18,9 @@ enum CvIssue {
   nameMissing,
   contactMissing,
   empty,
+  titleMissing,
   arabicText,
-  unfilledBrackets
+  unfilledBrackets,
 }
 
 /// One job, degree or project.
@@ -28,6 +29,7 @@ class CvEntry extends Equatable {
     this.title = '',
     this.place = '',
     this.dates = '',
+    this.link = '',
     this.points = const [],
   });
 
@@ -35,22 +37,35 @@ class CvEntry extends Equatable {
         title: json['title'] as String? ?? '',
         place: json['place'] as String? ?? '',
         dates: json['dates'] as String? ?? '',
+        link: json['link'] as String? ?? '',
         points: _strings(json['points']),
       );
 
   final String title;
   final String place;
   final String dates;
+
+  /// Where a project can be seen, such as GitHub or a store page.
+  final String link;
   final List<String> points;
 
   bool get isEmpty =>
-      title.isEmpty && place.isEmpty && dates.isEmpty && points.isEmpty;
+      title.isEmpty &&
+      place.isEmpty &&
+      dates.isEmpty &&
+      link.isEmpty &&
+      points.isEmpty;
 
-  Map<String, dynamic> toJson() =>
-      {'title': title, 'place': place, 'dates': dates, 'points': points};
+  Map<String, dynamic> toJson() => {
+        'title': title,
+        'place': place,
+        'dates': dates,
+        'link': link,
+        'points': points,
+      };
 
   @override
-  List<Object?> get props => [title, place, dates, points];
+  List<Object?> get props => [title, place, dates, link, points];
 }
 
 /// Everything the person wrote in the CV builder.
@@ -121,7 +136,7 @@ class CvDocument extends Equatable {
         CvPart.skills => skills.isNotEmpty,
         CvPart.languages => languages.isNotEmpty || certificates.isNotEmpty,
         CvPart.summary => summary.isNotEmpty,
-        _ => entriesOf(part).isNotEmpty,
+        _ => entriesOf(part).any((entry) => entry.title.isNotEmpty),
       };
 
   /// What must be fixed before the CV can be downloaded, and where.
@@ -131,6 +146,8 @@ class CvDocument extends Equatable {
         if (experience.isEmpty && education.isEmpty && projects.isEmpty)
           (CvIssue.empty, CvPart.experience),
         for (final part in CvPart.values) ...[
+          if (entriesOf(part).any((entry) => entry.title.isEmpty))
+            (CvIssue.titleMissing, part),
           if (_arabic.hasMatch(_textOf(part))) (CvIssue.arabicText, part),
           if (_brackets.hasMatch(_textOf(part)))
             (CvIssue.unfilledBrackets, part),
@@ -147,6 +164,7 @@ class CvDocument extends Equatable {
               entry.title,
               entry.place,
               entry.dates,
+              entry.link,
               ...entry.points,
             ],
           ],

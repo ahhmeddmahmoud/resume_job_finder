@@ -15,6 +15,7 @@ function entries(value: unknown, max: number) {
       title: text(item?.title, 120),
       place: text(item?.place, 160),
       dates: text(item?.dates, 60),
+      link: text(item?.link, 200),
       points: lines(item?.points, 8),
     }))
     .filter((item) => item.title || item.place)
@@ -43,7 +44,7 @@ Return one JSON object, all in English:
   "experience": [{ "title": "job title", "place": "Company, City", "dates": "Mar 2024 - Present",
     "points": ["one duty or result"] }],
   "education": [the same shape: the degree, the school, the years, the grade or main courses],
-  "projects": [the same shape: the project name, what it was for],
+  "projects": [the same shape: the project name, what it was for, and "link": "its address, if any"],
   "skills": [""], "languages": ["Arabic (native)"], "certificates": ["Name, issuer, year"]
 }
 Only copy and translate. Never add, improve, guess or calculate anything: what the CV does not say

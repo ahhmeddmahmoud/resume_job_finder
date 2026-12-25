@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:syncfusion_flutter_pdf/pdf.dart';
@@ -53,10 +54,15 @@ class _CvPainter {
             .contains(block.type);
 
     final dates = _printable(block.trailing);
-    final datesFont = dates.isEmpty ? null : _datesFont(style.size);
+    final datesFont = dates.isEmpty ? null : _plainFont(style.size);
     final datesWidth = datesFont?.measureString(dates).width ?? 0;
     final indent = isBullet ? CvLook.bulletIndent : 0.0;
-    final width = _width - indent - (datesWidth > 0 ? datesWidth + 12 : 0);
+    final label = block.link.isEmpty ? '' : _printable(cvLinkLabel(block.link));
+    final labelWidth = label.isEmpty
+        ? 0.0
+        : _plainFont(style.size).measureString(label).width + style.size + 8;
+    final width =
+        _width - indent - labelWidth - (datesWidth > 0 ? datesWidth + 12 : 0);
 
     final text = _printable(block.text);
     final format = PdfStringFormat(
@@ -102,6 +108,10 @@ class _CvPainter {
         format: format,
       );
     }
+    if (label.isNotEmpty) {
+      final titleWidth = math.min(font.measureString(text).width, width);
+      _drawLink(block.link, label, _left + titleWidth + 8, style.size);
+    }
     if (datesFont != null) {
       _graphics.drawString(
         dates,
@@ -122,7 +132,37 @@ class _CvPainter {
     }
   }
 
-  PdfFont _datesFont(double size) => PdfStandardFont(
+  /// The name of a site with a small arrow, both open [link].
+  void _drawLink(String link, String label, double x, double size) {
+    final font = _plainFont(size);
+    final color = _color(CvLook.linkColor);
+    final labelSize = font.measureString(label);
+    _graphics.drawString(
+      label,
+      font,
+      brush: PdfSolidBrush(color),
+      bounds: Rect.fromLTWH(x, _y, 0, 0),
+    );
+
+    final arrow = size * 0.45;
+    final left = x + labelSize.width + 3;
+    final right = left + arrow;
+    final top = _y + size * 0.35;
+    final pen = PdfPen(color, width: 0.9);
+    _graphics
+      ..drawLine(pen, Offset(left, top + arrow), Offset(right, top))
+      ..drawLine(pen, Offset(left + arrow * 0.25, top), Offset(right, top))
+      ..drawLine(pen, Offset(right, top), Offset(right, top + arrow * 0.75));
+
+    _page.annotations.add(
+      PdfUriAnnotation(
+        bounds: Rect.fromLTRB(x, _y, right, _y + labelSize.height),
+        uri: cvLinkUrl(link),
+      )..border = PdfAnnotationBorder(0),
+    );
+  }
+
+  PdfFont _plainFont(double size) => PdfStandardFont(
         _look.isSerif ? PdfFontFamily.timesRoman : PdfFontFamily.helvetica,
         size - 0.5,
       );

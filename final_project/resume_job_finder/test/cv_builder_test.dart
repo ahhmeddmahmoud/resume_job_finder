@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:resume_job_finder/features/cv_builder/models/cv_document.dart';
+import 'package:resume_job_finder/features/cv_builder/models/cv_layout.dart';
 import 'package:resume_job_finder/features/cv_builder/services/cv_pdf.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 
@@ -60,6 +61,27 @@ void main() {
     }
   });
 
+  test('a project link can be read and opened', () {
+    final bytes = buildCvPdf(
+      _cv.withEntries(
+        CvPart.projects,
+        const [CvEntry(title: 'JobMatch', link: 'github.com/mona/jobmatch')],
+      ),
+    );
+    final text = _read(bytes).text;
+    expect(text, contains('JobMatch'));
+    expect(text, contains('GitHub'));
+
+    final document = PdfDocument(inputBytes: bytes);
+    // The package reads a saved web link back as this type.
+    final link = document.pages[0].annotations[0] as PdfTextWebLink;
+    expect(link.url, 'https://github.com/mona/jobmatch');
+    document.dispose();
+
+    expect(cvLinkLabel('https://www.mona.dev/work'), 'mona.dev');
+    expect(cvLinkLabel('not a link'), 'Link');
+  });
+
   test('a long CV continues on the next page and loses nothing', () {
     final points = [for (var i = 1; i <= 90; i++) 'Finished task number $i'];
     final pdf = _read(
@@ -82,6 +104,10 @@ void main() {
       const CvDocument().issues.map((issue) => issue.$1),
       [CvIssue.nameMissing, CvIssue.contactMissing, CvIssue.empty],
     );
+    final untitled =
+        _cv.withEntries(CvPart.projects, const [CvEntry(place: 'Cairo')]);
+    expect(untitled.isFilled(CvPart.projects), isFalse);
+    expect(untitled.issues, [(CvIssue.titleMissing, CvPart.projects)]);
     expect(
       _cv.copyWith(skills: ['محاسبة']).issues,
       [(CvIssue.arabicText, CvPart.skills)],

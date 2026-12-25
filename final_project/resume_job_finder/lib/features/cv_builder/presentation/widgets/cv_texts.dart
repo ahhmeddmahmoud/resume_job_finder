@@ -29,6 +29,10 @@ String cvIssueText(AppStrings strings, CvIssue issue, CvPart part) {
         'ضيف خبرة أو دراسة أو مشروع',
         'Add a job, a degree or a project',
       ),
+    CvIssue.titleMissing => strings.tr(
+        'فيه حاجة من غير اسم في «$label»',
+        'Something in "$label" has no title',
+      ),
     CvIssue.arabicText => strings.tr(
         'فيه كلام عربي في «$label»، حوّله إنجليزي',
         'Turn the Arabic text in "$label" into English',

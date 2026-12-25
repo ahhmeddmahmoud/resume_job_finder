@@ -73,7 +73,30 @@ class _BlockView extends StatelessWidget {
       content = Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: content),
+          Expanded(
+            child: block.link.isEmpty
+                ? content
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Flexible(child: content),
+                      const SizedBox(width: 8),
+                      Text(
+                        cvLinkLabel(block.link),
+                        style: textStyle.copyWith(
+                          fontSize: style.size - 0.5,
+                          fontWeight: FontWeight.w400,
+                          color: _color(CvLook.linkColor),
+                        ),
+                      ),
+                      Icon(
+                        Icons.arrow_outward_rounded,
+                        size: style.size + 1,
+                        color: _color(CvLook.linkColor),
+                      ),
+                    ],
+                  ),
+          ),
           const SizedBox(width: 12),
           Text(
             block.trailing,

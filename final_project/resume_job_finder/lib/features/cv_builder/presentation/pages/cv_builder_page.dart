@@ -202,7 +202,7 @@ class _CvBuilderPageState extends State<CvBuilderPage> {
         const SizedBox(height: 10),
         Text(
           strings.tr(
-            '$filled أقسام جاهزة من ${CvPart.values.length}',
+            'جاهز $filled من ${CvPart.values.length}',
             '$filled of ${CvPart.values.length} parts ready',
           ),
           style: TextStyle(fontSize: 13, color: AppColors.muted(context)),
@@ -237,7 +237,11 @@ class _PartRow extends StatelessWidget {
         CvPart.skills => cv.skills.join(', '),
         CvPart.languages => [...cv.languages, ...cv.certificates].join(', '),
         CvPart.summary => cv.summary,
-        _ => cv.entriesOf(part).map((entry) => entry.title).join(', '),
+        _ => cv
+            .entriesOf(part)
+            .map((entry) => entry.title)
+            .where((title) => title.isNotEmpty)
+            .join(', '),
       };
     }
     return switch (part) {

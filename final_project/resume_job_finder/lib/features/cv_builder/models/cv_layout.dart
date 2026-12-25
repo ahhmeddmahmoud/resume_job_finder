@@ -14,13 +14,35 @@ enum CvBlockType {
 /// One line or paragraph of the page. The preview and the PDF draw the same
 /// blocks, so that they cannot differ.
 class CvBlock {
-  const CvBlock(this.type, this.text, {this.trailing = ''});
+  const CvBlock(this.type, this.text, {this.trailing = '', this.link = ''});
 
   final CvBlockType type;
   final String text;
 
   /// Dates at the end of the line.
   final String trailing;
+
+  /// Address that opens from a short name next to [text].
+  final String link;
+}
+
+/// The address with its scheme, which people rarely type.
+String cvLinkUrl(String link) => link.contains('://') ? link : 'https://$link';
+
+/// A short name for the site of [link]. It is a word and not only an icon,
+/// because applicant tracking systems cannot read icons.
+String cvLinkLabel(String link) {
+  final host = Uri.tryParse(cvLinkUrl(link))?.host.replaceFirst('www.', '');
+  return switch (host) {
+    'github.com' => 'GitHub',
+    'gitlab.com' => 'GitLab',
+    'behance.net' => 'Behance',
+    'play.google.com' => 'Google Play',
+    'apps.apple.com' => 'App Store',
+    final String site when RegExp(r'^[\w-]+(\.[\w-]+)+$').hasMatch(site) =>
+      site,
+    _ => 'Link',
+  };
 }
 
 /// Size, color (RGB) and free space above one type of block, in PDF points.
@@ -53,6 +75,7 @@ class CvLook {
   static const int shadeColor = 0xEEF1F5;
   static const int black = 0x111111;
   static const int gray = 0x444444;
+  static const int linkColor = 0x1F4A8C;
 
   final bool isSerif;
 
@@ -145,7 +168,12 @@ List<CvBlock> cvBlocks(CvDocument cv) {
   List<CvBlock> entries(String heading, List<CvEntry> list) => [
         if (list.isNotEmpty) CvBlock(CvBlockType.heading, heading),
         for (final entry in list) ...[
-          CvBlock(CvBlockType.entry, entry.title, trailing: entry.dates),
+          CvBlock(
+            CvBlockType.entry,
+            entry.title,
+            trailing: entry.dates,
+            link: entry.link,
+          ),
           if (entry.place.isNotEmpty) CvBlock(CvBlockType.place, entry.place),
           for (final point in entry.points) CvBlock(CvBlockType.bullet, point),
         ],
