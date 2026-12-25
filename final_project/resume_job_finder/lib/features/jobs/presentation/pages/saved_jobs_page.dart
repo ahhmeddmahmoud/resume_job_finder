@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/routing/app_routes.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/brand_widgets.dart';
 import '../../../../core/widgets/gradient_primary_button.dart';
 import '../../cubit/saved_jobs_cubit.dart';
@@ -76,36 +75,6 @@ class SavedJobsPage extends StatelessWidget {
                         context.read<SavedJobsCubit>().toggleSave(job),
                     onTap: () => context.push(AppRoutes.jobDetails, extra: job),
                   ),
-                const SizedBox(height: 8),
-                Card(
-                  margin: EdgeInsets.zero,
-                  elevation: 0,
-                  color: AppColors.softBlue(context),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.bookmark_added_outlined,
-                          color: AppColors.brandInk(context),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            strings.tr(
-                              'احتفظ بالوظائف المهمة في مكان واحد للرجوع إليها في أي وقت.',
-                              'Keep important jobs in one place to revisit anytime.',
-                            ),
-                            style: TextStyle(
-                              color: AppColors.softBlueFg(context),
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               ],
             );
           },

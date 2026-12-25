@@ -15,6 +15,8 @@ class SkillChipBadge extends StatelessWidget {
   final bool isMatched;
   final bool isMissing;
 
+  static final _arabic = RegExp(r'[\u0600-\u06FF]');
+
   @override
   Widget build(BuildContext context) {
     final themeColors = AppThemeColors.of(context);
@@ -42,6 +44,10 @@ class SkillChipBadge extends StatelessWidget {
           Flexible(
             child: Text(
               label,
+              // Keeps "C++" from turning into "++C" on Arabic screens.
+              textDirection: _arabic.hasMatch(label)
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

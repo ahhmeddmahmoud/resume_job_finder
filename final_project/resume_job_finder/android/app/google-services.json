@@ -1,41 +1,41 @@
 {
   "project_info": {
-    "project_number": "697245217907",
-    "project_id": "resume-job-finder-cbcf3",
-    "storage_bucket": "resume-job-finder-cbcf3.firebasestorage.app"
+    "project_number": "216883567606",
+    "project_id": "jobmatch-app-91d6b",
+    "storage_bucket": "jobmatch-app-91d6b.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:697245217907:android:9523b32c7ba4a75c206606",
+        "mobilesdk_app_id": "1:216883567606:android:3d0c9a0dc1f2f78c0545d7",
         "android_client_info": {
           "package_name": "com.example.resume_job_finder"
         }
       },
       "oauth_client": [
         {
-          "client_id": "697245217907-7q3mp54i0kujthdn7hm7jus7vi49fmia.apps.googleusercontent.com",
+          "client_id": "216883567606-n2cu3fmo6shu18ttormu8vf51kjrpeaa.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.example.resume_job_finder",
-            "certificate_hash": "3e28fc3a7decf9b82edb07a86499470ccf8ffb7f"
+            "certificate_hash": "b3925da776d61d64f390b69b541469549c86f4a8"
           }
         },
         {
-          "client_id": "697245217907-3d3j71v02vgp275g6l5sir6phh3q5gg6.apps.googleusercontent.com",
+          "client_id": "216883567606-ig53cngi3qs96kqilqius1nmf0crpp2k.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyC5gHNASJwmMguLpwbi4-0CxrgJeF-iVgc"
+          "current_key": "AIzaSyAXPX--njgyV_e93xkiKN1ssQBb4CN-Zv8"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "697245217907-3d3j71v02vgp275g6l5sir6phh3q5gg6.apps.googleusercontent.com",
+              "client_id": "216883567606-ig53cngi3qs96kqilqius1nmf0crpp2k.apps.googleusercontent.com",
               "client_type": 3
             }
           ]

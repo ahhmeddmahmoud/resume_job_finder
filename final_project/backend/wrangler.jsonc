@@ -7,7 +7,7 @@
 	"preview_urls": false,
 	// Not secret. API keys are added with "npx wrangler secret put".
 	"vars": {
-		"FIREBASE_PROJECT_ID": "resume-job-finder-cbcf3",
+		"FIREBASE_PROJECT_ID": "jobmatch-app-91d6b",
 		"ANALYSES_PER_DAY": "10",
 		"JOB_SEARCHES_PER_DAY": "30"
 	},

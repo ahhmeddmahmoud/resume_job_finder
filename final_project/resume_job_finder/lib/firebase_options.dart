@@ -1,4 +1,4 @@
-// File generated for Firebase project: resume-job-finder-cbcf3.
+// File generated for Firebase project: jobmatch-app-91d6b.
 // ignore_for_file: type=lint
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
@@ -44,10 +44,10 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyC5gHNASJwmMguLpwbi4-0CxrgJeF-iVgc',
-    appId: '1:697245217907:android:9523b32c7ba4a75c206606',
-    messagingSenderId: '697245217907',
-    projectId: 'resume-job-finder-cbcf3',
-    storageBucket: 'resume-job-finder-cbcf3.firebasestorage.app',
+    apiKey: 'AIzaSyAXPX--njgyV_e93xkiKN1ssQBb4CN-Zv8',
+    appId: '1:216883567606:android:3d0c9a0dc1f2f78c0545d7',
+    messagingSenderId: '216883567606',
+    projectId: 'jobmatch-app-91d6b',
+    storageBucket: 'jobmatch-app-91d6b.firebasestorage.app',
   );
 }

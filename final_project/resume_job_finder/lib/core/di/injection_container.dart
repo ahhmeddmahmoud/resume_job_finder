@@ -20,6 +20,7 @@ import '../../features/resume_matching/data/resume_matching_repository.dart';
 import '../../features/resume_matching/services/pdf_text_extractor_service.dart';
 import '../../features/resume_matching/services/resume_analysis_service.dart';
 import '../../features/splash/cubit/splash_cubit.dart';
+import '../config/google_sign_in_config.dart';
 import '../network/backend_client.dart';
 import '../settings/app_settings_cubit.dart';
 import '../storage/local_storage_service.dart';
@@ -39,7 +40,9 @@ Future<void> initDependencies() async {
   // Firebase & Auth Services
   sl.registerLazySingleton<FirebaseAuth>(() => FirebaseAuth.instance);
   sl.registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance);
-  sl.registerLazySingleton<GoogleSignIn>(() => GoogleSignIn());
+  sl.registerLazySingleton<GoogleSignIn>(
+    () => GoogleSignIn(serverClientId: googleServerClientId),
+  );
   sl.registerLazySingleton<ProfilePhotoLocalDataSource>(
     () => ProfilePhotoLocalDataSource(sl<SharedPreferences>()),
   );
