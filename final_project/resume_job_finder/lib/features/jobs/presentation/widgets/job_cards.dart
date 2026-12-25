@@ -293,7 +293,8 @@ class JobFeaturedCard extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     JobCover(title: job.title, logoUrl: job.logoUrl),
-                    if (percentage != null)
+                    // Being first in the list is not enough to call it a match.
+                    if (percentage != null && percentage >= 50)
                       PositionedDirectional(
                         top: 12,
                         start: 12,
