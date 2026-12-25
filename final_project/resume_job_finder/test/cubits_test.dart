@@ -26,10 +26,6 @@ class _FakeAuthRepository implements AuthRepository {
   Future<UserModel?> getUserProfile(String uid) async => _storedUser;
 
   @override
-  Future<bool> isPreferencesCompleted(String uid) async =>
-      _storedUser?.preferencesCompleted ?? false;
-
-  @override
   Future<void> saveCareerPreferences({
     required String uid,
     required CareerPreferencesModel preferences,
