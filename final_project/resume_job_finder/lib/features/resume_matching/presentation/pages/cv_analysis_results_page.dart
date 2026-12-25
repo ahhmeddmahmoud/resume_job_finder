@@ -278,8 +278,8 @@ class _ScoreStairs extends StatelessWidget {
   Widget build(BuildContext context) {
     final sorted = [...scores]..sort((a, b) => a.percent.compareTo(b.percent));
     const colors = [
-      Color(0xFFD9CCFF),
-      Color(0xFFA988FF),
+      Color(0xFFD3DEF0),
+      Color(0xFF8FA9D3),
       AppColors.primaryDark,
       AppColors.accent,
     ];
@@ -305,7 +305,7 @@ class _ScoreStairs extends StatelessWidget {
                 Container(
                   height: (sorted[i].percent * 1.05).clamp(18.0, 105.0),
                   decoration: BoxDecoration(
-                    // The highest score is always the gold one.
+                    // The highest score is always the coral one.
                     color: colors[colors.length - sorted.length + i],
                     borderRadius: BorderRadius.circular(16),
                   ),

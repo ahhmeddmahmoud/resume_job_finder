@@ -37,7 +37,7 @@ String jobMetaLine(AppStrings strings, JobMatchModel job) {
       parts.add(value);
     }
   }
-  return parts.join(' • ');
+  return parts.join(strings.tr('، ', ', '));
 }
 
 /// Illustrative cover photo. The same job title always gets the same photo.
@@ -176,44 +176,132 @@ class _SaveButton extends StatelessWidget {
   }
 }
 
-/// Compact job card with a square photo.
+/// Company logo, or its first letter when there is no logo.
+class CompanyTile extends StatelessWidget {
+  const CompanyTile({
+    super.key,
+    required this.name,
+    this.logoUrl,
+    this.size = 50,
+  });
+
+  final String name;
+  final String? logoUrl;
+  final double size;
+
+  static const _light = [
+    (Color(0xFFFFE5DB), Color(0xFF8E3415)),
+    (Color(0xFFE0F0FF), Color(0xFF1A5A96)),
+    (Color(0xFFECEEF2), Color(0xFF3B4252)),
+    (Color(0xFFF3EBDD), Color(0xFF6B4E16)),
+  ];
+  static const _dark = [
+    (Color(0xFF4A2A22), Color(0xFFFFC2AC)),
+    (Color(0xFF1D3A5C), Color(0xFFA9D4FF)),
+    (Color(0xFF26334C), Color(0xFFD5DCEA)),
+    (Color(0xFF3E3320), Color(0xFFEBD3A0)),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final label = name.trim();
+    final palette = AppColors.isDark(context) ? _dark : _light;
+    final seed = label.codeUnits.fold<int>(0, (sum, unit) => sum + unit);
+    final (background, foreground) = palette[seed % palette.length];
+
+    final letter = Container(
+      color: background,
+      alignment: Alignment.center,
+      child: label.isEmpty
+          ? Icon(Icons.business_rounded, size: size * 0.48, color: foreground)
+          : Text(
+              String.fromCharCode(label.runes.first).toUpperCase(),
+              textScaler: TextScaler.noScaling,
+              style: TextStyle(
+                color: foreground,
+                fontSize: size * 0.4,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+    );
+    final url = logoUrl?.trim() ?? '';
+
+    return ExcludeSemantics(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(size * 0.28),
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: url.isEmpty
+              ? letter
+              : ColoredBox(
+                  color: Colors.white,
+                  child: Image.network(
+                    url,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => letter,
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// How many of the listed requirements the CV has; empty when unknown.
+String jobHaveLine(AppStrings strings, JobMatchModel job) {
+  final have = job.matchedSkills.length;
+  final total = have + job.missingSkills.length;
+  if (job.matchPercentage == null || total == 0) return '';
+  final line = strings.tr('عندك $have من $total', 'You have $have of $total');
+  if (job.missingExperienceYears <= 0) return line;
+  return strings.tr('$line، ومحتاجة خبرة', '$line, needs experience');
+}
+
+/// One job in a list: company, title, what the CV covers and the match.
 class JobRowCard extends StatelessWidget {
   const JobRowCard({
     super.key,
     required this.job,
-    required this.isSaved,
-    required this.onBookmarkTap,
     required this.onTap,
+    this.isSaved = false,
+    this.onBookmarkTap,
   });
 
   final JobMatchModel job;
-  final bool isSaved;
-  final VoidCallback onBookmarkTap;
   final VoidCallback onTap;
+  final bool isSaved;
+
+  /// The save button is hidden when this is null.
+  final VoidCallback? onBookmarkTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final meta = jobMetaLine(AppStrings.of(context), job);
+    final strings = AppStrings.of(context);
+    final meta = jobMetaLine(strings, job);
+    final have = jobHaveLine(strings, job);
+    final percentage = job.matchPercentage;
+    final company = job.companyType.trim();
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 14),
+    return Material(
+      type: MaterialType.transparency,
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(color: AppThemeColors.of(context).border),
+            ),
+          ),
           child: Row(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: SizedBox(
-                  width: 86,
-                  height: 86,
-                  child: JobCover(title: job.title, logoUrl: job.logoUrl),
-                ),
+              CompanyTile(
+                name: company.isEmpty ? job.title : company,
+                logoUrl: job.logoUrl,
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 13),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,30 +311,58 @@ class JobRowCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        height: 1.4,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        height: 1.45,
                       ),
                     ),
-                    if (meta.isNotEmpty) ...[
-                      const SizedBox(height: 2),
+                    if (meta.isNotEmpty)
                       Text(
                         meta,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
+                        style: TextStyle(
                           color: AppColors.muted(context),
+                          fontSize: 13,
+                          height: 1.7,
                         ),
                       ),
-                    ],
-                    const SizedBox(height: 6),
-                    MatchLabel(
-                      percentage: job.matchPercentage,
-                      needsExperience: job.missingExperienceYears > 0,
-                    ),
+                    if (have.isNotEmpty)
+                      Text(
+                        have,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: AppColors.brandInk(context),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          height: 1.7,
+                        ),
+                      ),
+                    if (percentage == null) const MatchLabel(percentage: null),
                   ],
                 ),
               ),
-              _SaveButton(isSaved: isSaved, onPressed: onBookmarkTap),
+              if (percentage != null) ...[
+                const SizedBox(width: 10),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    MatchBars(percentage: percentage, height: 20),
+                    const SizedBox(height: 4),
+                    Text(
+                      '$percentage%',
+                      textDirection: TextDirection.ltr,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              if (onBookmarkTap != null)
+                _SaveButton(isSaved: isSaved, onPressed: onBookmarkTap!),
             ],
           ),
         ),
@@ -393,71 +509,6 @@ class JobFeaturedCard extends StatelessWidget {
                         ],
                       ),
                     ],
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Vertical photo card used in the horizontal list on the home screen.
-class JobPosterCard extends StatelessWidget {
-  const JobPosterCard({super.key, required this.job, required this.onTap});
-
-  final JobMatchModel job;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final meta = jobMetaLine(AppStrings.of(context), job);
-
-    return SizedBox(
-      width: 220,
-      child: Card(
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                height: 120,
-                child: JobCover(title: job.title, logoUrl: job.logoUrl),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      job.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      meta,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppColors.muted(context),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    MatchLabel(
-                      percentage: job.matchPercentage,
-                      needsExperience: job.missingExperienceYears > 0,
-                    ),
                   ],
                 ),
               ),

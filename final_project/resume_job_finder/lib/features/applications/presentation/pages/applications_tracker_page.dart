@@ -232,7 +232,7 @@ class _StatusSteps extends StatelessWidget {
     final active = status == ApplicationStatus.accepted
         ? AppColors.accent
         : (AppColors.isDark(context)
-            ? const Color(0xFFA988FF)
+            ? const Color(0xFF8FA9D3)
             : AppColors.primary);
 
     return ExcludeSemantics(

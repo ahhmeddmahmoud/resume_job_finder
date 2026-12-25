@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 
-/// Full-width brand button: violet by default, gold when [isAccent] is set.
+/// Full-width brand button: navy by default, coral when [isAccent] is set.
 class GradientPrimaryButton extends StatelessWidget {
   const GradientPrimaryButton({
     super.key,

@@ -22,7 +22,7 @@ class BrandImages {
   static const String jobLaptop = 'assets/images/job_laptop.jpg';
 }
 
-/// System bars for screens that are violet from top to bottom.
+/// System bars for screens that are navy from top to bottom.
 const SystemUiOverlayStyle brandFullScreenOverlayStyle = SystemUiOverlayStyle(
   statusBarColor: Colors.transparent,
   statusBarIconBrightness: Brightness.light,
@@ -31,7 +31,7 @@ const SystemUiOverlayStyle brandFullScreenOverlayStyle = SystemUiOverlayStyle(
   systemNavigationBarIconBrightness: Brightness.light,
 );
 
-/// System bars for screens with a violet or photo header above a normal page.
+/// System bars for screens with a navy or photo header above a normal page.
 ///
 /// [navigationBarColor] defaults to the page background.
 SystemUiOverlayStyle brandOverlayStyle(
@@ -46,6 +46,19 @@ SystemUiOverlayStyle brandOverlayStyle(
         navigationBarColor ?? Theme.of(context).scaffoldBackgroundColor,
     systemNavigationBarIconBrightness:
         AppColors.isDark(context) ? Brightness.light : Brightness.dark,
+  );
+}
+
+/// System bars for screens that start with the plain page background.
+SystemUiOverlayStyle plainOverlayStyle(BuildContext context) {
+  final isDark = AppColors.isDark(context);
+  return SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+    statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+    systemNavigationBarColor: Theme.of(context).scaffoldBackgroundColor,
+    systemNavigationBarIconBrightness:
+        isDark ? Brightness.light : Brightness.dark,
   );
 }
 
@@ -73,9 +86,9 @@ class MatchBars extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = AppColors.isDark(context);
     final active =
-        activeColor ?? (isDark ? const Color(0xFFA988FF) : AppColors.primary);
+        activeColor ?? (isDark ? AppColors.accent : const Color(0xFF1F4A8C));
     final inactive = inactiveColor ??
-        (isDark ? const Color(0xFF49359A) : const Color(0xFFD9CCFF));
+        (isDark ? const Color(0xFF2C4064) : const Color(0xFFD3DEF0));
     final filled = filledBars(percentage);
     final barWidth = height * 0.23;
 
@@ -106,7 +119,7 @@ class MatchBars extends StatelessWidget {
 
 /// JobMatch logo: a CV and the right person found through a lens.
 ///
-/// Made for violet backgrounds, optionally followed by the app name.
+/// Made for navy backgrounds, optionally followed by the app name.
 class BrandLogo extends StatelessWidget {
   const BrandLogo({
     super.key,
@@ -151,7 +164,7 @@ class BrandLogo extends StatelessWidget {
   }
 }
 
-/// Violet header with a cut-out person standing on the trailing side.
+/// Navy header with a cut-out person standing on the trailing side.
 ///
 /// The text in [child] decides the height, so long names and larger system
 /// fonts never get cut. [withSheetCap] draws the rounded top of the sheet
@@ -326,7 +339,7 @@ class BrandPageBody extends StatelessWidget {
   }
 }
 
-/// Rounded top edge of the content sheet below a violet or photo header.
+/// Rounded top edge of the content sheet below a navy or photo header.
 class SheetCap extends StatelessWidget {
   const SheetCap({super.key});
 
@@ -342,7 +355,7 @@ class SheetCap extends StatelessWidget {
   }
 }
 
-/// Scrollable page that starts with a [BrandHeader]. A violet strip stays
+/// Scrollable page that starts with a [BrandHeader]. A navy strip stays
 /// behind the status bar so its icons remain readable while scrolling.
 class BrandScrollPage extends StatelessWidget {
   const BrandScrollPage({super.key, required this.children});
@@ -376,7 +389,7 @@ class BrandScrollPage extends StatelessWidget {
   }
 }
 
-/// Rounded square icon button used on top of violet and photo headers.
+/// Rounded square icon button used on top of navy and photo headers.
 class BrandIconButton extends StatelessWidget {
   const BrandIconButton({
     super.key,
@@ -425,7 +438,7 @@ class SectionTitle extends StatelessWidget {
   }
 }
 
-/// Empty state with a brand photo inside a gold circle.
+/// Empty state with a brand photo inside a coral circle.
 class BrandEmptyState extends StatelessWidget {
   const BrandEmptyState({
     super.key,
@@ -480,7 +493,7 @@ class BrandEmptyState extends StatelessWidget {
   }
 }
 
-/// Person whose head rises above a gold circle.
+/// Person whose head rises above a coral circle.
 class PersonInCircle extends StatelessWidget {
   const PersonInCircle({super.key, required this.image, this.size = 180});
 

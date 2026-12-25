@@ -309,7 +309,7 @@ class _OnboardingIllustration extends StatelessWidget {
                     percentage: 92,
                     height: 28,
                     activeColor: AppColors.primary,
-                    inactiveColor: Color(0xFFD9CCFF),
+                    inactiveColor: Color(0xFFD3DEF0),
                   ),
                   const SizedBox(width: 8),
                   const Text(

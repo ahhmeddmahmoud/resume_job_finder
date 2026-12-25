@@ -61,7 +61,7 @@ class MainShellScaffold extends StatelessWidget {
         bottomNavigationBar: AnnotatedRegion<SystemUiOverlayStyle>(
           value: brandOverlayStyle(
             context,
-            navigationBarColor: AppThemeColors.of(context).surface,
+            navigationBarColor: Theme.of(context).scaffoldBackgroundColor,
           ),
           child: _BrandNavBar(
             children: [
@@ -87,6 +87,7 @@ class MainShellScaffold extends StatelessWidget {
   }
 }
 
+/// Floating navy bar. The page fades out behind it while scrolling.
 class _BrandNavBar extends StatelessWidget {
   const _BrandNavBar({required this.children});
 
@@ -94,29 +95,39 @@ class _BrandNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppThemeColors.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.ink.withValues(alpha: 0.10),
-            blurRadius: 24,
-            offset: const Offset(0, -6),
-          ),
-        ],
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-            child: Row(children: children),
+    final background = Theme.of(context).scaffoldBackgroundColor;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [background.withValues(alpha: 0), background],
+                  stops: const [0, 0.55],
+                ),
+              ),
+            ),
           ),
         ),
-      ),
+        SafeArea(
+          top: false,
+          minimum: const EdgeInsets.only(bottom: 12),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 20, 14, 0),
+            child: Material(
+              color: AppColors.panel(context),
+              borderRadius: BorderRadius.circular(26),
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Row(children: children),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -136,9 +147,6 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppThemeColors.of(context);
-    final color = isSelected ? colors.primary : colors.textSecondary;
-
     return Semantics(
       selected: isSelected,
       button: true,
@@ -146,31 +154,38 @@ class _NavItem extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+          padding: const EdgeInsets.symmetric(vertical: 3),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                width: 52,
-                height: 32,
+                duration: const Duration(milliseconds: 200),
+                width: 46,
+                height: 30,
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? colors.surfaceElevated
-                      : colors.surfaceElevated.withValues(alpha: 0),
-                  borderRadius: BorderRadius.circular(16),
+                  color: AppColors.accent.withValues(
+                    alpha: isSelected ? 1 : 0,
+                  ),
+                  borderRadius: BorderRadius.circular(15),
                 ),
-                child: Icon(icon, size: 23, color: color),
+                child: Icon(
+                  icon,
+                  size: 22,
+                  color:
+                      isSelected ? AppColors.primary : AppColors.onBrandMuted,
+                ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 11,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              const SizedBox(height: 3),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: isSelected ? Colors.white : AppColors.onBrandMuted,
+                    fontSize: 12,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+                  ),
                 ),
               ),
             ],

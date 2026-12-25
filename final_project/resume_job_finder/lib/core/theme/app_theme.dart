@@ -84,7 +84,7 @@ class AppTheme {
         filled: true,
         fillColor: AppColors.lightSurface,
         hintStyle: const TextStyle(
-          color: Color(0xFF7A7096),
+          color: Color(0xFF677186),
           fontWeight: FontWeight.w400,
         ),
         prefixIconColor: AppColors.primary,
