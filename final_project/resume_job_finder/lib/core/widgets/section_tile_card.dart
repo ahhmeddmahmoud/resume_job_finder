@@ -41,7 +41,6 @@ class SectionTileCard extends StatelessWidget {
     this.subtitle,
     this.onTap,
     this.iconColor,
-    this.trailing,
   });
 
   final IconData icon;
@@ -49,7 +48,6 @@ class SectionTileCard extends StatelessWidget {
   final String? subtitle;
   final VoidCallback? onTap;
   final Color? iconColor;
-  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -94,11 +92,10 @@ class SectionTileCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              trailing ??
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
-                  ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
+              ),
             ],
           ),
         ),

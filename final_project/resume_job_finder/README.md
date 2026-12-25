@@ -191,7 +191,7 @@ Firebase initializes when the app starts. The checked-in `lib/firebase_options.d
 
 5. Fetch packages and run the app on Android.
 
-For a new Firebase project, make sure the Android configuration and Google services file match the application ID. Generate platform settings before running on iOS, web, or desktop.
+For a new Firebase project, make sure the Android configuration and Google services file match the application ID. Generate platform settings before running on iOS.
 
 ## Android Release Signing
 
@@ -236,4 +236,4 @@ flutter test
 
 ## Supported Platforms
 
-The repository contains Flutter project folders for Android, iOS, web, Windows, macOS, and Linux. Firebase is configured for Android only; configure it separately before running the app on another platform.
+The app runs on Android. The repository also has an iOS folder, but Firebase is configured for Android only; configure it separately before running on iOS.

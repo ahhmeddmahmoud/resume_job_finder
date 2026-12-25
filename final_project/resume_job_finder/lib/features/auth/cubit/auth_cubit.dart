@@ -409,8 +409,6 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<void> logout() => signOut();
-
   @override
   Future<void> close() {
     _authSubscription?.cancel();

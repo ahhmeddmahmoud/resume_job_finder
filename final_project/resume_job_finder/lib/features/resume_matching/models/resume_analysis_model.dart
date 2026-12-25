@@ -149,9 +149,6 @@ class ResumeAnalysisModel extends Equatable {
   final int? experienceScore;
   final int? clarityScore;
 
-  List<String> get skillGaps => missingSkills;
-  List<JobMatchModel> get matchedJobs => recommendedJobs;
-
   ResumeAnalysisModel copyWith({
     List<JobMatchModel>? recommendedJobs,
   }) {

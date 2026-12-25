@@ -190,14 +190,6 @@ class AuthRepository {
     return UserModel.fromMap(data, uid: uid);
   }
 
-  Future<bool> isPreferencesCompleted(String uid) async {
-    final doc =
-        await _usersRef.doc(uid).get().timeout(const Duration(seconds: 8));
-    final data = doc.data();
-    if (!doc.exists || data == null) return false;
-    return (data['preferencesCompleted'] as bool?) ?? false;
-  }
-
   Future<void> saveCareerPreferences({
     required String uid,
     required CareerPreferencesModel preferences,

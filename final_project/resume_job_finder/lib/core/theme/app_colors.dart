@@ -172,9 +172,6 @@ class AppColors {
   static Color softBlue(BuildContext context) =>
       AppThemeColors.of(context).chipBackground;
 
-  static Color softBlueFg(BuildContext context) =>
-      AppThemeColors.of(context).chipForeground;
-
   static Color softGreen(BuildContext context) =>
       isDark(context) ? success.withValues(alpha: 0.16) : softGreenBg;
 

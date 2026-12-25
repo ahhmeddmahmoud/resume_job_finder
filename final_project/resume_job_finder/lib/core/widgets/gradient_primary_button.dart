@@ -10,16 +10,12 @@ class GradientPrimaryButton extends StatelessWidget {
     required this.onPressed,
     this.isLoading = false,
     this.isAccent = false,
-    this.leadingIcon,
-    this.trailingIcon,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool isLoading;
   final bool isAccent;
-  final IconData? leadingIcon;
-  final IconData? trailingIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -52,31 +48,15 @@ class GradientPrimaryButton extends StatelessWidget {
                         valueColor: AlwaysStoppedAnimation<Color>(foreground),
                       ),
                     )
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (leadingIcon != null) ...[
-                          Icon(leadingIcon, color: foreground, size: 20),
-                          const SizedBox(width: 8),
-                        ],
-                        Flexible(
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: foreground,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        if (trailingIcon != null) ...[
-                          const SizedBox(width: 8),
-                          Icon(trailingIcon, color: foreground, size: 20),
-                        ],
-                      ],
+                  : Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: foreground,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
             ),
           ),
