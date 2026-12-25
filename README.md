@@ -1,27 +1,17 @@
-# Flutter Mini and Final Projects
+# JobMatch
 
-This repository contains two Flutter projects: a local task manager and JobMatch, a resume and job-matching app.
+JobMatch reads a PDF resume, shows its strong and weak points, and finds matching jobs with a match percentage for each one. It is a Flutter app in Arabic and English, with light and dark themes.
 
-## Projects
+## Repository
 
-| Project | Folder | Description | Guide |
-| --- | --- | --- | --- |
-| Mini Project — Todo App | `mini_project/todo_app` | Create, edit, complete, and filter tasks, with local persistence. | [Open the Mini Project README](mini_project/todo_app/README.md) |
-| Final Project — JobMatch | `final_project/resume_job_finder` | Analyze a PDF resume, find matching jobs, save opportunities, and track applications. | [Open the JobMatch README](final_project/resume_job_finder/README.md) |
+| Folder | What is in it |
+| --- | --- |
+| [`final_project/resume_job_finder`](final_project/resume_job_finder/README.md) | The Flutter app: features, setup and platform notes |
+| [`final_project/backend`](final_project/backend/README.md) | The server that runs the resume analysis and the job search, and keeps the API keys |
 
-## Getting Started
+## Run the App
 
-Install the [Flutter SDK](https://docs.flutter.dev/get-started/install), then choose a project and run it from its folder.
-
-### Mini Project
-
-```bash
-cd mini_project/todo_app
-flutter pub get
-flutter run
-```
-
-### Final Project
+Install the [Flutter SDK](https://docs.flutter.dev/get-started/install), then:
 
 ```bash
 cd final_project/resume_job_finder
@@ -29,21 +19,4 @@ flutter pub get
 flutter run
 ```
 
-JobMatch uses Firebase for authentication and user data. Resume analysis and job search run on a small server in [`final_project/backend`](final_project/backend/README.md), which holds the API keys. See the [JobMatch README](final_project/resume_job_finder/README.md) for setup details.
-
-## Repository Structure
-
-```text
-.
-├── mini_project/
-│   └── todo_app/
-│       ├── lib/
-│       └── README.md
-└── final_project/
-    └── resume_job_finder/
-        ├── lib/
-        ├── screenshots/
-        └── README.md
-```
-
-Each project has its own dependencies and setup instructions. Open its README for features, configuration, and platform notes.
+The app uses Firebase for sign-in and user data. See the [app README](final_project/resume_job_finder/README.md) for the full setup.
