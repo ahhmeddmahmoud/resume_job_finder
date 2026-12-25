@@ -45,8 +45,6 @@ Screenshots from the app:
   </tr>
 </table>
 
-**Note:** The Home, Profile, and Resume Analysis screenshots show personal details. Replace them with anonymized screenshots before publishing the repository.
-
 ## Features
 
 ### Account and onboarding
