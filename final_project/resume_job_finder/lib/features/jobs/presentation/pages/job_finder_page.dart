@@ -26,7 +26,12 @@ class JobFinderPage extends StatefulWidget {
 
 class _JobFinderPageState extends State<JobFinderPage> {
   final _searchController = TextEditingController();
-  String _selectedFilter = 'all';
+  String _selectedFilter = _allFilter;
+  bool _isRetrying = false;
+
+  static const _allFilter = 'all';
+  static const _experienceFilter = 'experience';
+  static const _remoteFilter = 'remote';
 
   @override
   void dispose() {
@@ -34,7 +39,48 @@ class _JobFinderPageState extends State<JobFinderPage> {
     super.dispose();
   }
 
-  List<JobMatchModel> _applyFilters(List<JobMatchModel> jobs) {
+  bool _isRemote(JobMatchModel job) =>
+      job.isRemote ||
+      job.workType.toLowerCase().contains('remote') ||
+      job.workType.contains('عن بعد') ||
+      job.location.toLowerCase().contains('remote');
+
+  /// Filters come from the jobs themselves, so they suit every field.
+  List<({String key, String label})> _filtersFor(
+    AppStrings strings,
+    List<JobMatchModel> jobs,
+  ) {
+    final needMore = jobs.where((job) => job.missingExperienceYears > 0).length;
+    final workTypes = <String>{
+      for (final job in jobs)
+        if (job.workType.isNotEmpty && job.workType.toLowerCase() != 'remote')
+          localizeWorkType(strings, job.workType),
+    };
+    return [
+      (key: _allFilter, label: strings.tr('الكل', 'All')),
+      if (needMore > 0 && needMore < jobs.length)
+        (
+          key: _experienceFilter,
+          label: strings.tr('مناسبة لخبرتك', 'Fits your experience'),
+        ),
+      if (jobs.any(_isRemote))
+        (key: _remoteFilter, label: strings.tr('عن بُعد', 'Remote')),
+      if (workTypes.length > 1)
+        for (final label in workTypes.take(4)) (key: label, label: label),
+    ];
+  }
+
+  Future<void> _retry() async {
+    setState(() => _isRetrying = true);
+    await context.read<ResumeMatchingCubit>().refreshJobs();
+    if (mounted) setState(() => _isRetrying = false);
+  }
+
+  List<JobMatchModel> _applyFilters(
+    AppStrings strings,
+    List<JobMatchModel> jobs,
+    String filter,
+  ) {
     final query = _searchController.text.trim().toLowerCase();
     return jobs.where((job) {
       final matchesQuery = query.isEmpty ||
@@ -42,35 +88,24 @@ class _JobFinderPageState extends State<JobFinderPage> {
           job.companyType.toLowerCase().contains(query) ||
           job.location.toLowerCase().contains(query);
 
-      final matchesFilter = switch (_selectedFilter) {
-        'all' => true,
-        'remote' => job.workType.toLowerCase().contains('remote') ||
-            job.workType.contains('عن بعد') ||
-            job.location.toLowerCase().contains('remote'),
-        _ => job.title.toLowerCase().contains(_selectedFilter.toLowerCase()) ||
-            job.matchReason
-                .toLowerCase()
-                .contains(_selectedFilter.toLowerCase()),
+      final matchesFilter = switch (filter) {
+        _allFilter => true,
+        _experienceFilter => job.missingExperienceYears == 0,
+        _remoteFilter => _isRemote(job),
+        _ => localizeWorkType(strings, job.workType) == filter,
       };
 
       return matchesQuery && matchesFilter;
     }).toList()
-      ..sort((a, b) => b.matchPercentage.compareTo(a.matchPercentage));
+      ..sort(
+        (a, b) => (b.matchPercentage ?? -1).compareTo(a.matchPercentage ?? -1),
+      );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final strings = AppStrings.of(context);
-
-    final filters = [
-      (key: 'all', label: strings.tr('الكل', 'All')),
-      (key: 'Flutter', label: 'Flutter'),
-      (key: 'remote', label: strings.tr('عن بُعد', 'Remote')),
-      (key: 'Frontend', label: 'Frontend'),
-      (key: 'Backend', label: 'Backend'),
-      (key: 'Mobile', label: 'Mobile'),
-    ];
 
     return Scaffold(
       body: AnnotatedRegion<SystemUiOverlayStyle>(
@@ -85,6 +120,25 @@ class _JobFinderPageState extends State<JobFinderPage> {
               }
 
               final allJobs = cvState.analysis?.recommendedJobs ?? const [];
+              if (allJobs.isEmpty && cvState.analysis != null) {
+                return BrandEmptyState(
+                  image: BrandImages.personMobile,
+                  title: strings.tr(
+                    'مفيش وظائف دلوقتي',
+                    'No Jobs Right Now',
+                  ),
+                  message: cvState.errorMessage ??
+                      strings.tr(
+                        'ما لقيناش وظائف منشورة قريبة منك. جرّب مدينة أو مسمى تاني من التفضيلات.',
+                        'No jobs are posted near you. Try another city or job title in your preferences.',
+                      ),
+                  action: GradientPrimaryButton(
+                    label: strings.tr('دوّر تاني', 'Search Again'),
+                    isLoading: _isRetrying,
+                    onPressed: _retry,
+                  ),
+                );
+              }
               if (allJobs.isEmpty) {
                 return BrandEmptyState(
                   image: BrandImages.personMobile,
@@ -103,9 +157,18 @@ class _JobFinderPageState extends State<JobFinderPage> {
                 );
               }
 
-              final filteredJobs = _applyFilters(allJobs);
+              final filters = _filtersFor(strings, allJobs);
+              // A refresh can remove the filter that was selected.
+              final selectedFilter =
+                  filters.any((filter) => filter.key == _selectedFilter)
+                      ? _selectedFilter
+                      : _allFilter;
+              final filteredJobs =
+                  _applyFilters(strings, allJobs, selectedFilter);
+              final hasScores =
+                  allJobs.any((job) => job.matchPercentage != null);
               final liveJobCount = allJobs.where((job) => job.isRealJob).length;
-              final showFeatured = _selectedFilter == 'all' &&
+              final showFeatured = selectedFilter == _allFilter &&
                   _searchController.text.trim().isEmpty;
 
               return BlocBuilder<SavedJobsCubit, SavedJobsState>(
@@ -156,7 +219,7 @@ class _JobFinderPageState extends State<JobFinderPage> {
                         ),
                         child: Row(
                           children: filters.map((filter) {
-                            final isSelected = _selectedFilter == filter.key;
+                            final isSelected = selectedFilter == filter.key;
                             return Padding(
                               padding: const EdgeInsetsDirectional.only(end: 8),
                               child: ChoiceChip(
@@ -179,10 +242,15 @@ class _JobFinderPageState extends State<JobFinderPage> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
                         child: Text(
-                          strings.tr(
-                            'مرتبة حسب أعلى توافق (${filteredJobs.length})',
-                            'Sorted by highest match (${filteredJobs.length})',
-                          ),
+                          hasScores
+                              ? strings.tr(
+                                  'مرتبة حسب أعلى توافق (${filteredJobs.length})',
+                                  'Sorted by highest match (${filteredJobs.length})',
+                                )
+                              : strings.tr(
+                                  'ما لحقناش نحسب توافقك. اسحب لتحت وجرّب تاني.',
+                                  'We could not calculate your match. Pull down to try again.',
+                                ),
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontWeight: FontWeight.w700,
                             color: AppColors.brandInk(context),

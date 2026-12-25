@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,8 +12,10 @@ import '../../../../core/widgets/brand_widgets.dart';
 import '../../../../core/widgets/custom_text_field.dart';
 import '../../../../core/widgets/gradient_primary_button.dart';
 import '../../../../core/widgets/settings_quick_actions.dart';
+import '../../../resume_matching/cubit/resume_matching_cubit.dart';
 import '../../cubit/career_preferences_cubit.dart';
 import '../../cubit/career_preferences_state.dart';
+import '../../models/career_fields.dart';
 import '../widgets/experience_years_stepper.dart';
 
 class CareerPreferencesPage extends StatelessWidget {
@@ -38,11 +42,13 @@ class _CareerPreferencesView extends StatefulWidget {
 }
 
 class _CareerPreferencesViewState extends State<_CareerPreferencesView> {
+  final _jobTitleController = TextEditingController();
   final _cityController = TextEditingController();
-  bool _citySynced = false;
+  bool _fieldsSynced = false;
 
   @override
   void dispose() {
+    _jobTitleController.dispose();
     _cityController.dispose();
     super.dispose();
   }
@@ -73,6 +79,8 @@ class _CareerPreferencesViewState extends State<_CareerPreferencesView> {
       listener: (context, state) {
         if (state.status == CareerPreferencesStatus.saved) {
           if (widget.isEditing) {
+            // The jobs on screen were found with the old preferences.
+            unawaited(context.read<ResumeMatchingCubit>().refreshJobs());
             context.pop();
           } else {
             context.go(AppRoutes.home);
@@ -81,11 +89,12 @@ class _CareerPreferencesViewState extends State<_CareerPreferencesView> {
       },
       builder: (context, state) {
         final cubit = context.read<CareerPreferencesCubit>();
-        if (!_citySynced) {
+        if (!_fieldsSynced) {
+          _jobTitleController.text = state.jobTitle;
           _cityController.text = state.preferredCity.isNotEmpty
               ? state.preferredCity
               : strings.tr('القاهرة', 'Cairo');
-          _citySynced = true;
+          _fieldsSynced = true;
         }
 
         return Scaffold(
@@ -101,34 +110,52 @@ class _CareerPreferencesViewState extends State<_CareerPreferencesView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (state.status == CareerPreferencesStatus.error &&
-                        state.errorMessage != null) ...[
-                      AppStatusBanner(
-                        message: state.errorMessage!,
-                        type: BannerType.error,
-                      ),
-                      const SizedBox(height: 16),
-                    ],
                     SectionTitle(strings.trackLabel),
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
-                      children: CareerPreferencesCubit.tracks.map((track) {
+                      children: careerFields.map((field) {
+                        final isSelected = state.track == field.name;
                         return ChoiceChip(
                           showCheckmark: false,
                           label: Text(
-                            track,
+                            localizeCareerField(strings, field),
                             style: TextStyle(
-                              color: state.track == track ? Colors.white : null,
+                              color: isSelected ? Colors.white : null,
                             ),
                           ),
-                          selected: state.track == track,
+                          selected: isSelected,
                           onSelected: state.isLoading
                               ? null
-                              : (_) => cubit.selectTrack(track),
+                              : (_) => cubit.selectTrack(field.name),
                         );
                       }).toList(),
+                    ),
+                    const SizedBox(height: 22),
+                    SectionTitle(strings.jobTitleLabel),
+                    const SizedBox(height: 10),
+                    CustomTextField(
+                      controller: _jobTitleController,
+                      label: strings.tr(
+                        'المسمى الوظيفي (اختياري)',
+                        'Job title (optional)',
+                      ),
+                      hint: strings.tr(
+                        'محاسب، مدرس، ممرض، مهندس مدني...',
+                        'Accountant, teacher, nurse, civil engineer...',
+                      ),
+                      prefixIcon: Icons.work_outline_rounded,
+                      enabled: !state.isLoading,
+                      onChanged: cubit.setJobTitle,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      strings.tr(
+                        'سيبه فاضي وهنختار الأنسب من سيرتك.',
+                        'Leave it empty and we will pick the best one from your CV.',
+                      ),
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 22),
                     SectionTitle(strings.experienceLevelLabel),
@@ -203,6 +230,15 @@ class _CareerPreferencesViewState extends State<_CareerPreferencesView> {
                       onChanged: cubit.selectCity,
                     ),
                     const SizedBox(height: 30),
+                    // Next to the button, where the person is looking.
+                    if (state.status == CareerPreferencesStatus.error &&
+                        state.errorMessage != null) ...[
+                      AppStatusBanner(
+                        message: state.errorMessage!,
+                        type: BannerType.error,
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     GradientPrimaryButton(
                       label: strings.saveAndContinue,
                       isAccent: true,

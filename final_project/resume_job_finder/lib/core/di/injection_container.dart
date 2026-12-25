@@ -10,17 +10,17 @@ import '../../features/auth/cubit/auth_cubit.dart';
 import '../../features/auth/data/auth_repository.dart';
 import '../../features/career_preferences/cubit/career_preferences_cubit.dart';
 import '../../features/jobs/cubit/saved_jobs_cubit.dart';
-import '../../features/jobs/data/jsearch_jobs_repository.dart';
+import '../../features/jobs/data/job_search_repository.dart';
 import '../../features/jobs/data/jobs_repository.dart';
 import '../../features/onboarding/cubit/onboarding_cubit.dart';
 import '../../features/profile/cubit/profile_cubit.dart';
 import '../../features/profile_photo/data/profile_photo_local_data_source.dart';
 import '../../features/resume_matching/cubit/resume_matching_cubit.dart';
 import '../../features/resume_matching/data/resume_matching_repository.dart';
-import '../../features/resume_matching/services/gemini_resume_service.dart';
-import '../../features/resume_matching/services/local_resume_analyzer.dart';
 import '../../features/resume_matching/services/pdf_text_extractor_service.dart';
+import '../../features/resume_matching/services/resume_analysis_service.dart';
 import '../../features/splash/cubit/splash_cubit.dart';
+import '../network/backend_client.dart';
 import '../settings/app_settings_cubit.dart';
 import '../storage/local_storage_service.dart';
 
@@ -57,13 +57,13 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<PdfTextExtractorService>(
     () => PdfTextExtractorService(),
   );
-  sl.registerLazySingleton<LocalResumeAnalyzer>(
-    () => const LocalResumeAnalyzer(),
-  );
-  sl.registerLazySingleton<GeminiResumeService>(
-    () => GeminiResumeService(
-      localAnalyzer: sl<LocalResumeAnalyzer>(),
+  sl.registerLazySingleton<BackendClient>(
+    () => BackendClient(
+      idToken: () async => sl<FirebaseAuth>().currentUser?.getIdToken(),
     ),
+  );
+  sl.registerLazySingleton<ResumeAnalysisService>(
+    () => ResumeAnalysisService(sl<BackendClient>()),
   );
   sl.registerLazySingleton<ResumeMatchingRepository>(
     () => ResumeMatchingRepository(
@@ -72,8 +72,8 @@ Future<void> initDependencies() async {
       storage: sl<LocalStorageService>(),
     ),
   );
-  sl.registerLazySingleton<JSearchJobsRepository>(
-    () => JSearchJobsRepository(searchCountryWhenEmpty: true),
+  sl.registerLazySingleton<JobSearchRepository>(
+    () => JobSearchRepository(sl<BackendClient>()),
   );
   sl.registerLazySingleton<JobsRepository>(
     () => JobsRepository(
@@ -101,9 +101,9 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton<ResumeMatchingCubit>(
     () => ResumeMatchingCubit(
       pdfExtractor: sl<PdfTextExtractorService>(),
-      geminiService: sl<GeminiResumeService>(),
+      analysisService: sl<ResumeAnalysisService>(),
       repository: sl<ResumeMatchingRepository>(),
-      jobsRepository: sl<JSearchJobsRepository>(),
+      jobsRepository: sl<JobSearchRepository>(),
       firebaseAuth: sl<FirebaseAuth>(),
       storage: sl<LocalStorageService>(),
     )..loadLatestAnalysis(),

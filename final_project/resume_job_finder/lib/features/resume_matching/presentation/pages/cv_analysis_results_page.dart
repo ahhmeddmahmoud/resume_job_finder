@@ -54,7 +54,10 @@ class CvAnalysisResultsPage extends StatelessWidget {
         }
 
         final pct = analysis.matchPercentage;
-        final realJobs = analysis.recommendedJobs.where((j) => j.isRealJob);
+        final topJobScore = analysis.recommendedJobs
+            .where((job) => job.isRealJob)
+            .firstOrNull
+            ?.matchPercentage;
         // Only scores that were really measured are shown.
         final scores = <_Score>[
           if (analysis.skillsScore case final score?)
@@ -63,10 +66,10 @@ class CvAnalysisResultsPage extends StatelessWidget {
             (label: strings.tr('الخبرات', 'Experience'), percent: score),
           if (analysis.clarityScore case final score?)
             (label: strings.tr('وضوح السيرة', 'Clarity'), percent: score),
-          if (realJobs.isNotEmpty)
+          if (topJobScore != null)
             (
               label: strings.tr('أقرب وظيفة', 'Top job'),
-              percent: realJobs.first.matchPercentage,
+              percent: topJobScore,
             ),
         ];
 

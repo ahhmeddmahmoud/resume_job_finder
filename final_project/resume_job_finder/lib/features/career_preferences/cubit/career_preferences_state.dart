@@ -4,7 +4,8 @@ enum CareerPreferencesStatus { initial, loading, saved, error }
 
 class CareerPreferencesState extends Equatable {
   const CareerPreferencesState({
-    this.track = 'Flutter',
+    this.track = '',
+    this.jobTitle = '',
     this.experienceLevel = 'مبتدئ',
     this.experienceYears = 1,
     this.workType = 'عن بعد',
@@ -14,6 +15,7 @@ class CareerPreferencesState extends Equatable {
   });
 
   final String track;
+  final String jobTitle;
   final String experienceLevel;
   final int experienceYears;
   final String workType;
@@ -25,6 +27,7 @@ class CareerPreferencesState extends Equatable {
 
   CareerPreferencesState copyWith({
     String? track,
+    String? jobTitle,
     String? experienceLevel,
     int? experienceYears,
     String? workType,
@@ -35,6 +38,7 @@ class CareerPreferencesState extends Equatable {
   }) {
     return CareerPreferencesState(
       track: track ?? this.track,
+      jobTitle: jobTitle ?? this.jobTitle,
       experienceLevel: experienceLevel ?? this.experienceLevel,
       experienceYears: experienceYears ?? this.experienceYears,
       workType: workType ?? this.workType,
@@ -48,6 +52,7 @@ class CareerPreferencesState extends Equatable {
   @override
   List<Object?> get props => [
         track,
+        jobTitle,
         experienceLevel,
         experienceYears,
         workType,

@@ -4,25 +4,26 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/localization/app_strings.dart';
+import '../../../core/network/backend_client.dart';
 import '../../../core/storage/local_storage_service.dart';
 import '../../career_preferences/models/career_preferences_model.dart';
-import '../../jobs/data/jsearch_jobs_repository.dart';
+import '../../jobs/data/job_search_repository.dart';
 import '../data/resume_matching_repository.dart';
 import '../models/resume_analysis_model.dart';
-import '../services/gemini_resume_service.dart';
 import '../services/pdf_text_extractor_service.dart';
+import '../services/resume_analysis_service.dart';
 import 'resume_matching_state.dart';
 
 class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
   ResumeMatchingCubit({
     required PdfTextExtractorService pdfExtractor,
-    required GeminiResumeService geminiService,
+    required ResumeAnalysisService analysisService,
     required ResumeMatchingRepository repository,
-    required JSearchJobsRepository jobsRepository,
+    required JobSearchRepository jobsRepository,
     required FirebaseAuth firebaseAuth,
     required LocalStorageService storage,
   })  : _pdfExtractor = pdfExtractor,
-        _geminiService = geminiService,
+        _analysisService = analysisService,
         _repository = repository,
         _jobsRepository = jobsRepository,
         _firebaseAuth = firebaseAuth,
@@ -33,9 +34,9 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
   }
 
   final PdfTextExtractorService _pdfExtractor;
-  final GeminiResumeService _geminiService;
+  final ResumeAnalysisService _analysisService;
   final ResumeMatchingRepository _repository;
-  final JSearchJobsRepository _jobsRepository;
+  final JobSearchRepository _jobsRepository;
   final FirebaseAuth _firebaseAuth;
   final LocalStorageService _storage;
   StreamSubscription<User?>? _authSubscription;
@@ -44,8 +45,9 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
   PickedPdfResult? _lastPickedPdf;
   String? get selectedFileName => _lastPickedPdf?.fileName;
 
-  String _tr(String ar, String en) =>
-      AppStrings.forLocaleCode(_storage.localeCode).tr(ar, en);
+  AppStrings get _strings => AppStrings.forLocaleCode(_storage.localeCode);
+
+  String _tr(String ar, String en) => _strings.tr(ar, en);
 
   bool _isStaleSession(String? uid) =>
       isClosed || _firebaseAuth.currentUser?.uid != uid;
@@ -125,23 +127,20 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
       final jobs = await _jobsRepository.fetchJobs(
         analysis: current,
         preferences: preferences,
-        fallbackJobs: current.recommendedJobs,
-        forceRefresh: true,
       );
       if (_isStaleSession(uid)) return;
 
       final updated = current.copyWith(recommendedJobs: jobs);
-      emit(state.copyWith(analysis: updated));
+      emit(state.copyWith(analysis: updated, clearErrorMessage: true));
       final saved = await _repository.saveAnalysisResult(updated);
       if (!isClosed) {
         emit(state.copyWith(saveWarning: !saved));
       }
-    } catch (_) {
+    } catch (error) {
       if (!_isStaleSession(uid)) {
         emit(state.copyWith(
-          errorMessage: _tr(
-            'تعذر تحديث الوظائف. تعرض القائمة النتائج السابقة.',
-            'Could not refresh jobs. The previous results are still shown.',
+          errorMessage: _strings.serverError(
+            error is BackendException ? error.code : BackendException.badAnswer,
           ),
         ));
       }
@@ -160,8 +159,20 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
       final preferences = await _repository.getUserCareerPreferences();
       if (_isStaleSession(uid)) return;
 
-      final enriched = await _analyzeAndEnrich(activePdf, preferences, uid);
-      if (enriched == null || _isStaleSession(uid)) return;
+      final analysis = await _analyze(activePdf, preferences);
+      if (_isStaleSession(uid)) return;
+
+      // The analysis is still worth showing when the job search fails.
+      String? jobsError;
+      var enriched = analysis;
+      try {
+        enriched = analysis.copyWith(
+          recommendedJobs: await _findJobs(analysis, preferences),
+        );
+      } on BackendException catch (error) {
+        jobsError = _strings.serverError(error.code);
+      }
+      if (_isStaleSession(uid)) return;
 
       _emitStep(
           _tr('حفظ النتائج في Cloud Firestore...',
@@ -177,9 +188,13 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
           analysis: enriched,
           progressPercent: 100,
           currentStepIndex: 3,
+          errorMessage: jobsError,
           saveWarning: !saved,
         ),
       );
+    } on BackendException catch (error) {
+      if (_isStaleSession(uid)) return;
+      _emitError(_strings.serverError(error.code));
     } catch (e) {
       if (_isStaleSession(uid)) return;
       _emitError(_tr('تعذر تحليل السيرة الذاتية. حاول مرة أخرى.',
@@ -194,39 +209,36 @@ class ResumeMatchingCubit extends Cubit<ResumeMatchingState> {
     return _lastPickedPdf;
   }
 
-  Future<ResumeAnalysisModel?> _analyzeAndEnrich(
+  Future<ResumeAnalysisModel> _analyze(
     PickedPdfResult activePdf,
     CareerPreferencesModel? preferences,
-    String? uid,
-  ) async {
+  ) {
     _emitStep(
-      _tr(
-        'تحليل المهارات والتخصص باستخدام Gemini أو المحلل المحلي...',
-        'Analyzing skills and job track with Gemini or the local analyzer...',
-      ),
+      _tr('تحليل المهارات والتخصص...', 'Analyzing skills and profession...'),
       48,
       1,
     );
-    final analysis = await _geminiService.analyzeResume(
+    return _analysisService.analyzeResume(
       fileName: activePdf.fileName,
       resumeText: activePdf.extractedText,
+      languageCode: _storage.localeCode,
       preferences: preferences,
     );
-    if (_isStaleSession(uid)) return null;
+  }
 
+  Future<List<JobMatchModel>> _findJobs(
+    ResumeAnalysisModel analysis,
+    CareerPreferencesModel? preferences,
+  ) {
     _emitStep(
-        _tr('البحث عن وظائف مناسبة عبر JSearch...',
-            'Searching for suitable jobs with JSearch...'),
-        70,
-        2);
-    final jobs = await _jobsRepository.fetchJobs(
+      _tr('البحث عن وظائف مناسبة...', 'Searching for suitable jobs...'),
+      70,
+      2,
+    );
+    return _jobsRepository.fetchJobs(
       analysis: analysis,
       preferences: preferences,
-      fallbackJobs: analysis.recommendedJobs,
     );
-    if (_isStaleSession(uid)) return null;
-
-    return analysis.copyWith(recommendedJobs: jobs);
   }
 
   void _emitStep(String message, int progressPercent, int stepIndex) {

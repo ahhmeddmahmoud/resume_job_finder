@@ -32,7 +32,13 @@ class JobDetailsPage extends StatelessWidget {
     return arabic >= latin ? TextDirection.rtl : TextDirection.ltr;
   }
 
-  String _matchTitle(AppStrings strings, int pct) {
+  String _matchTitle(AppStrings strings, int? pct) {
+    if (pct == null) {
+      return strings.tr(
+        'ما قدرناش نحسب التوافق',
+        'We could not calculate the match',
+      );
+    }
     if (job.missingExperienceYears > 0 && pct >= 50) {
       return strings.tr(
         'قريبة منك، بس محتاجة خبرة أكتر',
@@ -177,106 +183,130 @@ class JobDetailsPage extends StatelessWidget {
         child: Column(
           children: [
             Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _JobPhotoHeader(job: job, topInset: topInset),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: SingleChildScrollView(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            job.title,
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              height: 1.4,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            [
-                              job.companyType,
-                              locationLabel,
-                              localizeWorkType(strings, job.workType),
-                            ].where((e) => e.isNotEmpty).join(' • '),
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: AppColors.muted(context),
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          _MatchSummaryCard(
-                            job: job,
-                            matchTitle:
-                                _matchTitle(strings, job.matchPercentage),
-                          ),
-                          const SizedBox(height: 20),
-                          SectionTitle(
-                            strings.tr(
-                              'مهاراتك المطلوبة هنا',
-                              'Your Skills That Match',
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          if (matchedSkills.isEmpty)
-                            Text(
-                              hasAnalysis
-                                  ? strings.tr(
-                                      'الإعلان ما ذكرش مهارات موجودة في سيرتك.',
-                                      'The posting does not mention skills from your resume.',
-                                    )
-                                  : strings.tr(
-                                      'ارفع سيرتك الذاتية لعرض المهارات المتطابقة.',
-                                      'Upload your resume to see matched skills.',
+                          _JobPhotoHeader(job: job, topInset: topInset),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  job.title,
+                                  style:
+                                      theme.textTheme.headlineSmall?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.4,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  [
+                                    job.companyType,
+                                    locationLabel,
+                                    localizeWorkType(strings, job.workType),
+                                  ].where((e) => e.isNotEmpty).join(' • '),
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: AppColors.muted(context),
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+                                _MatchSummaryCard(
+                                  job: job,
+                                  matchTitle:
+                                      _matchTitle(strings, job.matchPercentage),
+                                ),
+                                if (job.matchPercentage != null) ...[
+                                  const SizedBox(height: 20),
+                                  SectionTitle(
+                                    strings.tr(
+                                      'مهاراتك المطلوبة هنا',
+                                      'Your Skills That Match',
                                     ),
-                            )
-                          else
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                for (final skill in matchedSkills.take(6))
-                                  SkillChipBadge(label: skill, isMatched: true),
+                                  ),
+                                  const SizedBox(height: 10),
+                                ],
+                                if (job.matchPercentage == null)
+                                  const SizedBox.shrink()
+                                else if (matchedSkills.isEmpty)
+                                  Text(
+                                    hasAnalysis
+                                        ? strings.tr(
+                                            'الإعلان ما ذكرش مهارات موجودة في سيرتك.',
+                                            'The posting does not mention skills from your resume.',
+                                          )
+                                        : strings.tr(
+                                            'ارفع سيرتك الذاتية لعرض المهارات المتطابقة.',
+                                            'Upload your resume to see matched skills.',
+                                          ),
+                                  )
+                                else
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
+                                      for (final skill in matchedSkills.take(6))
+                                        SkillChipBadge(
+                                            label: skill, isMatched: true),
+                                    ],
+                                  ),
+                                if (job.missingSkills.isNotEmpty) ...[
+                                  const SizedBox(height: 20),
+                                  SectionTitle(
+                                    strings.tr(
+                                      'اتعلمهم وزوّد فرصتك',
+                                      'Learn These to Boost Your Chances',
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
+                                      for (final skill in job.missingSkills)
+                                        SkillChipBadge(
+                                            label: skill, isMissing: true),
+                                    ],
+                                  ),
+                                ],
+                                if (job.description?.trim().isNotEmpty ==
+                                    true) ...[
+                                  const SizedBox(height: 20),
+                                  SectionTitle(
+                                    strings.tr(
+                                        'وصف الوظيفة', 'Job Description'),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    job.description!.trim(),
+                                    textDirection:
+                                        _directionOf(job.description!),
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      height: 1.7,
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
-                          if (job.missingSkills.isNotEmpty) ...[
-                            const SizedBox(height: 20),
-                            SectionTitle(
-                              strings.tr(
-                                'اتعلمهم وزوّد فرصتك',
-                                'Learn These to Boost Your Chances',
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                for (final skill in job.missingSkills)
-                                  SkillChipBadge(label: skill, isMissing: true),
-                              ],
-                            ),
-                          ],
-                          if (job.description?.trim().isNotEmpty == true) ...[
-                            const SizedBox(height: 20),
-                            SectionTitle(
-                              strings.tr('وصف الوظيفة', 'Job Description'),
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              job.description!.trim(),
-                              textDirection: _directionOf(job.description!),
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                height: 1.7,
-                              ),
-                            ),
-                          ],
+                          ),
                         ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  // Keeps the status bar readable when the page is scrolled.
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: topInset,
+                    child: const ColoredBox(color: AppColors.primary),
+                  ),
+                ],
               ),
             ),
             SafeArea(
@@ -420,6 +450,12 @@ class _MatchSummaryCard extends StatelessWidget {
       );
     }
     if (job.matchReason.isNotEmpty) return job.matchReason;
+    if (job.matchPercentage == null) {
+      return strings.tr(
+        'اقرا وصف الوظيفة تحت وقرر بنفسك.',
+        'Read the description below and decide for yourself.',
+      );
+    }
     return strings.tr(
       'مطابقة بناءً على مهارات سيرتك وخبرتك.',
       'Matched based on your resume skills and experience.',
@@ -429,6 +465,7 @@ class _MatchSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
+    final percentage = job.matchPercentage;
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -463,27 +500,29 @@ class _MatchSummaryCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 14),
-          Column(
-            children: [
-              MatchBars(
-                percentage: job.matchPercentage,
-                height: 34,
-                activeColor: AppColors.accent,
-                inactiveColor: AppColors.primaryDark,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '${job.matchPercentage}%',
-                textDirection: TextDirection.ltr,
-                style: const TextStyle(
-                  color: AppColors.accent,
-                  fontSize: 27,
-                  fontWeight: FontWeight.w800,
+          if (percentage != null) ...[
+            const SizedBox(width: 14),
+            Column(
+              children: [
+                MatchBars(
+                  percentage: percentage,
+                  height: 34,
+                  activeColor: AppColors.accent,
+                  inactiveColor: AppColors.primaryDark,
                 ),
-              ),
-            ],
-          ),
+                const SizedBox(height: 4),
+                Text(
+                  '$percentage%',
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(
+                    color: AppColors.accent,
+                    fontSize: 27,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

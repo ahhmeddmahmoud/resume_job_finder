@@ -1,0 +1,30 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "jobmatch-backend",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-01",
+	"workers_dev": true,
+	"preview_urls": false,
+	// Not secret. API keys are added with "npx wrangler secret put".
+	"vars": {
+		"FIREBASE_PROJECT_ID": "resume-job-finder-cbcf3",
+		"ANALYSES_PER_DAY": "10",
+		"JOB_SEARCHES_PER_DAY": "30"
+	},
+	// Deletes expired rows once a day.
+	"triggers": {
+		"crons": [
+			"0 3 * * *"
+		]
+	},
+	"observability": {
+		"enabled": true
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "jobmatch-db",
+			"database_id": "b1d31617-1a73-4ea9-8be4-62205c80aa0a"
+		}
+	]
+}

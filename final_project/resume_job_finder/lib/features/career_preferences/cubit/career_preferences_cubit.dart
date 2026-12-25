@@ -20,15 +20,6 @@ class CareerPreferencesCubit extends Cubit<CareerPreferencesState> {
   final LocalStorageService _storage;
   final AuthRepository? _authRepository;
 
-  static const List<String> tracks = [
-    'Flutter',
-    'Frontend',
-    'Backend',
-    'Full-stack',
-    'Data / AI',
-    'Mobile',
-  ];
-
   static const List<String> experienceLevels = [
     'مبتدئ',
     'متوسط',
@@ -48,6 +39,7 @@ class CareerPreferencesCubit extends Cubit<CareerPreferencesState> {
     emit(
       state.copyWith(
         track: model.track,
+        jobTitle: model.jobTitle,
         experienceLevel: model.experienceLevel,
         experienceYears: model.experienceYears,
         workType: model.workType,
@@ -59,6 +51,15 @@ class CareerPreferencesCubit extends Cubit<CareerPreferencesState> {
 
   void selectTrack(String track) {
     emit(state.copyWith(track: track, status: CareerPreferencesStatus.initial));
+  }
+
+  void setJobTitle(String jobTitle) {
+    emit(
+      state.copyWith(
+        jobTitle: jobTitle,
+        status: CareerPreferencesStatus.initial,
+      ),
+    );
   }
 
   void selectExperienceLevel(String level) {
@@ -132,6 +133,7 @@ class CareerPreferencesCubit extends Cubit<CareerPreferencesState> {
 
     final model = CareerPreferencesModel(
       track: state.track,
+      jobTitle: state.jobTitle.trim(),
       experienceLevel: state.experienceLevel,
       experienceYears: state.experienceYears,
       workType: state.workType,

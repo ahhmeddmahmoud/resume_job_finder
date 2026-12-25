@@ -29,7 +29,7 @@ flutter pub get
 flutter run
 ```
 
-JobMatch uses Firebase for authentication and user data. Gemini resume analysis and live job search through JSearch require API keys. See the [JobMatch README](final_project/resume_job_finder/README.md) for setup details.
+JobMatch uses Firebase for authentication and user data. Resume analysis and job search run on a small server in [`final_project/backend`](final_project/backend/README.md), which holds the API keys. See the [JobMatch README](final_project/resume_job_finder/README.md) for setup details.
 
 ## Repository Structure
 

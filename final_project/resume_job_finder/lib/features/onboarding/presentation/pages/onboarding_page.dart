@@ -216,32 +216,42 @@ class _OnboardingIllustration extends StatelessWidget {
     if (index == 0) return const _PeopleStairs();
 
     if (index == 1) {
-      return const SizedBox(
+      return SizedBox(
         width: 340,
         height: 340,
         child: Stack(
           alignment: Alignment.bottomCenter,
           children: [
-            PersonInCircle(image: BrandImages.personFocused, size: 262),
+            const PersonInCircle(
+              image: BrandImages.personFocused,
+              size: 262,
+            ),
             PositionedDirectional(
               top: 70,
               start: 0,
-              child: SkillChipBadge(label: 'Flutter'),
+              child: SkillChipBadge(
+                label: strings.tr('التواصل', 'Communication'),
+              ),
             ),
-            PositionedDirectional(
+            const PositionedDirectional(
               top: 40,
               end: 0,
-              child: SkillChipBadge(label: 'REST APIs'),
+              child: SkillChipBadge(label: 'Excel'),
             ),
             PositionedDirectional(
               bottom: 66,
               start: 0,
-              child: SkillChipBadge(label: 'Firebase'),
+              child: SkillChipBadge(
+                label: strings.tr('إدارة الوقت', 'Time management'),
+              ),
             ),
             PositionedDirectional(
               bottom: 36,
               end: 6,
-              child: SkillChipBadge(label: 'Unit Testing', isMissing: true),
+              child: SkillChipBadge(
+                label: strings.tr('اللغة الإنجليزية', 'English'),
+                isMissing: true,
+              ),
             ),
           ],
         ),
@@ -271,11 +281,11 @@ class _OnboardingIllustration extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Flutter Developer',
+                        Text(
+                          strings.tr('محاسب مالي', 'Financial Accountant'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: AppColors.ink,
                             fontSize: 15,
                             fontWeight: FontWeight.w700,

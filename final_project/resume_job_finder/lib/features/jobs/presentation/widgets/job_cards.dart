@@ -9,9 +9,11 @@ import '../../../resume_matching/models/resume_analysis_model.dart';
 String localizeWorkType(AppStrings strings, String raw) {
   return switch (raw.trim().toLowerCase()) {
     'remote' => strings.tr('عن بُعد', 'Remote'),
-    'full-time' => strings.tr('دوام كامل', 'Full-time'),
-    'part-time' => strings.tr('دوام جزئي', 'Part-time'),
+    'full-time' || 'fulltime' => strings.tr('دوام كامل', 'Full-time'),
+    'part-time' || 'parttime' => strings.tr('دوام جزئي', 'Part-time'),
     'hybrid' => strings.tr('هجين', 'Hybrid'),
+    'contractor' || 'contract' => strings.tr('عقد', 'Contract'),
+    'internship' || 'intern' => strings.tr('تدريب', 'Internship'),
     'freelance' => strings.tr('عمل حر', 'Freelance'),
     'cairo' => strings.tr('القاهرة', 'Cairo'),
     'giza' => strings.tr('الجيزة', 'Giza'),
@@ -93,7 +95,7 @@ class JobCover extends StatelessWidget {
   }
 }
 
-/// Rising bars followed by the match percentage.
+/// Rising bars followed by the match percentage, or a note when there is none.
 class MatchLabel extends StatelessWidget {
   const MatchLabel({
     super.key,
@@ -102,7 +104,7 @@ class MatchLabel extends StatelessWidget {
     this.needsExperience = false,
   });
 
-  final int percentage;
+  final int? percentage;
   final bool showWord;
 
   /// Says that the job asks for more experience than the person has.
@@ -111,6 +113,15 @@ class MatchLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
+    final percentage = this.percentage;
+    if (percentage == null) {
+      return Text(
+        strings.tr('التوافق مش محسوب', 'Match not calculated'),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(color: AppColors.muted(context), fontSize: 12),
+      );
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -263,6 +274,7 @@ class JobFeaturedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
     final meta = jobMetaLine(strings, job);
+    final percentage = job.matchPercentage;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -281,28 +293,29 @@ class JobFeaturedCard extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     JobCover(title: job.title, logoUrl: job.logoUrl),
-                    PositionedDirectional(
-                      top: 12,
-                      start: 12,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.accent,
-                          borderRadius: BorderRadius.circular(13),
-                        ),
-                        child: Text(
-                          strings.tr('الأقرب ليك', 'Your best match'),
-                          style: const TextStyle(
-                            color: AppColors.ink,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
+                    if (percentage != null)
+                      PositionedDirectional(
+                        top: 12,
+                        start: 12,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.accent,
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                          child: Text(
+                            strings.tr('الأقرب ليك', 'Your best match'),
+                            style: const TextStyle(
+                              color: AppColors.ink,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
-                    ),
                     PositionedDirectional(
                       top: 10,
                       end: 10,
@@ -356,27 +369,29 @@ class JobFeaturedCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Column(
-                      children: [
-                        MatchBars(
-                          percentage: job.matchPercentage,
-                          height: 32,
-                          activeColor: AppColors.accent,
-                          inactiveColor: AppColors.primaryDark,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${job.matchPercentage}%',
-                          textDirection: TextDirection.ltr,
-                          style: const TextStyle(
-                            color: AppColors.accent,
-                            fontSize: 25,
-                            fontWeight: FontWeight.w800,
+                    if (percentage != null) ...[
+                      const SizedBox(width: 12),
+                      Column(
+                        children: [
+                          MatchBars(
+                            percentage: percentage,
+                            height: 32,
+                            activeColor: AppColors.accent,
+                            inactiveColor: AppColors.primaryDark,
                           ),
-                        ),
-                      ],
-                    ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '$percentage%',
+                            textDirection: TextDirection.ltr,
+                            style: const TextStyle(
+                              color: AppColors.accent,
+                              fontSize: 25,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),

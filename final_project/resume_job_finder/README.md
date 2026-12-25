@@ -54,7 +54,7 @@ Screenshots from the app:
 - Create an account with email and password, or sign in with Google.
 - Request a password reset email.
 - View introductory onboarding screens.
-- Set career track, experience level and years, preferred work type, and city.
+- Choose any field (accounting, teaching, healthcare, engineering, software and more), an optional job title, experience level and years, preferred work type, and city.
 - Edit profile details and add or remove a locally stored profile photo.
 
 ### Resume analysis
@@ -63,12 +63,12 @@ Screenshots from the app:
 - Extract text locally from text-based PDF files.
 - Analyze skills, a suitable job title, and estimated experience.
 - Review the overall match score, matched and missing skills, strengths, and recommended jobs.
-- Use Gemini when an API key is provided; automatically fall back to the local analyzer if the key is missing or Gemini is unavailable.
+- Analyze resumes from any field through the JobMatch server, and explain the problem clearly when the service is unavailable.
 - Save and manage the user's latest analysis.
 
 ### Job search and applications
 
-- Search for jobs through JSearch (RapidAPI) using the resume, career track, and location.
+- Search for real jobs through the JobMatch server using the resume, the wanted job title, and location.
 - Rank results by their match with the resume.
 - View job details and open an external application link when one is available.
 - Save jobs and remove them from the saved list.
@@ -103,8 +103,9 @@ Screenshots from the app:
 | User and application data | Cloud Firestore |
 | Local preferences | SharedPreferences |
 | PDF processing | Syncfusion Flutter PDF and File Picker |
-| Resume analysis | Google Gemini API with a local fallback analyzer |
-| Job search | JSearch API through RapidAPI |
+| Backend | Cloudflare Worker in [`../backend`](../backend/README.md) |
+| Resume analysis | Google Gemini API, called by the backend |
+| Job search | JSearch API through RapidAPI, called by the backend |
 | External links | url_launcher |
 | Localization and UI | Shared Arabic/English AppStrings, Google Fonts, and Shimmer |
 
@@ -116,6 +117,7 @@ lib/
 │   ├── config/             Service configuration
 │   ├── di/                 GetIt dependency registration
 │   ├── localization/       Localization helpers
+│   ├── network/            JobMatch server client
 │   ├── routing/            GoRouter routes
 │   ├── settings/           Language and theme settings
 │   ├── storage/            Local storage
@@ -150,7 +152,7 @@ Feature code is grouped by purpose: `presentation` contains the screens, `cubit`
 - Android Studio or Visual Studio Code with the Flutter and Dart extensions.
 - An Android device or emulator.
 - A Firebase project configured for Android.
-- Gemini and JSearch API keys for Gemini analysis and live job listings. The local analyzer and sample job recommendations work without them.
+- A running JobMatch server. The app uses the team's server by default and needs no API keys.
 
 ## Setup and Run
 
@@ -162,19 +164,11 @@ flutter pub get
 flutter run
 ```
 
-To use Gemini and fetch live jobs, pass the API keys when starting the app:
+The app talks to the server set in `lib/core/config/backend_config.dart`. To use another one:
 
 ```powershell
-flutter run --dart-define=GEMINI_API_KEY=YOUR_GEMINI_API_KEY --dart-define=JSEARCH_API_KEY=YOUR_RAPIDAPI_KEY
+flutter run --dart-define=BACKEND_URL=https://your-worker.workers.dev
 ```
-
-You can optionally set the JSearch host:
-
-```powershell
-flutter run --dart-define=JSEARCH_API_KEY=YOUR_RAPIDAPI_KEY --dart-define=JSEARCH_HOST=jsearch.p.rapidapi.com
-```
-
-The keys are read from `lib/core/config/gemini_config.dart` and `lib/core/config/jsearch_config.dart`. Keep real keys and signing files out of Git.
 
 ## Firebase Setup
 
@@ -214,32 +208,21 @@ Place the keystore at `android/upload-keystore.jks` or set `storeFile` to anothe
 
 ## Service API Keys
 
-### Gemini
+The Gemini and JSearch keys are stored as secrets on the server, never in the app or in Git. See the [backend README](../backend/README.md) for how to set them and deploy.
 
-- Variable: `GEMINI_API_KEY`.
-- Used to analyze the extracted resume text and produce the analysis.
-- The app tries the configured Gemini model fallback chain in `gemini_config.dart`, then uses the local analyzer if Gemini requests fail.
-
-### JSearch through RapidAPI
-
-- Variable: `JSEARCH_API_KEY`.
-- Default host: `jsearch.p.rapidapi.com`; override it with `JSEARCH_HOST`.
-- If the key is missing or the request fails, the app uses job recommendations from the resume analysis.
-
-> Values passed with `--dart-define` are included in the built client and can be extracted. Use this approach for development and testing; for production, route sensitive requests through a server with appropriate usage controls.
+The server accepts requests only from signed-in users of the Firebase project, and limits how many analyses and searches each user can run per day.
 
 ## Resume Processing and Privacy
 
 - The app extracts text from the selected PDF on the device. Scanned PDFs are not supported because the app does not run OCR.
-- If Gemini is configured, the **extracted text** is sent to the Gemini API. Otherwise, the local analyzer processes it on the device.
+- The **extracted text** is sent to the JobMatch server, which passes it to the Gemini API and does not store it.
 - The PDF itself is not uploaded to Firestore. The app stores the analysis, filename, preferences, saved jobs, and application records under the user's account.
 - Profile photos are stored locally on the device.
 
 ## Data Sources and Limitations
 
-- Live job listings require an internet connection, a valid JSearch API key, and an available JSearch service.
-- Without JSearch, the app displays sample job suggestions. They are not confirmed vacancies.
-- Gemini results depend on the model response. The local analyzer uses keyword matching and fixed scoring rules, so match scores are estimates.
+- Resume analysis and job listings require an internet connection and available Gemini and JSearch services.
+- The job match is an estimate: Gemini reads the job post, and the server calculates the points as described in the backend README. A job is shown without a percentage when there is nothing to compare.
 - The app opens an external application link when one is available. Application statuses are recorded in the app and are not synced with employers.
 - Account deletion is available in Settings. Check the Firestore rules and deletion behavior when configuring your own Firebase project.
 

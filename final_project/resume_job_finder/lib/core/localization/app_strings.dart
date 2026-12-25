@@ -127,10 +127,12 @@ class AppStrings {
   // Career Preferences
   String get preferencesTitle => tr('التفضيلات المهنية', 'Career Preferences');
   String get preferencesSubtitle => tr(
-        'اختر مسارك البرمجي وخبرتك لنرشح لك الوظائف الأنسب.',
-        'Select your software track and experience for better job matches.',
+        'اختر مجالك وخبرتك لنرشح لك الوظائف الأنسب.',
+        'Select your field and experience for better job matches.',
       );
-  String get trackLabel => tr('التخصص البرمجي', 'Programming Track');
+  String get trackLabel => tr('مجالك', 'Your Field');
+  String get jobTitleLabel =>
+      tr('بتدوّر على وظيفة إيه؟', 'Which Job Do You Want?');
   String get experienceLevelLabel => tr('مستوى الخبرة', 'Experience Level');
   String get experienceYearsLabel => tr('سنوات الخبرة', 'Years of Experience');
   String get workTypeLabel => tr('نوع العمل', 'Work Type');
@@ -155,4 +157,44 @@ class AppStrings {
         'يرجى استكمال جميع التفضيلات المطلوبة قبل المتابعة.',
         'Please complete all required preferences before continuing.',
       );
+
+  /// Explains a [BackendException] code to the user.
+  String serverError(String code) => switch (code) {
+        'offline' => tr(
+            'ما قدرناش نوصل للسيرفر. اتأكد من الإنترنت وجرّب تاني.',
+            'Could not reach the server. Check your connection and try again.',
+          ),
+        'sign_in_required' => tr(
+            'سجّل دخولك من جديد وجرّب تاني.',
+            'Please sign in again and retry.',
+          ),
+        'daily_limit' => tr(
+            'وصلت للحد اليومي. جرّب تاني بكرة.',
+            'You reached the daily limit. Please try again tomorrow.',
+          ),
+        'cv_text_missing' => tr(
+            'السيرة ما فيهاش نص كفاية. ارفع PDF مكتوب، مش صورة.',
+            'The CV has too little text. Upload a text PDF, not a scan.',
+          ),
+        'not_a_cv' => tr(
+            'الملف ده مش باين إنه سيرة ذاتية. اختار ملف تاني.',
+            'This file does not look like a CV. Please choose another one.',
+          ),
+        'ai_unavailable' => tr(
+            'الذكاء الاصطناعي عليه ضغط دلوقتي. جرّب تاني بعد شوية.',
+            'The AI service is busy now. Please try again shortly.',
+          ),
+        'jobs_quota' => tr(
+            'رصيد البحث عن الوظائف خلص مؤقتًا. جرّب في وقت تاني.',
+            'The job search quota is used up for now. Please try later.',
+          ),
+        'jobs_unavailable' => tr(
+            'البحث عن الوظائف مش متاح دلوقتي. جرّب تاني بعد شوية.',
+            'Job search is unavailable now. Please try again shortly.',
+          ),
+        _ => tr(
+            'حصلت مشكلة في السيرفر. جرّب تاني بعد شوية.',
+            'Something went wrong on the server. Please try again shortly.',
+          ),
+      };
 }

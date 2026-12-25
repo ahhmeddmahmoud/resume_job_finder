@@ -1,4 +1,4 @@
 @echo off
-rem Runs JobMatch with the keys saved in keys.secrets.json (never pushed to Git).
+rem Runs JobMatch. The API keys are on the server, so the app needs none.
 cd /d "%~dp0"
-flutter run --dart-define-from-file=keys.secrets.json %*
+flutter run %*

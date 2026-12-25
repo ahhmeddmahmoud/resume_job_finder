@@ -36,10 +36,9 @@ dependencies:
   cloud_firestore: ^5.5.0
   google_sign_in: ^6.2.2
 
-  # CV File Picking, PDF Text Extraction, Gemini AI & Real Jobs API
+  # CV File Picking, PDF Text Extraction, JobMatch Server
   file_picker: ^8.1.4
   syncfusion_flutter_pdf: ^35.2.13
-  google_generative_ai: ^0.4.6
   http: ^1.2.2
   url_launcher: ^6.3.1
 

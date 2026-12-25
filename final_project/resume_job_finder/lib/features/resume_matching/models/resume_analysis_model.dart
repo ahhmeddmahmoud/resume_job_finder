@@ -25,7 +25,9 @@ class JobMatchModel extends Equatable {
   final String companyType;
   final String location;
   final String workType;
-  final int matchPercentage;
+
+  /// Null when the post gives nothing to compare with the CV.
+  final int? matchPercentage;
   final String matchReason;
   final List<String> missingSkills;
   final List<String> matchedSkills;
@@ -42,18 +44,13 @@ class JobMatchModel extends Equatable {
   final int missingExperienceYears;
 
   factory JobMatchModel.fromJson(Map<String, dynamic> json) {
-    final rawPercentage = json['matchPercentage'];
-    final parsedPercentage = rawPercentage is num
-        ? rawPercentage.round().clamp(0, 100)
-        : int.tryParse(rawPercentage?.toString() ?? '')?.clamp(0, 100) ?? 0;
-
     return JobMatchModel(
       id: json['id'] as String?,
       title: (json['title'] as String?)?.trim() ?? '',
       companyType: (json['companyType'] as String?)?.trim() ?? '',
       location: (json['location'] as String?)?.trim() ?? '',
       workType: (json['workType'] as String?)?.trim() ?? '',
-      matchPercentage: parsedPercentage,
+      matchPercentage: _parseScore(json['matchPercentage']),
       matchReason: (json['matchReason'] as String?)?.trim() ?? '',
       missingSkills: _parseStringList(json['missingSkills']),
       matchedSkills: _parseStringList(json['matchedSkills']),
@@ -200,7 +197,7 @@ class ResumeAnalysisModel extends Equatable {
         ? rawOverall.round().clamp(0, 100)
         : int.tryParse(rawOverall?.toString() ?? '')?.clamp(0, 100) ?? 0;
     if (parsedOverall == 0 && parsedJobs.isNotEmpty) {
-      parsedOverall = parsedJobs.first.matchPercentage;
+      parsedOverall = parsedJobs.first.matchPercentage ?? 0;
     }
 
     final parsedSkills = _parseStringList(json['skills']);
